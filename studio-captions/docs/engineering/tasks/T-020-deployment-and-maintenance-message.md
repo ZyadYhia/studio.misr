@@ -1,0 +1,59 @@
+# T-020 — Updates on the Studio Host and the Maintenance Message
+
+| | |
+|---|---|
+| Status | To do |
+| Depends on | T-018, T-019 |
+| References | TDR-017 (whole); TDR-016 (backup before update, restore); TDR-013 (translations built on update); TDR-014 (Playwright against Sail before a release); TDR-018 (Reverb process); architecture.md §4 "Maintenance", §6 (TypeScript types regenerated), §8; design-system.md §4 – §5 |
+
+## Goal
+
+Zyad can install a new version on the studio host with one command that follows TDR-017's steps in order, shows an Arabic maintenance message while it runs, and rolls back to the previous version and the backup automatically if any step fails.
+
+## Scope
+
+In:
+- An update script in the repo that runs the TDR-017 steps inside the Sail setup.
+- Automatic rollback on failure.
+- The Arabic maintenance page.
+- A release checklist in `docs/engineering/`.
+
+Out:
+- First install on the host (T-019).
+- The backup itself (T-018); this task only calls it.
+
+## Steps
+
+1. **Update script** in the repo, run on the host (on site or through the remote desktop app, TDR-017). Before step 1 it records the **current commit**, for rollback.
+2. The script runs **exactly the TDR-017 steps, in order**, stopping at the first failure:
+   1. Take a backup with the T-018 backup command (must succeed, otherwise the update doesn't start).
+   2. Maintenance mode on (shows the maintenance message).
+   3. `git pull` from the private repo (read-only deploy key).
+   4. PHP dependencies, production only (no dev packages).
+   5. Frontend dependencies and build — this also converts the Laravel translations for i18next (TDR-013) and regenerates the TypeScript types from the output DTOs (architecture.md §6).
+   6. Database migrations.
+   7. Rebuild Laravel caches (config, routes, views).
+   8. Maintenance mode off.
+3. **On failure** (TDR-017): stay in maintenance mode, **restore the database from the backup taken in step 1** (T-018 procedure), return the code to the recorded commit, rebuild for that commit, then leave maintenance mode only once the old version works again. The script prints which step failed.
+4. **Maintenance message** (TDR-017): a maintenance page **in Arabic**, shown during every update, even outside working hours. Built as a static page (no Inertia, no database) using the design tokens and the bundled Noto Sans Arabic font, RTL, light/dark by the device setting (design-system.md). Text: open question 1.
+5. **Devices during an update:** the tablet and the PCs that are open show the maintenance page on their next request and return to the app after the update (normal reload).
+6. **Long-running processes:** what happens to the Reverb and scheduler containers after an update — open question 2.
+7. **Release checklist** in `docs/engineering/`: full check command passes (T-002); **Playwright suite passes against a Sail setup** (TDR-014, TDR-017); host has internet; then run the update script.
+8. Tests:
+   - Run the script against a Sail setup in development: a normal update completes all 8 steps; a forced failure (e.g. a broken migration) triggers the rollback and the old version and data come back.
+   - Pest / Playwright: while in maintenance mode, every page shows the Arabic maintenance message (RTL), including for a logged-in user and the "عميل" tablet.
+
+## Open questions (answer before starting)
+
+1. **Maintenance message text:** what exactly should the Arabic message say (e.g. "النظام قيد التحديث، برجاء الانتظار دقائق")? Any English line under it, or Arabic only?
+2. **Reverb and scheduler after an update:** long-running processes keep running the old code until they restart. Add a step to TDR-017 that restarts Reverb (and the scheduler) after step 7? To be recorded in TDR-017.
+
+## Acceptance criteria
+
+- [ ] One update script runs TDR-017's 8 steps in order, starting with a successful backup.
+- [ ] During the update every device sees the Arabic maintenance message.
+- [ ] A failure in any step keeps maintenance mode on, restores the backup, returns to the previous commit and brings the old version back — tested.
+- [ ] Translations and TypeScript types are rebuilt as part of the update.
+- [ ] Release checklist written; it includes running Playwright against Sail before the update.
+- [ ] Answers to the open questions are recorded in TDR-017.
+- [ ] Definition of Done (tasks/README.md) met.

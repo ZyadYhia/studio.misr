@@ -1,0 +1,46 @@
+# T-005 — UI Foundation: Tokens, Fonts, RTL/LTR, Light/Dark, Translations
+
+| | |
+|---|---|
+| Status | To do |
+| Depends on | T-001 (and T-003 for the `users.theme` / `users.locale` columns) |
+| References | design-system.md (all sections), TDR-004, TDR-013 |
+
+## Goal
+
+Every screen built later automatically gets the design system: shadcn/ui tokens and status colours, Noto fonts, correct direction per language, per-user light/dark, and translations that come from Laravel's PHP language files.
+
+## Scope
+
+In:
+- Design tokens, fonts, RTL/LTR, light/dark, i18n pipeline, base layouts for PC and tablet.
+
+Out:
+- Real screens (feature tasks). Logo (waiting on Zyad, design-system.md §6).
+
+## Steps
+
+1. **Tokens** (design-system.md §1 rules, §5 values): in the main CSS file define shadcn's base tokens for `:root` (light) and `.dark` (dark) using the approved values (slate neutral, red primary from the logo), and the **status tokens** (printed, not printed, waiting for photo number, duplicate warning, locked account, failed backup — bg + foreground each). Map them with `@theme inline` so they are Tailwind classes. Keep shadcn/Tailwind defaults for spacing, radius, shadows, motion (DS-15).
+2. **Size tokens** (DS-11): control height and base text for PC (40 px / 16 px) and tablet (52 px / 18 px) as tokens, applied through a tablet layout vs PC layout.
+3. **Fonts** (DS-8, TDR-004): bundle **Noto Sans Arabic** and **Noto Sans** locally (no CDN, works offline); Arabic font for `ar`, Noto Sans for `en`.
+4. **shadcn/ui RTL**: `"rtl": true` in `components.json`, app wrapped in `DirectionProvider`; `<html lang dir>` set from the user's locale (`ar` → `rtl`, `en` → `ltr`).
+5. **Icons**: lucide-react only (DS-12).
+6. **Light / dark** (DS-3, DS-6, DS-7, DS-9, DS-10): `.dark` class on `<html>`; value from `users.theme`; `null` → follow `prefers-color-scheme`; a toggle that saves the choice to the user's account (through the proper Form Request → controller → service → repository path); available to every role including "عميل".
+7. **Translations** (TDR-013):
+   - PHP array files per topic in `lang/ar/` and `lang/en/` (Laravel syntax: `:name`, `|` plurals).
+   - A **build step** that reads those files and converts them to i18next resources (placeholders and plural forms converted), bundled at build time; runs in dev and in `npm run build`.
+   - i18next + react-i18next initialised with the user's locale; language switch saved to `users.locale`.
+   - **Exception, the "عميل" tablet account** (PRD 01 D1-24): the customer's language switch is **temporary**. It is not saved to `users.locale`, and the screen returns to Arabic after Save or Cancel. The light/dark choice on the tablet *is* saved and stays (DS-10).
+8. **Lint guard for RTL**: ESLint (or Tailwind) rule / review checklist item that forbids physical left/right utilities (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`) in favour of logical ones.
+9. Tests: Vitest for direction/theme/locale providers; Pest for theme/locale save; Playwright: switch language → direction flips; switch theme → persists after reload.
+
+## Acceptance criteria
+
+- [ ] All base and status tokens from design-system.md §5 exist in light and dark and are usable as Tailwind classes.
+- [ ] Fonts load from the app itself with the network disconnected.
+- [ ] `ar` renders RTL, `en` renders LTR; switching language flips direction and is saved per user — except on the "عميل" account, where it is temporary and returns to Arabic after Save / Cancel.
+- [ ] Theme: saved per user; `null` follows the device setting; works on the tablet account too.
+- [ ] A translation written in `lang/ar/*.php` with `:name` and a plural appears correctly in a React component after build.
+- [ ] No physical left/right utilities in the codebase (guard in place).
+- [ ] Components render correctly in all four combinations (light/dark × ar/en), checked with Playwright screenshots in tests (no extra page in the app).
+- [ ] Full check command from T-002 passes.

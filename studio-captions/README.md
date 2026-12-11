@@ -1,0 +1,98 @@
+# Studio Captions
+
+> Working name. Rename freely.
+
+An on-premise web app for a single photo studio. It collects the Arabic caption text customers want printed in the white strip under their 4x6 photos (name, birth year, school year, etc.), and lets studio staff find that text by the camera's photo number and copy it into Photoshop.
+
+## The problem
+
+Customers dictate or hand-write the text they want under their photo. Staff then have to read it back, retype it in Arabic in Photoshop, and match it to the right shot. That is slow and error-prone (misspelled names, wrong photo, lost notes).
+
+## The flow
+
+1. The customer fills a short form on the in-studio tablet (logged in as the "عميل" account), or a staff member fills it for them on a PC: optional mobile, name, two optional extra-info lines, and how many photos (same caption for all, or a different caption per photo).
+2. The photographer takes the photo. The camera shows a photo number.
+3. A staff member opens the "waiting for photo number" list, finds the customer's entry (by name, entry time, or last 4 digits of the mobile), picks the prefix and types the number part of each photo number.
+4. Once all its photo numbers are added, the entry moves to the "ready for printing" list.
+5. While editing, the staff member searches by photo number and copies each field into Photoshop.
+6. After printing, the staff member marks the entry as printed.
+
+## Studio set-up
+
+- **Host:** the studio owner's PC (the "master" PC). There is no dedicated server. Anyone in the studio may use this PC (TDR-007).
+- **Windows signs in automatically** after a restart, so the app comes back up on its own (TDR-007).
+- **Internal network only:** the app is visible to the other studio PC and the tablet over the studio LAN, never on the internet. The Windows network profile is Private, and the firewall allows HTTPS and the Reverb port from the local network only (TDR-008).
+- **Devices:** master PC (host), a staff PC, and the customer tablet ("عميل" account, customer form only).
+
+## Stack (summary — details and reasons in `docs/tdr/`)
+
+Every technology is used at its latest compatible version; Laravel leads (TDR-001).
+
+- **Backend:** Laravel, PHP (latest version Laravel supports).
+- **Frontend:** React + Inertia, TypeScript only, Vite, Tailwind CSS + shadcn/ui, i18next (translations come from Laravel's PHP lang files at build time). Started from Laravel's React starter kit, single monorepo.
+- **Database:** SQLite.
+- **Auth & permissions:** Laravel Fortify (login/logout only, 4-digit PIN), spatie/laravel-permission, spatie/laravel-activitylog.
+- **Development:** Laravel Herd on Zyad's PC.
+- **Studio host:** Windows + WSL2 + Docker Desktop + Laravel Sail, HTTPS on the studio LAN (mkcert + Nginx container) at an internal name like `studio.lan`.
+- **Real-time:** Laravel Reverb + Echo for live updates between devices.
+- **Backups:** daily to the studio owner's Google Drive (spatie/laravel-backup), last 30 days kept.
+- **Updates:** `git pull` from a private GitHub repo, with an automatic backup first and a maintenance message.
+- **Quality:** Pest, Vitest + React Testing Library, Playwright E2E, Pint, Larastan (max), ESLint + Prettier, strict TypeScript, Husky pre-commit hook.
+
+The app works on the studio network without internet; internet is only used for backups and updates.
+
+## Look and feel
+
+- Colours follow the studio logo: **mostly white, with red as the primary colour** (red-600 light / red-500 dark), slate neutrals, and fixed status colours (printed green, not printed slate, waiting for photo number violet, duplicate warning amber, locked account orange, failed backup red). See [design-system.md](docs/engineering/design-system.md) DS-5, DS-16 and §5.
+- Red is both the brand and the danger colour: primary actions use solid red buttons; destructive actions use the destructive style with a warning icon and a confirmation step.
+- Fonts: Noto Sans Arabic + Noto Sans. Screens are Arabic (RTL) by default; each user can switch to English.
+- **Waiting on:** the logo file itself.
+
+## Changes from the meeting with the studio owner (2026-12-11)
+
+| Change | Where it is recorded |
+|---|---|
+| Host is the owner's master PC; no dedicated server; anyone in the studio may use it | TDR-007, architecture.md |
+| Windows signs in automatically after a restart | TDR-007 |
+| App visible on the internal studio LAN only, never on the internet | TDR-008 |
+| Caption preview removed completely (the customer fills the form and saves) | PRD 01 D1-7, D1-18, D1-19; TDR-014; design-system DS-4; T-005, T-010 |
+| No specific caption font; the current font is confirmed | design-system.md |
+| Logo colours (red and white, more white) → app primary colour switched from blue to red | design-system DS-5, DS-16, §5; T-005 |
+
+## Documentation
+
+**Product (business rules only)** — `docs/prd/`
+
+| File | Covers |
+|---|---|
+| [00-overview.md](docs/prd/00-overview.md) | Problem, product, overall decisions, roadmap |
+| [01-customer-entry.md](docs/prd/01-customer-entry.md) | Customer data entry (tablet / staff PC), validation |
+| [02-staff-workflow.md](docs/prd/02-staff-workflow.md) | Photo numbers and prefixes, waiting / ready lists, search, copy, print status, owner edits |
+| [03-roles-and-permissions.md](docs/prd/03-roles-and-permissions.md) | Super admin, studio owner, staff, "عميل" tablet account, login rules, permission table |
+
+**Technical decisions** — [`docs/tdr/`](docs/tdr/README.md): 18 TDRs with an index.
+
+**Engineering** — `docs/engineering/`
+
+| File | Covers |
+|---|---|
+| [architecture.md](docs/engineering/architecture.md) | System context, stack, request flow, modules, cross-cutting rules, environments |
+| [schema.md](docs/engineering/schema.md) | Database tables, columns, ERD, relationship table |
+| [design-system.md](docs/engineering/design-system.md) | UI tools, fonts, logo colours (red primary on white), tokens, status colours, sizes |
+| [tasks/](docs/engineering/tasks/README.md) | Build tasks T-001, T-002, … with an index and the Definition of Done |
+
+**For the studio owner** — `docs/owner-presentation/`
+
+| File | Covers |
+|---|---|
+| قرارات نظام بيانات الصور.pptx | Arabic deck (20 slides) of all final business decisions, in the logo colours, with diagrams |
+| قرارات نظام بيانات الصور.pdf | The same deck as a PDF |
+
+## Still to be decided on site
+
+- Windows version / edition of the host (TDR-007).
+- Whether the studio router supports a local DNS name, and the exact name (TDR-008).
+
+## Local development
+
+Setup instructions will be added here once the project is created from Laravel's React starter kit (TDR-005).

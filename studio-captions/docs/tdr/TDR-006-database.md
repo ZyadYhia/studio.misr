@@ -1,0 +1,30 @@
+# TDR-006 — Database
+
+| | |
+|---|---|
+| Status | Accepted |
+| Date | 2026-12-09 |
+
+## Context
+
+One studio, 2 PCs + 1 tablet writing (PRD 00). Data is never deleted (PRD 00 D12). Photo numbers have a prefix chosen from settings plus a typed number part, and the full number is fixed once saved (PRD 02 D2-16, D2-19, D2-22–D2-24). Search on photo number is a "contains" match that ignores the prefix (D2-25).
+
+## Decision
+
+- **Engine: SQLite**, latest compatible version (TDR-001).
+- **Photo number is stored in three columns:**
+  - `prefix` — the prefix chosen from settings at save time (e.g. `IMG_`),
+  - `number` — the number part exactly as typed (e.g. `0045`; `0045` ≠ `45`),
+  - `full_number` — `prefix` + `number`, written at save time and never recomputed, so later prefix changes in settings don't touch old entries.
+- Search by photo number matches inside `number` (contains), so the prefix is ignored (PRD 02 D2-25).
+- **Photo numbers live in their own table**, one row per photo number, linked to its entry. One entry (one set of caption data) can have several photo numbers (PRD 02 D2-14). The three photo number columns above belong to this table.
+- **Primary keys: auto-increment integer IDs on every table.** No UUIDs. (UUIDs were considered for large tables, but in SQLite an integer key is smaller and faster and holds far more rows than the studio will ever write.)
+- **SQLite settings:** WAL journal mode (readers don't block the writer), a busy timeout (a write waits briefly instead of failing when another write is in progress), and foreign keys turned on.
+- **Where the SQLite file lives:**
+  - **Studio host (Docker/Sail):** in a **Docker named volume**, never in a Windows folder (avoids slow I/O and file-locking problems through WSL2).
+  - **Development (Herd):** a normal SQLite file inside the repo (Laravel's default `database/` folder). The file is not committed to git.
+- **No "visit" grouping.** When a customer chooses a different caption per photo, each photo's entry is stored on its own, with no link between them.
+
+## Open points
+
+None.

@@ -1,0 +1,49 @@
+# T-014 — Editing Entries and Correcting Photo Numbers
+
+| | |
+|---|---|
+| Status | To do |
+| Depends on | T-011, T-012, T-013 |
+| References | PRD 00 D9, D10, D12; PRD 01 D1-8, D1-10 – D1-15; PRD 02 D2-4, D2-10, D2-16, D2-23, D2-24, D2-35 – D2-37; PRD 03 D3-4 – D3-7, D3-24, permission table (edit / correct rows); architecture.md §5 (time windows, optimistic locking), §6; schema.md `entries.version`, `entries.created_at`, `photo_numbers.assigned_by`, `photo_numbers.created_at`; TDR-010, TDR-011, TDR-018 |
+
+## Goal
+
+Staff can fix an entry within 10 minutes of saving it, and correct a photo number they added within 10 minutes. The studio owner (and super admin) can edit any data on an entry at any time. Every edit is recorded, and two people can't overwrite each other.
+
+## Scope
+
+In:
+- Edit screen for an entry, opened from search results and the lists.
+- Staff 10-minute edit window; staff 10-minute photo-number correction; owner / super admin edits at any time.
+- Optimistic locking, activity log with old / new values, live updates.
+
+Out:
+- Viewing the edit history (T-016).
+- Deleting entries: no route, no button, for anyone (PRD 00 D12, D3-7, TDR-010).
+
+## Steps
+
+1. **Permissions** (PRD 03 table): "Edit entry data (within 10 min)" for staff; "Edit entry data (any time)" for owner / super admin; same split for photo-number correction. Checked in Form Requests / policies on the server (architecture.md §5); the UI only hides what the user can't do.
+2. **Staff edit window** (D1-8, D2-10, D3-4): staff can edit an entry's data only within **10 minutes** of `entries.created_at`. **Any** staff member can do it (tablet entries have no staff creator). Measured as a duration on stored UTC times, with the server clock.
+3. **Staff photo-number correction** (D2-4, D3-5): the staff member who added a photo number (`assigned_by`) can correct it within **10 minutes** of `photo_numbers.created_at`. After that, only the owner / super admin.
+4. **Owner / super admin edits** (D2-35): name, extra info 1 and 2, mobile, photo number(s) and print status, at any time. A print-status change goes through T-012's service so it still writes a `print_events` row.
+5. **Validation:** the same rules as entry (PRD 01 D1-10 – D1-15), shared with T-010's Form Requests, not copied. A corrected photo number uses the prefix dropdown + number part, saved as typed (D2-16, D2-23); the new `full_number` is written at save time.
+6. **Optimistic locking** (D2-37, architecture.md §5): every save sends the `version` it started from. If someone saved in between, the save is refused, the user sees the warning that the entry was just changed by someone else, and the screen reloads the latest data. `version` +1 on success.
+7. **Layers:** Form Request → controller → `EntryService` / `PhotoNumberService` (contracts) → repositories, in one transaction with the activity row.
+8. **Activity log** (D2-36, D3-24): every edit and correction recorded with **old value, new value, who, when** through `ActivityLogService`.
+9. **Live updates** (TDR-018): broadcast after commit so lists, search results and open edit screens refresh.
+10. Tests: Pest for the 10-minute boundaries (9:59 allowed, 10:01 refused) for entry edits and photo-number corrections, "same staff member" rule for corrections, owner / super admin any time, validation reuse, stale-version refusal, print-status edits writing `print_events`, no delete route, activity old / new values, broadcasts; Vitest for the edit form and the warning; Playwright for: staff edits within 10 minutes; two browsers edit the same entry → second save refused with the warning.
+
+## Open questions (answer before starting)
+
+1. **Removing a photo number:** can the owner (or anyone) **remove** a photo number from an entry (e.g. one was added by mistake), or only **change** it? PRD 00 D12 says no data is deleted.
+2. **Changing the number of photos:** can the owner (or staff within 10 minutes) change how many photos an entry has (`photos_expected`) after it is saved? PRD 02 D2-35 lists name, extra info, mobile, photo number(s) and print status, but not the number of photos.
+
+## Acceptance criteria
+
+- [ ] Staff edit entry data only within 10 minutes of saving; any staff member can — tested at the boundaries.
+- [ ] Staff correct only photo numbers they added, within 10 minutes — tested.
+- [ ] Owner / super admin edit any field at any time — tested.
+- [ ] Concurrent save refused with the warning and fresh data — tested (Pest + Playwright).
+- [ ] Every edit logged with old / new values, who, when; no delete route exists — tested.
+- [ ] Definition of Done (tasks/README.md) met.

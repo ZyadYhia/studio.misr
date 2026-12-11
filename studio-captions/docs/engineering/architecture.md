@@ -1,0 +1,190 @@
+# Architecture
+
+| | |
+|---|---|
+| Status | v1.0 — all points settled with Zyad (2026-12-11) |
+| Last updated | 2026-12-11 |
+
+Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
+
+## 1. System context
+
+```
+                    ┌──────────────── Studio LAN (no internet needed day to day) ───────────────┐
+                    │                                                                          │
+ [Tablet]  ── HTTPS ┤                                                                          │
+ "عميل" account     │        Studio host (Windows + WSL2 + Docker Desktop)       TDR-007        │
+                    │   ┌──────────────────────────────────────────────────────────────┐       │
+ [PC 2 + Photoshop] ┼──►│  Nginx container (TLS, mkcert cert)   TDR-008                │       │
+ staff accounts     │   │          │                                                    │       │
+                    │   │          ▼                                                    │       │
+ [Owner PC]  ───────┤   │  Laravel app container (Sail)          TDR-002/005           │       │
+ owner / staff      │   │          │                                                    │       │
+                    │   │          ▼                                                    │       │
+                    │   │  SQLite file in a Docker named volume  TDR-006               │       │
+                    │   │  Reverb container (WebSockets, live updates)  TDR-018        │       │
+                    │   └──────────────────────────────────────────────────────────────┘       │
+                    └───────────────────────────────────────┬──────────────────────────────────┘
+                                                            │ internet (only when needed)
+                                    ┌───────────────────────┴────────────────────┐
+                                    ▼                                            ▼
+                     Owner's Google Drive (daily backups, TDR-016)   Private GitHub repo (git pull, TDR-017)
+```
+
+- Devices reach the app by an internal name such as `studio.lan` (or the host's static IP), over HTTPS (TDR-008).
+- The host is the studio owner's PC, the **master PC** (TDR-007, confirmed with the studio owner); anyone in the studio may use it.
+
+## 2. Application stack
+
+| Layer | Technology | Source |
+|---|---|---|
+| Backend | Laravel, PHP (latest Laravel supports) | TDR-001, TDR-002 |
+| Frontend | React + Inertia, TypeScript only, Vite | TDR-003 |
+| UI | Tailwind CSS + shadcn/ui, Noto Sans Arabic, RTL/LTR by language | TDR-004 |
+| Routes in TS | Wayfinder (from the starter kit) | TDR-005 |
+| DTOs | `spatie/laravel-data` for input and output DTOs; `spatie/laravel-typescript-transformer` generates TypeScript types from the output DTOs | this file, §6 |
+| Translations | Laravel PHP lang files → converted at build time → i18next / react-i18next | TDR-013 |
+| Auth | Fortify, login/logout only, 4-digit PIN (hashed), 5 tries → 3-min lock | TDR-009 |
+| Permissions | spatie/laravel-permission, super admin bypass, code checks permissions not roles | TDR-010 |
+| Activity history | spatie/laravel-activitylog, every action, kept forever | TDR-011 |
+| Database | SQLite, WAL, busy timeout, foreign keys on, integer IDs | TDR-006 |
+| Backups | spatie/laravel-backup → owner's Google Drive, daily, 30 days, local copy if upload fails | TDR-016 |
+| Real-time | Laravel Reverb (WebSocket server) + Laravel Echo, private channels over `wss://` | TDR-018 |
+| Code quality | Pint, Larastan (max), ESLint + Prettier, strict TypeScript; **Husky pre-commit hook** runs Pint on staged `.php` and ESLint + Prettier on staged `.ts`/`.tsx` | TDR-015 |
+| Testing | Pest, Vitest + React Testing Library, Playwright | TDR-014 |
+
+## 3. Request flow
+
+```
+Browser (React page) ──Inertia request──► Nginx (TLS) ──► Laravel
+   Laravel: route → middleware (auth, locale, permission) → controller
+            → validation (form request) → domain logic → Eloquent → SQLite
+            → activity log entry
+            → Inertia response (page name + props) ──► React renders page
+```
+
+- One request at a time per user; SQLite WAL lets readers work while one write is in progress (TDR-006).
+- No public API: the only clients are the app's own Inertia pages.
+
+## 4. Functional modules
+
+Each module maps to PRD decisions. Screens are Inertia pages.
+
+| Module | What it does | Who | PRD |
+|---|---|---|---|
+| Customer entry | Form: mobile, name, extra 1, extra 2, number of photos, same/different caption, save, cancel. Staff version can include photo number(s). | عميل, staff, owner, super admin | 01 |
+| Waiting for photo number | List of entries still missing photo numbers; newest first; name, time, last 4 mobile digits; add photo numbers with prefix dropdown | staff+ | 02 D2-2, D2-12–D2-15 |
+| Ready for printing | Day-by-day list, oldest first, of entries with all photo numbers | staff+ | 02 D2-15, D2-18 |
+| Search & copy | Search by photo number (contains, ignores prefix), name, mobile, date; today first + "show older"; copy button per field | staff+ | 02 D2-5–D2-7, D2-17, D2-20–D2-30 |
+| Print status | Printed / not printed, can switch back; every printing counted | staff+ | 02 D2-9, D2-31–D2-34 |
+| Editing | Staff: within 10 min of saving; owner: any data, any time; photo number correction rules | staff+, owner | 00 D10, 02 D2-4, D2-35 |
+| Printing report | Totals and per staff member, optional customer names, any day or range | owner, super admin | 00 D16 |
+| Settings | Photo number prefixes, one default | owner, super admin | 02 D2-19, D2-22–D2-26 |
+| Accounts | Create/disable staff and owner accounts, reset PINs | owner, super admin | 03 |
+| Roles & permissions | Create roles/permissions | super admin | 03 D3-9 |
+| Activity history | View every recorded action | owner, super admin | 03 D3-23, D3-24 |
+| Auth | Name dropdown (super admin hidden) + PIN / password, session rules per role | everyone | 03 D3-16–D3-22 |
+| Backups | Daily backup, failed-backup notice | system; notice to owner, super admin | TDR-016 |
+| Maintenance | Arabic maintenance message during updates | system | TDR-017 |
+
+## 5. Cross-cutting rules (enforced on the server, not only in the UI)
+
+- **No deletion** of entries: no route, no button (TDR-010 consequence).
+- **Time windows:** staff edit within 10 minutes of saving; staff photo-number correction within 10 minutes of adding it. Checked on the server with the server clock.
+- **Validation:** Arabic-only name; extra info rules; Egyptian mobile 010/011/012/015, 11 digits; English digits only (PRD 01).
+- **Every action is logged** (TDR-011).
+- **Permissions are checked on every request**, the UI only hides what the user can't do.
+- **Activity history has its own service:** `ActivityLogService` (with its contract `ActivityLogServiceContract`) is the only place that writes to the activity log (on top of spatie/laravel-activitylog, TDR-011). Other services call it through the contract after each operation, **inside the same transaction**, so the change and its log row are saved together or not at all. Actions that don't go through a business service (log in / log out, failed backup) call it from listeners on those events.
+- **Two people editing the same entry:** optimistic locking. Each entry carries a version number; a save sends the version it started from. If someone else saved in between, the save is refused, the second person sees a warning that the entry was just changed by someone else, and their screen reloads the latest data (live update, TDR-018) so they can redo their change on top of it.
+- **Sessions:** stored in the database (Laravel's database session driver, SQLite). Session length is applied per role: staff and "عميل" never expire; super admin and owner expire after 30 minutes without use (PRD 03).
+- **Time:**
+  - **Stored in UTC** in the database (`created_at`, `updated_at` and every other timestamp). Laravel's app time zone stays `UTC`.
+  - **Shown and calculated in Egypt time (`Africa/Cairo`)** for every user: all times on screen, "today", day-by-day lists, date filters, and report periods. Day boundaries are computed in Cairo time, then converted to UTC for the database query.
+  - Egypt's summer time is handled by the `Africa/Cairo` time zone rules: if summer time is applied or cancelled, nothing in the code changes.
+  - 10-minute windows are measured as a duration on the stored UTC times, so they are never affected by summer-time changes.
+- **Locale:** each user's language drives translations and RTL/LTR; the tablet resets to Arabic after Save/Cancel.
+
+## 6. Code structure (decided)
+
+The project follows Laravel's standard structure (models, HTTP layer, providers, etc.) and adds a strict **service layer**. Goal: clean code with one clear, strict architecture that every task follows.
+
+**Principles (mandatory for every task):** all **SOLID** principles and **clean code / clean architecture**. The rules below are strict; code that breaks them is not merged.
+
+```
+HTTP request
+   │
+   ▼
+Form Request    → ALL validation + authorization (policies) happen here, before the controller runs.
+   │
+   ▼
+Controller      → receives the validated, authorized request, builds an input DTO, calls the service, returns the response (Inertia page / redirect). No business logic, no CRUD.
+   │ calls
+   ▼
+Service contract (interface)   → defines what the service offers
+   │ implemented by
+   ▼
+Service         → business rules (10-minute windows, photo-number rules, print events); opens a DB transaction
+                  for operations that change several records; maps models to output DTOs.
+   │ calls
+   ▼
+Repository contract (interface)
+   │ implemented by
+   ▼
+Repository      → the only place that reads/writes data (CRUD and queries) through Eloquent; returns models.
+   │
+   ▼
+Eloquent models → SQLite
+```
+
+Rules:
+- **Controllers never perform CRUD** or business logic; they only receive requests, call a service, and return a response.
+- **Every service has a contract** (interface) that defines its methods. Controllers depend on the contract, not the concrete class.
+- **Services hold the business rules** (e.g. 10-minute windows, photo-number rules, print events) and work only through repository contracts. Services never build Eloquent queries or save models themselves.
+- **Repositories are the only layer that performs CRUD** against the database.
+- **Repositories have contracts** (interfaces), like services; services depend on the repository contracts (Dependency Inversion), bound in the service provider.
+- **Repositories return Eloquent models to services**; services turn them into output DTOs. Models never go past the service layer.
+- **Transactions:** a service method that changes more than one record (e.g. saving several entries at once, adding a photo number and moving the entry to "ready for printing") wraps its work in one database transaction (`DB::transaction`), so it all succeeds or all rolls back. The transaction boundary is the service method, because the service defines the business operation.
+- **No separate Unit of Work layer:** Laravel's database transaction already gives that guarantee; a Unit of Work class on top of Eloquent (Active Record) would add a layer without a separate responsibility.
+- **Authorization is checked outside the services**, in the Form Request using Laravel **policies** (permissions from spatie/laravel-permission, TDR-010). Services never check permissions; their job is the business rules and working with repositories.
+- **Validation lives only in Form Requests.** Services receive data that is already validated and do not validate it again.
+- **DTOs separate the outside world from the database:**
+  - *Input DTOs* carry data coming from the user into services (e.g. `CreateEntryData`).
+  - *Output DTOs* carry data going back to the user (Inertia props).
+  - Eloquent models never leave the service layer; the frontend never receives a model directly.
+  - **Tool:** `spatie/laravel-data` for both input and output DTOs, latest compatible version (TDR-001). Checked 2026-12-11: supports Laravel 13.
+  - **TypeScript types:** `spatie/laravel-typescript-transformer` (with its laravel-data extension) generates a TypeScript type for every output DTO, so React pages receive exactly the shape the backend sends (strict TypeScript, TDR-015). Checked 2026-12-11: supports Laravel 13. Types are regenerated as part of the frontend build (development and the update flow in TDR-017).
+- Contracts are bound to their services in a service provider, so implementations can be swapped (e.g. in tests).
+
+Folders:
+```
+app/
+  Contracts/Services/   EntryServiceContract.php, PhotoNumberServiceContract.php, ...
+  DataTransferObjects/  Input/ and Output/ DTOs
+  Repositories/         EntryRepository.php, PhotoNumberRepository.php, ...
+  Contracts/Repositories/  EntryRepositoryContract.php, ...
+  Policies/             authorization used by Form Requests
+  Services/             EntryService.php, PhotoNumberService.php, ...
+  Http/Controllers/     thin controllers
+  Http/Requests/        validation (form requests)
+  Models/
+  Providers/            ServiceLayerServiceProvider.php (contract → service / repository bindings)
+```
+
+## 7. Background work
+
+- **Scheduler:** Laravel's scheduler runs in **its own container** on the host (not a Windows scheduled task). Runs the daily backup (TDR-016).
+- **Real-time:** every change anywhere in the system fires a broadcast event after its transaction commits; Reverb pushes it to every screen showing that data, for users allowed to see it (TDR-018). Events are broadcast immediately during the request.
+- **No queue worker** in the first version; can be added later if needed.
+
+## 8. Environments
+
+| | Development | Studio host |
+|---|---|---|
+| Runtime | Laravel Herd | Laravel Sail on Docker Desktop + WSL2 |
+| SQLite | file in repo `database/`, not committed | Docker named volume |
+| HTTPS | Herd local | Nginx container + mkcert |
+| Updates | — | `git pull` flow (TDR-017) |
+
+## 9. Open questions
+
+None. Architecture is settled.

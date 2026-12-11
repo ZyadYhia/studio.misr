@@ -1,0 +1,247 @@
+# Database Schema
+
+| | |
+|---|---|
+| Status | v1.0 — all points settled with Zyad (2026-12-11) |
+| Engine | SQLite (TDR-006): WAL, busy timeout, foreign keys on, auto-increment integer IDs on every table |
+| Time | All timestamps stored in **UTC**; shown and calculated in Egypt time (`Africa/Cairo`), see architecture.md |
+| Last updated | 2026-12-11 |
+
+## 1. Tables at a glance
+
+| Table | Purpose | Source |
+|---|---|---|
+| `users` | All accounts: super admin, owners, staff, "عميل" | PRD 03, TDR-009 |
+| `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` | Created by spatie/laravel-permission | TDR-010 |
+| `entries` | One set of caption data (mobile, name, extra 1, extra 2) | PRD 01, PRD 02 |
+| `photo_numbers` | One row per photo number, linked to an entry | TDR-006, PRD 02 D2-14 |
+| `photo_number_prefixes` | Prefixes from settings, one default | PRD 02 D2-19, D2-22, D2-26 |
+| `print_events` | Every "printed" / "not printed" action, for the owner report | PRD 00 D16, PRD 02 D2-33, D2-34 |
+| `activity_log` | Created by spatie/laravel-activitylog | TDR-011 |
+| `system_status` | Small key/value table for system state that must survive restarts (e.g. last backup result) | TDR-016 |
+| `sessions`, `cache`, `cache_locks`, `jobs`, `failed_jobs` | Laravel defaults on SQLite | Laravel |
+
+## 2. Tables
+
+### `users`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | integer PK, auto-increment | TDR-006 |
+| `name` | string | Shown in the login dropdown and in the report |
+| `username` | string, unique | Typed by the super admin (not in dropdown, PRD 03 D3-20) |
+| `pin` | string, nullable | Hashed 4-digit PIN (TDR-009) |
+| `password` | string, nullable | Hashed; only owner / super admin may use a password (PRD 03 D3-18) |
+| `locale` | string `ar` / `en`, default `ar` | Each user's language (PRD 00 D21) |
+| `theme` | string `light` / `dark`, nullable | Each user's light/dark choice (design-system.md DS-6). `null` = never chose → follow the device's system setting (DS-7) |
+| `is_active` | boolean, default true | Disabled accounts can't log in (PRD 03 D3-11) |
+| `failed_login_attempts` | integer, default 0 | Wrong PIN/password count; reset to 0 on a successful login and when a 3-minute lock ends (5 new attempts) (TDR-009) |
+| `locked_until` | timestamp (UTC), nullable | Set to now + 3 minutes on the 5th wrong attempt; login refused until then (TDR-009) |
+| `created_at`, `updated_at` | timestamps | |
+
+Role is assigned through spatie tables, not a column. The login dropdown lists every active user **except those with the super admin role** (no extra column, PRD 03 D3-20).
+
+### `entries`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | integer PK | |
+| `mobile` | string(11), nullable | Egyptian mobile, 010/011/012/015 (PRD 01 D1-13) |
+| `name` | text | Arabic letters and spaces, no length limit (PRD 01 D1-6, D1-11) |
+| `extra_1` | text, nullable | PRD 01 D1-15 |
+| `extra_2` | text, nullable | |
+| `photos_expected` | integer, default 1 | Number of photos for this entry; it leaves the waiting list when this many photo numbers exist (PRD 02 D2-15) |
+| `print_status` | string `not_printed` / `printed`, default `not_printed` | PRD 02 D2-9 |
+| `created_by` | FK → `users.id` | The staff member, or the "عميل" account for tablet entries. No separate "source" column: an entry made by the "عميل" account came from the tablet. |
+| `version` | integer, default 1 | Optimistic locking: +1 on every save; a save based on an older version is refused (architecture.md) |
+| `created_at`, `updated_at` | timestamps | `created_at` drives the 10-minute staff edit window and "today" lists |
+
+No `deleted_at`: entries are never deleted (PRD 00 D12).
+
+**Different caption per photo** (PRD 01 D1-27): saved as several separate `entries` rows, one per photo (`photos_expected = 1` each), all created in one save inside one transaction. **Same caption for several photos** (D1-26): one row with `photos_expected` = the number of photos.
+
+### `photo_numbers`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | integer PK | |
+| `entry_id` | FK → `entries.id` | |
+| `prefix` | string | Prefix text chosen at save time, e.g. `IMG_` (TDR-006) |
+| `number` | string | Number part exactly as typed, `0045` ≠ `45` |
+| `full_number` | string | `prefix` + `number`, written once, never recomputed |
+| `assigned_by` | FK → `users.id` | Drives "same staff member can correct within 10 minutes" (PRD 02 D2-4) |
+| `created_at`, `updated_at` | timestamps | `created_at` drives the 10-minute correction window |
+
+Indexes: `entry_id`; `number` (search). Note: a "contains" search (`LIKE '%45%'`) cannot use a normal index; fine at studio scale.
+
+### `photo_number_prefixes`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | integer PK | |
+| `value` | string, unique | e.g. `IMG_` |
+| `is_default` | boolean | Exactly one default (PRD 02 D2-26) |
+| `created_at`, `updated_at` | timestamps | |
+
+Removing a prefix doesn't affect old photo numbers, because each photo number stores its own prefix text (PRD 02 D2-24).
+
+### `print_events`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | integer PK | |
+| `entry_id` | FK → `entries.id` | |
+| `user_id` | FK → `users.id` | Who did it |
+| `action` | string `printed` / `unprinted` | |
+| `created_at` | timestamp | When |
+
+The owner report counts `printed` rows per user and per period; reprints count every time (PRD 02 D2-34). **Decided:** the report reads from this dedicated table, not from `activity_log`.
+
+### `system_status`
+
+| Column | Type | Notes |
+|---|---|---|
+| `id` | integer PK | |
+| `key` | string, unique | e.g. `last_backup` |
+| `value` | JSON | e.g. `{"status": "failed", "at": "…UTC", "pending_upload": true, "error": "…"}` |
+| `updated_at` | timestamp | |
+
+Stored in the database (not the cache) so the failed-backup notice for owner / super admin survives a server restart (TDR-016).
+
+## 3. Relationships
+
+### ERD
+
+Rendered image: [erd.svg](erd.svg) · [erd.png](erd.png). The diagram source is the Mermaid block below; regenerate the images when it changes.
+
+```mermaid
+erDiagram
+    users ||--o{ entries : "creates (created_by)"
+    users ||--o{ photo_numbers : "assigns (assigned_by)"
+    users ||--o{ print_events : "prints / unprints (user_id)"
+    users ||--o{ sessions : "has (user_id)"
+    users ||--o{ model_has_roles : "has role"
+    roles ||--o{ model_has_roles : "given to"
+    roles ||--o{ role_has_permissions : "grants"
+    permissions ||--o{ role_has_permissions : "granted by"
+    users ||--o{ activity_log : "causes (causer)"
+    entries ||--o{ photo_numbers : "has"
+    entries ||--o{ print_events : "has"
+    entries ||--o{ activity_log : "is subject of"
+
+    users {
+        integer id PK
+        string name
+        string username UK
+        string pin "hashed, nullable"
+        string password "hashed, nullable"
+        string locale "ar / en"
+        string theme "light / dark, nullable"
+        boolean is_active
+        integer failed_login_attempts
+        timestamp locked_until "UTC, nullable"
+        timestamp created_at
+        timestamp updated_at
+    }
+    entries {
+        integer id PK
+        string mobile "nullable"
+        text name
+        text extra_1 "nullable"
+        text extra_2 "nullable"
+        integer photos_expected
+        string print_status "not_printed / printed"
+        integer created_by FK
+        integer version
+        timestamp created_at
+        timestamp updated_at
+    }
+    photo_numbers {
+        integer id PK
+        integer entry_id FK
+        string prefix
+        string number
+        string full_number
+        integer assigned_by FK
+        timestamp created_at
+        timestamp updated_at
+    }
+    print_events {
+        integer id PK
+        integer entry_id FK
+        integer user_id FK
+        string action "printed / unprinted"
+        timestamp created_at
+    }
+    photo_number_prefixes {
+        integer id PK
+        string value UK
+        boolean is_default
+        timestamp created_at
+        timestamp updated_at
+    }
+    system_status {
+        integer id PK
+        string key UK
+        json value
+        timestamp updated_at
+    }
+    roles {
+        integer id PK
+        string name
+        string guard_name
+    }
+    permissions {
+        integer id PK
+        string name
+        string guard_name
+    }
+    model_has_roles {
+        integer role_id FK
+        string model_type
+        integer model_id
+    }
+    role_has_permissions {
+        integer permission_id FK
+        integer role_id FK
+    }
+    activity_log {
+        integer id PK
+        string description
+        string subject_type
+        integer subject_id
+        string causer_type
+        integer causer_id
+        json properties "old / new values, IP, user agent, role, device"
+        timestamp created_at
+    }
+    sessions {
+        string id PK
+        integer user_id FK "nullable"
+        text payload
+        integer last_activity
+    }
+```
+
+`photo_number_prefixes` and `system_status` have no foreign keys: each photo number stores its own copy of the prefix text (TDR-006), and `system_status` is standalone. spatie tables (`roles`, `permissions`, `model_has_roles`, `role_has_permissions`, `model_has_permissions`, `activity_log`) are created by their packages; only their main columns are shown.
+
+### Relationship table
+
+| From | To | Type | Foreign key | Meaning |
+|---|---|---|---|---|
+| `users` | `entries` | one-to-many | `entries.created_by` → `users.id` | Who created the entry (staff member, or "عميل" for the tablet) |
+| `users` | `photo_numbers` | one-to-many | `photo_numbers.assigned_by` → `users.id` | Who added the photo number (10-minute correction rule) |
+| `users` | `print_events` | one-to-many | `print_events.user_id` → `users.id` | Who marked printed / not printed (owner report) |
+| `users` | `sessions` | one-to-many | `sessions.user_id` → `users.id` | Logged-in sessions per user |
+| `users` | `roles` | many-to-many | via `model_has_roles` | Role of each user (spatie) |
+| `roles` | `permissions` | many-to-many | via `role_has_permissions` | Permissions per role (spatie) |
+| `users` | `activity_log` | one-to-many (polymorphic) | `activity_log.causer_type` + `causer_id` | Who did the logged action |
+| `entries` | `photo_numbers` | one-to-many | `photo_numbers.entry_id` → `entries.id` | One entry can have several photo numbers (same caption) |
+| `entries` | `print_events` | one-to-many | `print_events.entry_id` → `entries.id` | Every printing / un-printing of the entry |
+| `entries` | `activity_log` | one-to-many (polymorphic) | `activity_log.subject_type` + `subject_id` | History of the entry |
+
+**On delete:** every foreign key is `RESTRICT`. Entries are never deleted (PRD 00 D12) and users are disabled, not deleted (PRD 03 D3-11), so no cascade is needed.
+
+## 4. Open questions
+
+None. Schema is settled.
