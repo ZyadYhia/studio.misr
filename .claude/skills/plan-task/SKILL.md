@@ -1,12 +1,13 @@
 ---
 name: plan-task
-description: Plan a new build task (feature, business case, or bug) for this project and write it to docs/engineering/tasks/ as T-XXX with WHAT / WHY / HOW, open questions, and an index entry. Use whenever the user asks to plan, create, write, split, or add a task, ticket, or work item, or says "/plan-task". Always checks the task index for earlier tasks that solved the same problem, consults architecture.md first, and schema.md whenever the work touches the database.
+description: Plan a new build task (feature, business case, or bug) for this project and write it to docs/engineering/tasks/ as T-XXX with WHAT / WHY / HOW, open questions, and an index entry. Use whenever the user asks to plan, create, write, split, or add a task, ticket, or work item, or says "/plan-task". Always checks the task index for earlier tasks that solved the same problem, consults architecture.md first, and schema.md whenever the work touches the database, and updates every affected spec (PRDs, TDRs, architecture.md, schema.md, design-system.md, docs/README.md) so the documents never go stale — for new tasks and for tasks that change an existing feature.
 ---
 
 # Plan a task
 
 You turn the user's input (a requirement, business case, or bug) into one or more task files under
-`docs/engineering/tasks/`, and keep `docs/engineering/tasks/README.md` (the single index) up to date.
+`docs/engineering/tasks/`, keep `docs/engineering/tasks/README.md` (the single index) up to date, and
+bring every spec the task touches up to date in the same run.
 
 The task is a plan, not code. Do not write application code while running this skill.
 
@@ -25,6 +26,11 @@ The task is a plan, not code. Do not write application code while running this s
    one-line description in `docs/engineering/tasks/README.md`.
 7. **Already solved → stop and ask.** If an existing task already solves the same problem, do not plan
    a new one until the user has said what is different this time (step 2).
+8. **Specs move with the task.** The project is spec-driven: a task follows the specs and never gets
+   ahead of them. Every rule or decision a task adds, changes or removes is written into the spec it
+   belongs to (step 6) **before** the task file is written, whether the task is new work or a change to
+   an existing feature. When the run ends, no PRD, TDR or engineering doc may contradict a task, and no
+   task may rely on a rule that exists only in the task file.
 
 ## Workflow
 
@@ -77,26 +83,62 @@ recommend and why (based on the specs and the codebase). Then ask the user with 
 (recommended option first, marked "(Recommended)"), up to 4 questions per call.
 
 - Answered → write the answer into the task as a decision with its source ("decided with the user on
-  YYYY-MM-DD"), and note which spec document it should also be recorded in (README rule: decisions are
-  recorded in the PRD / TDR / engineering doc they belong to). Offer to update that document.
+  YYYY-MM-DD"), and record it in the spec it belongs to in step 6.
 - Not answered, or the user wants to decide later → keep it in **Open questions** with the options and
   your recommendation. A task with open questions is not ready to start; say so in its status.
 
-### 6. Write the task file(s)
+### 6. Update the specs (always, before writing the task)
+
+List every rule the task adds, changes or removes — from the user's input and from the answers in step 5
+— and write each one into the document it belongs to:
+
+| What changes | Where it goes |
+|---|---|
+| Business rule (who can do what, what a screen shows, limits, wording) | The matching PRD in `docs/prd/` (`00-overview.md` for product-wide decisions; 01 customer entry; 02 staff workflow; 03 roles, permissions and the permission table) |
+| Technical decision (package, tool, mechanism, infrastructure) | The matching TDR in `docs/tdr/`. A topic no TDR covers gets a new `TDR-XXX` (next number, the template in `docs/tdr/README.md`) and a row in the TDR index |
+| Module, who uses it, cross-cutting rule, code structure, background work, environment | `docs/engineering/architecture.md` (§4 modules table, §5 cross-cutting rules, §6 code structure, §7, §8) |
+| Table, column, index, relation | `docs/engineering/schema.md`: the table section, the "Tables at a glance" row, the ERD (Mermaid) and the relationship table. The ERD images `erd.png` / `erd.svg` must be regenerated to match; if you can't regenerate them, say so in the report |
+| Colour, token, font, size, component rule | `docs/engineering/design-system.md` |
+| Product summary, flow, stack, look and feel | `docs/README.md` (its summary sections, and its "Changes" table when a decision taken with the studio owner changes) |
+
+How to write the change, following the conventions already in those files:
+
+- **New rule:** add it with the document's next decision ID (e.g. the next `D2-xx` in PRD 02), and cite
+  the source: the user's input or "decided with the user on YYYY-MM-DD", plus the task ID.
+- **Changed rule:** keep the old text struck through and add the new one after it:
+  `~~old text~~ **Changed (YYYY-MM-DD):** new text (T-XXX).`
+- **Removed rule:** `~~old text~~ **Removed (YYYY-MM-DD):** reason (T-XXX).`
+- **Still open:** a question the user hasn't answered also goes into that document's "Open questions"
+  section, so the spec shows the gap too.
+- Update the document's **Last updated** date (and its Status line if it says all questions are settled
+  while an open question was just added).
+- Write only what was decided. Never put a guess into a spec, exactly as in a task (rule 4).
+
+Then keep the rest consistent:
+
+1. Search the specs and every task in `docs/engineering/tasks/` for the decision IDs and wording you
+   changed. Fix references and quoted rules that are now out of date in other documents.
+2. If another task's **scope or steps** no longer match the updated specs, don't rewrite that task
+   silently: list it in the report and ask the user whether to update it (or plan a change task).
+3. `docs/owner-presentation/` is a generated deck of the business decisions. Don't edit it here; if a
+   business decision changed, say in the report that the deck is out of date.
+
+### 7. Write the task file(s)
 
 Use the template below. Keep the language plain and concrete. Cite references inline (e.g. "(PRD 02 D2-18)").
 
-### 7. Update the index
+### 8. Update the index
 
 In `docs/engineering/tasks/README.md`, add one row per new task to the Index table, in ID order:
 `| [T-XXX](T-XXX-file.md) | one-line description | depends on | status |`.
 The one-line description says what the task solves, so an agent can scan the index and know whether a
 task is relevant without opening it. Status is `To do`, `To do — N open questions`, or `Blocked — reason`.
 
-### 8. Report back
+### 9. Report back
 
 Tell the user: which task file(s) were created, the problem each solves, related earlier tasks, which
-decisions were taken, and which open questions remain.
+decisions were taken, **which spec documents were updated and how** (decision IDs added / changed /
+removed), other tasks that may need changing, and which open questions remain.
 
 ## Task template
 
@@ -139,7 +181,7 @@ n. Tests: Pest / Vitest / Playwright, naming the cases (TDR-014).
 
 ## Decisions taken while planning
 
-- … — decided with the user on YYYY-MM-DD; to be recorded in … (or "none")
+- … — decided with the user on YYYY-MM-DD; recorded in … (e.g. PRD 02 D2-41) (or "none")
 
 ## Open questions (answer before starting)
 
@@ -156,6 +198,9 @@ n. Tests: Pest / Vitest / Playwright, naming the cases (TDR-014).
 
 - [ ] Index read and similar tasks opened; duplicates raised with the user before planning.
 - [ ] architecture.md consulted; schema.md consulted if any data is read or changed.
+- [ ] Every added / changed / removed rule is written into its PRD, TDR or engineering doc, with the
+      task ID and date; Last updated bumped; ERD images flagged or regenerated if schema.md changed.
+- [ ] No spec contradicts the task, and no other task quotes an out-of-date rule.
 - [ ] Each task solves exactly one problem.
 - [ ] WHAT, WHY, HOW all present and in order.
 - [ ] No statement without a source; every gap is an open question.

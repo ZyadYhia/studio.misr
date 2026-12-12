@@ -15,6 +15,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 - Every task has **WHAT** (the problem), **WHY** (why it matters and why now) and **HOW** (the technical steps).
 - One problem per task; larger work is split into several tasks.
 - No assumptions: anything the input and specs don't answer goes in **Open questions**.
+- Specs move with the task: every rule a task adds, changes or removes is written into its PRD, TDR or engineering doc (with the task ID and date) before the task is written, for new tasks and for changes to existing features alike.
 - Before planning, this index is checked for a task that already solves the same problem; if one exists, the user is asked what is different this time.
 - Every task gets one row below with a one-line description of what it solves.
 
