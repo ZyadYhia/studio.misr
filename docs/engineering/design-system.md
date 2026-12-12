@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | v1.0 — all points settled with Zyad (2026-12-11); waiting on the logo (§6) |
-| Last updated | 2026-12-11 |
+| Status | v1.1 — logo received and brand colours taken from it (2026-12-12); a high-resolution logo file is still wanted (§6) |
+| Last updated | 2026-12-12 |
 
 ## 1. Tools (decided)
 
@@ -34,10 +34,11 @@ The design system is **only** expressed through these two tools, in their own co
 | # | Decision |
 |---|---|
 | DS-1 | ~~No brand colours exist.~~ **Superseded (2026-12-11):** the palette follows the logo colours (DS-16): mostly white, red primary, neutral slate greys. |
-| DS-2 | The studio has a **logo**; Zyad will send it later. It goes in the app header and login screen when received. |
-| DS-16 | **The app follows the logo colours (2026-12-11):** the logo is mainly **white and red**, with **more white than red** (a few small touches of other colours). So the app is **mostly white with red as the primary colour**. Logo file still to come. |
+| DS-2 | The studio has a **logo** (received 2026-12-12, cut out of the studio's business card: [`docs/brand/misr-studio-logo.png`](../brand/misr-studio-logo.png)). It goes in the app header and login screen. |
+| DS-16 | **The app follows the logo colours (2026-12-11):** the logo is mainly **white and red**, with **more white than red** (a few small touches of other colours). So the app is **mostly white with red as the primary colour**. |
+| DS-17 | **Brand colours measured from the logo (2026-12-12):** logo red **`#ED312D`** (`oklch(61.5% 0.223 27.6)`), logo orange **`#F04E28`** (`oklch(64.6% 0.205 34.3)`, the right part of the circle). The app uses a **`brand` red scale built on the logo red's hue** (§5) instead of Tailwind's `red`. The orange is a **decorative accent only** (never a status or button colour), so it doesn't clash with the orange "locked account" status. |
 | DS-3 | **Light and dark mode**; the user can choose. |
-| DS-5 | ~~Primary colour: a calm blue~~ → **Primary colour: red**, from the studio logo (changed 2026-12-11, DS-16). |
+| DS-5 | ~~Primary colour: a calm blue~~ → **Primary colour: red**, from the studio logo (changed 2026-12-11, DS-16); exact shade set from the logo on 2026-12-12 (DS-17): `brand-600`, the logo red made slightly darker so white button text stays readable (4.9 : 1). |
 | DS-6 | The light/dark choice is **saved per user in the database** (`users.theme`), so it follows the user on any device. |
 | DS-7 | **Default theme:** a user who never chose follows the device's system setting (e.g. Windows light/dark), via `prefers-color-scheme`. |
 | DS-8 | **English UI font: Noto Sans**, bundled locally (pairs with Noto Sans Arabic). |
@@ -68,9 +69,30 @@ The design system is **only** expressed through these two tools, in their own co
 | Elevation | Tailwind default shadows | DS-15 |
 | Motion | Tailwind default transitions | DS-15 |
 
-## 5. Colour values (approved 2026-12-11; primary switched to logo red the same day)
+## 5. Colour values (approved 2026-12-11; brand red taken from the logo 2026-12-12)
 
-Values reference Tailwind's built-in palette, so they stay inside Tailwind / shadcn conventions (`--primary: var(--color-red-600)` etc.). Neutral base: Tailwind **slate**.
+Values reference Tailwind's built-in palette, so they stay inside Tailwind / shadcn conventions (`--primary: var(--color-brand-600)` etc.). Neutral base: Tailwind **slate**. Brand colours: the `brand` scale below (DS-17).
+
+### Brand palette (from the logo, DS-17)
+
+Defined once in Tailwind v4's `@theme` block as `--color-brand-50` … `--color-brand-950` and `--color-brand-orange`, so they are normal Tailwind colours (`bg-brand-600`, `text-brand-500`) alongside the built-in palette. The scale keeps the logo red's hue (27.6) and follows the lightness steps of Tailwind's own `red`; **`brand-500` is the exact logo red**.
+
+| Shade | Hex | OKLCH | Contrast with white |
+|---|---|---|---|
+| brand-50 | `#FEF3F1` | `oklch(97.1% 0.012 27.6)` | — |
+| brand-100 | `#FEE3DF` | `oklch(93.6% 0.030 27.6)` | — |
+| brand-200 | `#FECBC4` | `oklch(88.5% 0.058 27.6)` | — |
+| brand-300 | `#FEA59A` | `oklch(80.8% 0.107 27.6)` | — |
+| brand-400 | `#FC6B5E` | `oklch(70.4% 0.180 27.6)` | 2.8 |
+| **brand-500 (logo red)** | **`#ED312D`** | `oklch(61.5% 0.223 27.6)` | 4.1 |
+| brand-600 | `#DE1B1E` | `oklch(57.5% 0.223 27.6)` | 4.9 |
+| brand-700 | `#BC0E14` | `oklch(50.5% 0.200 27.6)` | 6.5 |
+| brand-800 | `#9B1716` | `oklch(44.4% 0.166 27.6)` | 8.3 |
+| brand-900 | `#7F1E1A` | `oklch(39.6% 0.133 27.6)` | 10.0 |
+| brand-950 | `#440C09` | `oklch(25.8% 0.087 27.6)` | 16.1 |
+| brand-orange (logo orange) | `#F04E28` | `oklch(64.6% 0.205 34.3)` | 3.6 |
+
+The exact logo red (4.1 : 1) is just under the 4.5 : 1 needed for normal-size white text, so **buttons use `brand-600`** and the exact logo red is kept for non-text brand touches.
 
 ### Base tokens
 
@@ -79,12 +101,14 @@ Values reference Tailwind's built-in palette, so they stay inside Tailwind / sha
 | `--background` | white | slate-950 |
 | `--foreground` | slate-900 | slate-50 |
 | `--card`, `--popover` | white | slate-900 |
-| `--primary` (logo red) | red-600 | red-500 |
+| `--primary` (logo red, text-safe) | brand-600 | brand-600 |
 | `--primary-foreground` | white | white |
+| `--brand` (exact logo red: header accent line, active menu marker, small brand touches; never under text) | brand-500 | brand-500 |
+| `--brand-orange` (decorative accent only, DS-17) | brand-orange | brand-orange |
 | `--secondary`, `--muted`, `--accent` | slate-100 | slate-800 |
 | `--muted-foreground` | slate-500 | slate-400 |
 | `--border`, `--input` | slate-200 | slate-800 |
-| `--ring` | red-500 | red-400 |
+| `--ring` | brand-500 | brand-400 |
 | `--destructive` | red-700 | red-600 |
 
 ### Status tokens
@@ -106,7 +130,7 @@ Violet is used for "waiting" so it has its own clear colour.
 
 ## 6. Waiting on
 
-- **Studio logo file** (Zyad will send it; colours known and already applied: white + red, DS-16) → header and login screen; fine-tune the exact red to the logo when the file arrives (DS-2, DS-5, DS-15).
+- **High-resolution logo file.** The current logo was cut out of a photo of the business card, so it is small (180 × 277 px; the `@4x` copy is only an upscale). Ask the studio for the original design file (SVG / AI / PSD, or a large PNG with a transparent background) before it is used at large sizes such as the login screen. The colours are already final (DS-17), so a new file changes no token.
 
 ## 7. Open questions
 
