@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | To do — 2 open questions |
+| Status | To do |
 | Type | Feature — foundation |
 | Depends on | T-019 |
 | Related | — |
-| References | TDR-008 (Consequences: certificate expiry, renewal, CA re-install; certificate covers name + static IP); TDR-018 (`wss` uses the same certificate); TDR-017 (remote desktop access); architecture.md §1 |
+| References | TDR-008 (Consequences: certificate expiry, renewal 30 days ahead, reminder, CA re-install; certificate covers name + static IP); TDR-018 (`wss` uses the same certificate); TDR-017 (remote desktop access); architecture.md §1 |
 
 ## WHAT — the problem
 
@@ -26,7 +26,7 @@ The studio's local HTTPS certificate never expires by surprise: its expiry date 
 
 In:
 - Renewal procedure in the install guide (`docs/engineering/`, T-019).
-- A renewal reminder, as answered in open question 1.
+- The renewal date (expiry minus 30 days) in the install guide, for Zyad's own calendar. No reminder feature in the app.
 - One practice renewal in development / on a Sail setup.
 
 Out:
@@ -46,17 +46,19 @@ None.
    4. Check from the second PC and the tablet: no certificate warning, copy to clipboard works, live updates work.
 3. **If the CA changes** (lost, expired or recreated): install the new CA on the master PC, the second PC and the tablet again (TDR-008). The guide lists the steps per device.
 4. **Remote renewal:** the procedure can be done through the remote desktop app (TDR-017).
-5. **Reminder:** as answered in open question 1.
+5. **Reminder** (TDR-008): write the **renew-by date** (at least 30 days before expiry) next to the expiry date in the install guide; Zyad adds it to his own calendar. Nothing is built in the app.
 6. **Practice once** on a Sail setup: renew and check that devices that already trust the CA see no warning.
 
 ## Decisions taken while planning
 
-None. Every rule in this task comes from the referenced specs.
+Open questions answered with the user on 2026-12-12 and recorded in the specs:
+
+- **Reminder** (open question 1): the expiry date in the install guide, which Zyad also adds to his own calendar; no reminder feature in the app. Recorded in TDR-008.
+- **How early to renew** (open question 2): at least one month (30 days) before the expiry date. Recorded in TDR-008.
 
 ## Open questions (answer before starting)
 
-1. **Reminder:** how is Zyad reminded before the certificate expires — only the date in the install guide (and his own calendar), or a notice inside the system for the super admin (which would need a PRD 03 / TDR-008 decision)?
-2. **How early to renew:** how long before the expiry date (e.g. one month)?
+None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 
@@ -64,5 +66,5 @@ None. Every rule in this task comes from the referenced specs.
 - [ ] Renewal procedure written and practised once; devices that trust the CA show no warning after renewal.
 - [ ] CA re-install steps written for each device.
 - [ ] HTTPS and `wss` both work after renewal.
-- [ ] Reminder matches the answer to open question 1, recorded in TDR-008.
+- [ ] The renew-by date (at least 30 days before expiry) is in the install guide.
 - [ ] Definition of Done (tasks/README.md) met.

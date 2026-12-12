@@ -4,6 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-11 |
+| Last updated | 2026-12-12 (channel list, T-007) |
 
 ## Context
 
@@ -14,6 +15,15 @@ Customers save their data on the tablet while staff work on the PCs. A new entry
 - **Real-time updates with Laravel Reverb** (WebSocket server) on the backend and **Laravel Echo** on the frontend, latest compatible versions (TDR-001).
 - Options not chosen: the page polling the server every few seconds; updates only on page reload.
 - **Scope: the whole system.** Every screen that shows data someone else can change updates live: waiting for photo number, ready for printing, search results, print status, entry details / edits, printing report, activity history, settings (prefixes), accounts, and the failed-backup notice. Each user only receives updates for screens their permissions allow; the "عميل" tablet account receives none.
+- **Channels (decided with the user on 2026-12-12, T-007): one private channel per data area**, each authorised by the permission that views that data, never by role name. The "عميل" account is authorised on none.
+  | Channel | Carries | Authorised by (PRD 03 permission) |
+  |---|---|---|
+  | `entries` | entry created / edited, photo numbers, print status, print events (waiting list, ready list, search, printing report) | any of: Add photo number, Search and copy, Mark printed / set back to not printed, View printing report |
+  | `accounts` | accounts created / changed / disabled / re-enabled, own name / username changes | Create / disable / re-enable staff accounts |
+  | `settings` | photo number prefixes (settings screen and the prefix dropdowns) | Manage system settings, or Add photo number |
+  | `backup-status` | the last backup result (failed-backup notice) | See backup status |
+  | `history` | new activity log rows | View edit history |
+  | `roles` | roles and their permissions | Create roles and permissions |
 - **Broadcast immediately, no queue worker** (events are sent during the request, e.g. `ShouldBroadcastNow`). The load is small, so a queue worker isn't needed now; one can be added later without changing the events' content.
 
 ## Consequences

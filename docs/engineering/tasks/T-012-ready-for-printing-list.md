@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | To do — 1 open question |
+| Status | To do |
 | Type | Feature |
 | Depends on | T-011, T-025 |
 | Related | T-013 (search, the other place the print-status action appears) |
-| References | PRD 00 D14; PRD 02 D2-15, D2-18; PRD 03 permission table ("Mark printed / set back to not printed"); architecture.md §4 "Ready for printing", §5 (time), §6; schema.md `entries`, `photo_numbers`; design-system.md §5 status colours; TDR-018 |
+| References | PRD 00 D14; PRD 02 D2-15, D2-18, D2-41, D2-42; PRD 03 permission table ("Mark printed / set back to not printed"); architecture.md §4 "Ready for printing", §5 (time), §6; schema.md `entries`, `photo_numbers`; design-system.md §5 status colours; TDR-018 |
 
 ## WHAT — the problem
 
@@ -44,20 +44,22 @@ None. Reads `entries` and `photo_numbers` (schema.md).
 ### Steps
 
 1. **Access:** permission "Mark printed / set back to not printed" (staff, owner, super admin), the same permission the menu uses for this list (T-021); the "عميل" account has no access and receives no broadcasts.
-2. **Which entries** (D2-15, D2-18): entries that have all their photo numbers (`photo_numbers` count = `photos_expected`) and are **not printed**, for the chosen day. See open question 1 for which day an entry belongs to.
+2. **Which entries** (D2-15, D2-18): entries that have all their photo numbers (`photo_numbers` count = `photos_expected`) and are **not printed**, for the chosen day. An entry belongs to the Cairo day it **became ready**: the day of its latest `photo_numbers.created_at` (D2-41).
 3. **Day by day** (D2-18): opens on **today** (Cairo day, architecture.md §5); the staff member can switch to another day (e.g. yesterday). Sorted **oldest first**.
 4. **Row content:** photo number(s), name, time, the status badge and the mark-printed control from T-025.
 5. **Layers** (architecture.md §6): Form Request (day + permission) → controller → service contract → `EntryRepository` query; rows returned as output DTOs.
 6. **Live updates** (TDR-018): the list refreshes on entries-channel events (entry becomes complete, marked printed or set back), through the T-007 hook.
-7. Tests: Pest for the list query (complete + not printed, chosen Cairo day, oldest first), day switching, permissions; Vitest for the list; Playwright for: entry becomes ready → staff marks printed → it leaves the list → set back to not printed → it returns.
+7. Tests: Pest for the list query (complete + not printed, chosen Cairo day by the last photo number's time — e.g. saved yesterday, completed today → today's list, oldest first), day switching, permissions; Vitest for the list; Playwright for: entry becomes ready → staff marks printed → it leaves the list → set back to not printed → it returns.
 
 ## Decisions taken while planning
 
-None. Every rule in this task comes from the referenced specs.
+Open questions answered with the user on 2026-12-12 and recorded in the specs:
+
+- **Which day an entry belongs to** (open question 1): the Cairo day it **became ready**, i.e. the day its last photo number was added (the latest `photo_numbers.created_at` of the entry), not the day it was saved. Recorded in PRD 02 D2-41.
 
 ## Open questions (answer before starting)
 
-1. **Which day does an entry belong to in the "ready for printing" list?** Example: the customer's data was saved yesterday, and the last photo number was added today. Does the entry appear under **yesterday** (the day the entry was saved) or **today** (the day it became ready)?
+None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 

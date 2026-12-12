@@ -4,6 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-09 |
+| Last updated | 2026-12-12 (certificate renewal reminder; T-023) |
 
 ## Context
 
@@ -26,6 +27,7 @@ The host (TDR-007) serves the app to the second PC and the tablet over the studi
 
 - The certificate must cover the name (e.g. `studio.lan`) and also the host's static IP, so the app still works over HTTPS if a device has to fall back to the IP.
 - The local certificate has an expiry date; it must be renewed before it runs out, and re-installed if the CA changes.
+  **Renewal (decided with the user on 2026-12-12, T-023):** renew at least **one month (30 days)** before the expiry date. The reminder is the expiry date written in the install guide, which Zyad also puts in his own calendar; there is **no reminder feature inside the app**.
 - The app must never be exposed to the internet: no port forwarding on the router.
 
 ## To be decided on site

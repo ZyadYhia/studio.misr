@@ -2,7 +2,8 @@
 
 | | |
 |---|---|
-| Status | v1.0 — business only, all questions settled (2026-12-09) |
+| Status | v1.1 — business only, all questions settled (2026-12-09); D2-41 – D2-44 added 2026-12-12 |
+| Last updated | 2026-12-12 |
 | Related | 00, 01, 03 |
 
 ## 1. Purpose
@@ -47,12 +48,16 @@ Let staff (a) link the customer's entry to the camera's photo number after the s
 | D2-32 | A staff member can switch an entry back from "printed" to "not printed". |
 | D2-33 | The system records who marked an entry as printed and when. This shows **only in the owner's report**, not on the entry itself. |
 | D2-34 | If an entry is switched back to "not printed" and printed again, **every** printing counts in the owner's report, each for the staff member who did it. |
-| D2-35 | The studio owner can edit **any** data on an entry: name, extra info, mobile, photo number(s) and print status, at any time. |
+| D2-35 | The studio owner can edit **any** data on an entry: name, extra info, mobile, photo number(s), print status and the number of photos (D2-44), at any time. |
 | D2-36 | **Every** edit, by the owner or by a staff member, is recorded in an edit history (old value, new value, who, when). The history also records every other action (PRD 03 D3-24). Only the studio owner and super admin can view it (PRD 03 D3-23). |
 | D2-37 | If two people edit the same entry at the same time, the second save is refused: that person sees a warning that the entry was just changed by someone else, and their screen updates with the latest data. |
 | D2-38 | **Only the studio owner and the super admin** can add, edit or delete prefixes, including the default one. Other users can't change prefixes at all. |
 | D2-39 | **At least one prefix must always exist.** Deleting the last remaining prefix is refused with a message. The default prefix can be deleted while others exist; until the owner / super admin marks a new default, the dropdown opens with nothing selected and staff must pick a prefix. |
 | D2-40 | **No restrictions on prefix characters**: the owner types the prefix however they want (it only has to be unique). |
+| D2-41 | **Which day an entry belongs to in the "ready for printing" list:** the Cairo day it **became ready**, i.e. the day its **last** photo number was added, not the day the entry was saved. Example: saved yesterday, last photo number added today → it appears under **today**. Decided with the user on 2026-12-12 (T-012). |
+| D2-42 | **Only an entry that has all its photo numbers can be marked printed** — the same entries the "ready for printing" list shows (D2-15). For an entry still missing photo numbers (e.g. found by name or mobile in search, D2-21) the print control is not offered, and the server refuses the change. An entry already printed can always be set back to not printed. Decided with the user on 2026-12-12 (T-025). |
+| D2-43 | **A photo number is never removed from an entry.** A wrong photo number is **corrected** (changed to the right value) under the D2-4 / D2-35 rules; nobody can remove one (PRD 00 D12). Decided with the user on 2026-12-12 (T-014). |
+| D2-44 | **The number of photos of an entry can be changed after saving**, under the same rules as the other entry data: staff within **10 minutes** of saving (D2-10), the studio owner and the super admin **at any time** (D2-35). It can't be set lower than the number of photo numbers already added. Raising it on an entry that had all its photo numbers sends it back to the "waiting for photo number" list until the new ones are added (D2-15). Decided with the user on 2026-12-12 (T-014). |
 
 ## 3. Open questions
 

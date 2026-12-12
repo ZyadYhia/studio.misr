@@ -49,6 +49,9 @@ The design system is **only** expressed through these two tools, in their own co
 | DS-13 | **Every status has its own colour** that signals it: printed, not printed, waiting for photo number, duplicate photo number warning, locked account, failed backup. |
 | DS-14 | **Colour values** in §5 are approved. |
 | DS-15 | **Spacing, radius, shadows and motion use the shadcn/ui and Tailwind defaults** as they come. To be revisited once the studio's logo (and any colours taken from it) arrive. |
+| DS-18 | **PC navigation: a collapsible sidebar** (shadcn/ui's sidebar from the starter kit), on the start side (right in Arabic), collapsible to icons only so it takes little width next to Photoshop. Decided with the user on 2026-12-12 (T-021). |
+| DS-19 | **Logo in dark mode:** the same logo file is used. It is checked on the dark background (slate-950); only if a part of it can't be seen is it placed on a small light rounded badge in dark mode. Decided with the user on 2026-12-12 (T-022). |
+| DS-20 | **Favicon:** made from the studio logo and bundled locally. Decided with the user on 2026-12-12 (T-022). |
 | DS-4 | ~~Caption preview font~~ **Removed (2026-12-11):** there is no caption preview (PRD 01 D1-7), so no caption font is needed. |
 
 ## 3. Screens and devices it must serve

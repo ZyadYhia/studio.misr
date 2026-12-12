@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-11 |
+| Last updated | 2026-12-12 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -74,18 +74,19 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 |---|---|---|---|
 | Customer entry | Form: mobile, name, extra 1, extra 2, number of photos, same/different caption, save, cancel. Staff version can include photo number(s). | عميل, staff, owner, super admin | 01 |
 | Waiting for photo number | List of entries still missing photo numbers; newest first; name, time, last 4 mobile digits; add photo numbers with prefix dropdown | staff+ | 02 D2-2, D2-12–D2-15 |
-| Ready for printing | Day-by-day list, oldest first, of entries with all photo numbers | staff+ | 02 D2-15, D2-18 |
+| Ready for printing | Day-by-day list, oldest first, of entries with all photo numbers, each under the Cairo day it became ready (its last photo number) | staff+ | 02 D2-15, D2-18, D2-41 |
 | Search & copy | Search by photo number (contains, ignores prefix), name, mobile, date; today first + "show older"; copy button per field | staff+ | 02 D2-5–D2-7, D2-17, D2-20–D2-30 |
-| Print status | Printed / not printed, can switch back; every printing counted | staff+ | 02 D2-9, D2-31–D2-34 |
-| Editing | Staff: within 10 min of saving; owner: any data, any time; photo number correction rules | staff+, owner | 00 D10, 02 D2-4, D2-35 |
+| Print status | Printed / not printed (only entries with all photo numbers), can switch back; every printing counted | staff+ | 02 D2-9, D2-31–D2-34, D2-42 |
+| Editing | Staff: within 10 min of saving; owner: any data, any time; photo number correction rules (never removed); number of photos editable | staff+, owner | 00 D10, 02 D2-4, D2-35, D2-43, D2-44 |
 | Printing report | Totals and per staff member, optional customer names, any day or range | owner, super admin | 00 D16 |
 | Settings | Photo number prefixes, one default | owner, super admin | 02 D2-19, D2-22–D2-26 |
 | Accounts | Create/disable staff and owner accounts, reset PINs | owner, super admin | 03 |
-| Roles & permissions | Create roles/permissions | super admin | 03 D3-9 |
-| Activity history | View every recorded action | owner, super admin | 03 D3-23, D3-24 |
+| Roles & permissions | Create roles from existing permissions; edit owner / staff / later roles; rename, remove unused; assign roles on accounts | super admin | 03 D3-9, D3-37–D3-40 |
+| Activity history | View every recorded action; newest first, 50 per page; filters by user, action, date, photo number; per-entry link | owner, super admin | 03 D3-23, D3-24, D3-36 |
 | Auth | Name dropdown (super admin hidden) + PIN / password, session rules per role | everyone | 03 D3-16–D3-22 |
-| Backups | Daily backup, failed-backup notice | system; notice to owner, super admin | TDR-016 |
-| Maintenance | Arabic maintenance message during updates | system | TDR-017 |
+| Backups | Daily backup at 14:00 Cairo with catch-up; failed-backup banner on every page | system; notice to "See backup status" (owner, super admin) | TDR-016, 03 D3-42 |
+| Maintenance | Arabic maintenance message (with one English line) during updates | system | TDR-017 |
+| Navigation | Collapsible sidebar by permission; landing page per role | everyone except عميل | 03 D3-41, DS-18 |
 
 ## 5. Cross-cutting rules (enforced on the server, not only in the UI)
 
@@ -172,7 +173,7 @@ app/
 
 ## 7. Background work
 
-- **Scheduler:** Laravel's scheduler runs in **its own container** on the host (not a Windows scheduled task). Runs the daily backup (TDR-016).
+- **Scheduler:** Laravel's scheduler runs in **its own container** on the host (not a Windows scheduled task). Runs the daily backup at 14:00 Cairo time, with a catch-up run when the PC was off at that time (TDR-016). Restarted by every update (TDR-017 step 8).
 - **Real-time:** every change anywhere in the system fires a broadcast event after its transaction commits; Reverb pushes it to every screen showing that data, for users allowed to see it (TDR-018). Events are broadcast immediately during the request.
 - **No queue worker** in the first version; can be added later if needed.
 

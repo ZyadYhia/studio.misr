@@ -2,7 +2,8 @@
 
 | | |
 |---|---|
-| Status | v1.0 — business only, all questions settled (2026-12-09) |
+| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12 |
+| Last updated | 2026-12-12 |
 | Related | 00, 01, 02 |
 
 ## 1. Decided
@@ -44,6 +45,14 @@
 | D3-33 | **Each user edits their own account name and login username** (staff, studio owner, super admin). The **"عميل"** account can't edit anything: customers only enter their data and leave. Usernames stay unique. |
 | D3-34 | A **disabled account can be re-enabled** by the same people who can disable it: staff accounts by the studio owner or the super admin; owner accounts by the super admin only. The **super admin can disable and re-enable any account**. |
 | D3-35 | The **"عميل" account is created by the database seeder** on install (normally one account). The **super admin or the studio owner** can also create an "عميل" account at any time (e.g. a replacement or a second tablet). |
+| D3-36 | **Activity history screen:** newest first, **50 rows per page** with next / previous. Filters: **user**, **action type**, **date or date range** (Cairo days) and **photo number**. An entry (in search results and on the edit screen) has a **"history" link**, shown only to users who may view the history (D3-23), that opens the history filtered to that entry. Decided with the user on 2026-12-12 (T-016). |
+| D3-37 | **Creating roles (D3-9) means creating a role and combining the existing permissions** (the ones in the table below). The super admin does **not** create new permissions from the screen; a new permission is added in code together with the feature that checks it. Decided with the user on 2026-12-12 (T-017). |
+| D3-38 | **Which roles can be edited:** the super admin can change the permissions of the **studio owner** and **staff** roles and of any role created later. The **"عميل"** role stays fixed to the customer form (D3-8), and the **super admin** role is never edited. Decided with the user on 2026-12-12 (T-017). |
+| D3-39 | **Giving a user a role:** a role is chosen on the accounts screen when an account is created or edited. Only the **super admin** can give an account a role created later or change an existing account's role; the studio owner keeps creating staff, owner and "عميل" accounts as in D3-11, D3-14, D3-35. Decided with the user on 2026-12-12 (T-017). |
+| D3-40 | **Renaming and removing roles:** a role created later can be **renamed**, and **removed only when no account has it**. The built-in roles (super admin, studio owner, staff, "عميل") can't be renamed or removed. Decided with the user on 2026-12-12 (T-017). |
+| D3-41 | **Page after login:** **staff** land on "waiting for photo number"; the **studio owner** and the **super admin** land on the printing report; **"عميل"** lands on the customer form (D3-8). A user with a **role created later** (D3-37) lands on the **first screen in the menu order that their permissions allow**. Decided with the user on 2026-12-12 (T-021). |
+| D3-42 | **Failed-backup notice:** a soft red **banner at the top of every page** for users with the **"See backup status"** permission (studio owner and super admin), while the last backup failed or its upload is still waiting (TDR-016). Decided with the user on 2026-12-12 (T-026). |
+| D3-43 | **New permission "See backup status"** (table below): studio owner and super admin. Decided with the user on 2026-12-12 (T-026). |
 
 ## 2. Permission table
 
@@ -68,10 +77,12 @@
 | Disable / re-enable studio owner accounts | ✓ | ✗ | ✗ | ✗ |
 | Change own login method and PIN / password | ✓ | ✓ | ✗ | ✗ |
 | Edit own name and username | ✓ | ✓ | ✓ | ✗ |
-| Create roles and permissions | ✓ | ✗ | ✗ | ✗ |
+| Create roles and permissions (combine existing permissions, D3-37) | ✓ | ✗ | ✗ | ✗ |
+| Give an account a later-created role / change an account's role (D3-39) | ✓ | ✗ | ✗ | ✗ |
 | Change the system core | ✓ | ✗ | ✗ | ✗ |
 | View debugging / monitoring tools and system metrics | ✓ | ✗ | ✗ | ✗ |
 | View edit history | ✓ | ✓ | ✗ | ✗ |
+| See backup status (failed-backup notice, D3-42) | ✓ | ✓ | ✗ | ✗ |
 | Log the tablet in as "عميل" | ✓ | ✓ | ✓ | ✗ |
 | Delete entries | ✗ | ✗ | ✗ | ✗ |
 

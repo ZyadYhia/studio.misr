@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | To do — 1 open question |
+| Status | To do |
 | Type | Feature — foundation |
 | Depends on | T-004, T-006 |
 | Related | — |
-| References | TDR-018; TDR-008 (HTTPS / `wss`); architecture.md §5, §7; PRD 03 (permissions) |
+| References | TDR-018 (incl. the channel table, 2026-12-12); TDR-008 (HTTPS / `wss`); architecture.md §5, §7; PRD 03 (permissions) |
 
 ## WHAT — the problem
 
@@ -44,7 +44,7 @@ None.
 
 1. Install **Laravel Reverb** and **Laravel Echo** (latest compatible, TDR-001); configure broadcasting to use Reverb.
 2. Development: run Reverb next to the app on Herd; Echo connects over **`wss://`** using Herd's HTTPS (TDR-018).
-3. **Private channels only** (TDR-018): one channel per data area; the list of channels is open question 1. Authorise each by the **permission** that allows viewing that data (PRD 03 table), never by role name. The **"عميل"** account is authorised for **none**.
+3. **Private channels only** (TDR-018): one channel per data area, exactly as TDR-018's channel table: `entries`, `accounts`, `settings`, `backup-status`, `history`, `roles`. Authorise each by the **permission(s)** listed there (PRD 03 table), never by role name. The **"عميل"** account is authorised for **none**.
 4. **Broadcast immediately, no queue worker** (TDR-018): events implement immediate broadcasting.
 5. **After-commit + safe broadcast** (TDR-018): a single shared mechanism used by all services that:
    - dispatches the broadcast only **after the database transaction commits**,
@@ -56,11 +56,13 @@ None.
 
 ## Decisions taken while planning
 
-None. Every rule in this task comes from the referenced specs.
+Open questions answered with the user on 2026-12-12 and recorded in the specs:
+
+- **Channel list** (open question 1, option A): one private channel per data area — `entries`, `accounts`, `settings`, `backup-status`, `history`, `roles` — each authorised by the permission that views that data. Recorded in TDR-018 (channel table).
 
 ## Open questions (answer before starting)
 
-1. **Channel list:** TDR-018 says channels are private and authorised by permission, but no document lists the channels. Later tasks already name an entries channel (T-010, T-011, T-025), an accounts channel (T-008, T-024), a settings channel (T-009), a backup-status channel (T-026) and a history channel (T-016); T-017 refreshes open roles screens without naming a channel. Options: A — one channel per data area: those five plus a roles channel for T-017, each authorised by the permission that views that data; B — another split. Recommendation: A, because the later tasks are already written against it. To be recorded in TDR-018.
+None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 

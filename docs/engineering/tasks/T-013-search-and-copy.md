@@ -48,7 +48,7 @@ None. Reads `entries` and `photo_numbers` (index on `number`) (schema.md).
 6. **No results** (D2-29): a message only, no create-entry button.
 7. **Result content** (D2-7, D2-8, D2-30): photo number(s), date, name, extra info 1, extra info 2, mobile, print status badge. Who entered the data is **not** shown.
 8. **Copy** (D2-7, D2-31): one copy button each for name, extra info 1 and extra info 2; **no "copy all"**. Copying puts that field's text on the clipboard and changes **nothing** in the entry (no status change, no write). A short confirmation shows the field was copied.
-9. **Print status from a result:** uses the same action, rules and service as T-025.
+9. **Print status from a result:** uses the same action, rules and service as T-025; the control is offered only on entries with all their photo numbers (PRD 02 D2-42).
 10. **Layers:** Form Request (filters + permission) → controller → `EntrySearchService` (contract) → `EntryRepository` query; results returned as output DTOs.
 11. **Live updates** (TDR-018): open results refresh when an entry in them changes (photo number added, status changed, edited).
 12. Tests: Pest for contains matching across prefixes, each filter alone and combined, date-only search, Cairo-day "today" boundaries, "show older", newest-first order, print-status filter, no-results response, "عميل" refused, copy causing no write; Vitest for the copy buttons and the search form; Playwright for: search "45" → result → copy name → paste matches → status unchanged.

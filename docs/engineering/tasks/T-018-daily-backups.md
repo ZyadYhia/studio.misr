@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | To do — 2 open questions |
+| Status | To do |
 | Type | Feature |
 | Depends on | T-003, T-004 |
 | Related | T-019 (scheduler container, restore on the host), T-020 (calls the backup before an update), T-026 (failed-backup notice, reads the result written here) |
-| References | TDR-016; TDR-006 (WAL, SQLite file); TDR-011 (failed backup in the log); TDR-017 step 1 (backup before update); architecture.md §4 "Backups", §5, §7 (scheduler); schema.md `system_status`; PRD 00 D12 |
+| References | TDR-016 (incl. time and Google Drive connection, 2026-12-12); TDR-006 (WAL, SQLite file); TDR-011 (failed backup in the log); TDR-017 step 1 (backup before update); architecture.md §4 "Backups", §5, §7 (scheduler); schema.md `system_status`; PRD 00 D12 |
 
 ## WHAT — the problem
 
@@ -46,25 +46,27 @@ None. Writes `system_status` key `last_backup` (schema.md `system_status`).
 
 ### Steps
 
-1. Install **`spatie/laravel-backup`** and the Google Drive storage adapter (latest compatible, TDR-001; package choice: open question 2). Credentials of the **owner's Google account** live only in `.env`, never in git.
+1. Install **`spatie/laravel-backup`** and **`masbug/flysystem-google-drive-ext`** (latest compatible, TDR-001), with a Google Drive disk using the owner's **OAuth client id / secret and refresh token** (TDR-016). These credentials live only in `.env`, never in git.
 2. **What is backed up:** the SQLite database. The copy is made with SQLite's own backup method (`VACUUM INTO` or the backup API), **never a raw file copy** while the app runs in WAL mode (TDR-016, TDR-006).
 3. **Destinations:** a local disk on the host **and** Google Drive. If the Google upload fails (e.g. no internet), the local copy stays and is **uploaded on the next run**, so no day is lost (TDR-016).
 4. **Retention:** keep the **last 30 days** on Google Drive; older copies are removed by the package's cleanup. Local copies waiting for upload are kept until uploaded.
-5. **Schedule** (architecture.md §7): the backup and cleanup run from **Laravel's scheduler**, daily, at the time from open question 1. In development: `php artisan schedule:work`; on the host the scheduler container (T-019).
+5. **Schedule** (architecture.md §7): the backup and cleanup run from **Laravel's scheduler**, daily at **14:00 Cairo time** (one config value). **Catch-up:** when the scheduler runs and no backup has been made for the current Cairo day after 14:00 (e.g. the PC was off at 14:00), the backup runs right away (TDR-016). In development: `php artisan schedule:work`; on the host the scheduler container (T-019).
 6. **One backup command** used by the schedule and by the update flow (TDR-017 step 1, T-020), returning a clear success / failure exit code.
 7. **Result in `system_status`** (schema.md): after every run write key `last_backup` = `{status, at (UTC), pending_upload, error}`. Stored in the database so the result survives restarts; the notice that reads it is T-026.
 8. **Activity log** (TDR-011, architecture.md §5): a failed backup is logged from a listener on the package's failure events through `ActivityLogService`.
 9. **Restore procedure:** write the steps in `docs/engineering/` (stop the app, replace the SQLite file in the volume from a chosen backup, start the app, check) and test it once in development. The host test is in T-019 (TDR-016: tested before go-live).
-10. Tests: Pest for the SQLite-safe copy (WAL data present), success and failure results in `system_status`, pending upload sent on the next run, 30-day cleanup, activity row on failure.
+10. Tests: Pest for the SQLite-safe copy (WAL data present), the 14:00 schedule and the catch-up run (PC off at 14:00 → runs on next start, only once per Cairo day), success and failure results in `system_status`, pending upload sent on the next run, 30-day cleanup, activity row on failure.
 
 ## Decisions taken while planning
 
-None. Every rule in this task comes from the referenced specs.
+Open questions answered with the user on 2026-12-12 and recorded in the specs:
+
+- **Backup time** (open question 1): daily at **14:00 Cairo time**; if the PC was off then, the backup runs as soon as the scheduler is running again and no backup exists for that Cairo day. Recorded in TDR-016.
+- **Google Drive adapter** (open question 2): `masbug/flysystem-google-drive-ext` (latest compatible) with the owner's OAuth client id / secret and refresh token in `.env`. Recorded in TDR-016.
 
 ## Open questions (answer before starting)
 
-1. **Backup time:** the master PC may be off at night. At what time of day should the daily backup run (e.g. during working hours), and what if the PC was off at that time — run when it next starts?
-2. **Google Drive adapter:** which adapter package is used with `spatie/laravel-backup`, and how is the owner's Google account connected (e.g. OAuth client + refresh token in `.env`)? To be recorded in TDR-016.
+None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 

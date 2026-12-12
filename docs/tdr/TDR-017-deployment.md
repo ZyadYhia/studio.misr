@@ -4,6 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-09 |
+| Last updated | 2026-12-12 (message text, restart step; T-020) |
 
 ## Decision
 
@@ -12,6 +13,7 @@
 - **Repository:** a **private repo on Zyad's personal GitHub account**. The host pulls with a **read-only deploy key**.
 - **Who updates:** Zyad, either on site or remotely through a **remote desktop app** on the host.
 - **Maintenance message during every update**, in Arabic, shown even when updating outside working hours.
+  **Text (decided with the user on 2026-12-12, T-020):** «النظام قيد التحديث، برجاء الانتظار دقائق» with one English line under it: "System is updating, please wait a few minutes."
 
 ## Update steps (in order)
 
@@ -22,7 +24,8 @@
 5. Install frontend dependencies and build (this also converts the Laravel translations for i18next, TDR-013, and regenerates TypeScript types from the DTOs, see `docs/engineering/architecture.md`).
 6. Run database migrations.
 7. Rebuild Laravel caches (config, routes, views).
-8. Leave maintenance mode.
+8. Restart the Reverb and scheduler containers, so these long-running processes run the new code (added 2026-12-12, T-020).
+9. Leave maintenance mode.
 
 If any step fails: stay in maintenance mode, restore from the backup taken in step 1, and return to the previous commit.
 
