@@ -3,24 +3,43 @@
 | | |
 |---|---|
 | Status | To do |
+| Type | Feature |
 | Depends on | T-004, T-005 |
-| References | PRD 03 D3-16 – D3-22, D3-25 – D3-30, D3-35; TDR-009; TDR-005 (Fortify / Wayfinder); TDR-011; schema.md `users`; architecture.md §5, §6 |
+| Related | T-008 (accounts screen), T-024 (own account settings: login method) |
+| References | PRD 03 D3-16 – D3-22, D3-25 – D3-29, D3-35; TDR-009; TDR-005 (Fortify / Wayfinder); TDR-011; schema.md `users`; architecture.md §5, §6 |
 
-## Goal
+## WHAT — the problem
+
+Nobody can log in the way PRD 03 describes. The starter kit logs in by email and offers registration, password reset by email, verification, two-factor and delete-account, none of which are in the specs (TDR-009). There is no name dropdown, no 4-digit PIN, no per-role session length and no lockout.
+
+## WHY — why it matters, and why now
+
+Every screen is behind login, and permissions depend on knowing who the user is (PRD 03 D3-16 – D3-22). The starter kit's email login already stops working once T-003 removes the email column, so login must be rebuilt before any feature can be used by a real user.
+
+It comes now in the build order because T-007, T-008, T-010, T-016, T-017, T-019, T-021, T-022, T-024 depend on it (tasks/README.md index).
+
+## HOW — how we will solve it
+
+### Outcome
 
 Users log in exactly as PRD 03 describes (name dropdown + 4-digit PIN, or password for owner / super admin), sessions follow each role's rule, wrong attempts lock the account, and the starter kit's unused auth features are gone.
 
-## Scope
+### Scope
 
 In:
 - Login and logout screens and flow, session rules per role, lockout, super admin reset command, removal of unused starter-kit auth features, login/logout activity logging.
 
 Out:
 - Creating accounts and resetting PINs from the accounts screen (T-008).
+- Users changing their own name, username and login method (T-024).
 
-## Steps
+### Data changes
 
-1. **Trim Fortify** (TDR-009): turn off registration, password reset by email, email verification and two-factor authentication. Remove their routes, pages, components and Wayfinder references so the build passes (TDR-005). Remove every starter-kit settings page that isn't in the specs (e.g. profile email, two-factor, **delete account** — deleting is not allowed and not in the PRDs). The password-change page is replaced by the "own login method" screen in step 7c. Keep only what the PRDs ask for; the light/dark and language switches come from T-005.
+None. Uses `users.pin`, `users.password`, `users.is_active`, `users.failed_login_attempts`, `users.locked_until` and the `sessions` table (schema.md `users`; architecture.md §5).
+
+### Steps
+
+1. **Trim Fortify** (TDR-009): turn off registration, password reset by email, email verification and two-factor authentication. Remove their routes, pages, components and Wayfinder references so the build passes (TDR-005). Remove every starter-kit settings page that isn't in the specs (e.g. profile email, two-factor, **delete account** — deleting is not allowed and not in the PRDs). The password-change page is replaced by the own account-settings screen (T-024). Keep only what the PRDs ask for; the light/dark and language switches come from T-005.
 2. **Login screen** (D3-16, D3-20):
    - A dropdown of **active users' names**, excluding anyone with the **super admin** role.
    - A way to **type a username** instead (used by the super admin, and when there is no dropdown).
@@ -37,11 +56,18 @@ Out:
 6. **Logout** for every role.
 7. **"عميل" account** logs in with a PIN like staff (D3-25); any staff member may log the tablet in (D3-22). After login, "عميل" lands only on the customer form route (the form itself is T-010).
 7b. **First super admin** (D3-29): created by the database **seeder**. The username and initial password come from environment variables (`.env`), never written in the code or committed to git. The seeder also creates the **"عميل" account** (D3-35), its username and PIN also from `.env`.
-7c. **Own login method** (D3-30): super admin and studio owner have an account-settings screen where they choose **PIN or password** and type the new one; that method is then used at login. Staff and "عميل" PINs are only changed by owner / super admin (T-008).
 8. **Super admin reset command** (D3-28, TDR-009): an artisan command that resets the PIN or password of a given user (by username), run on the server.
 9. **Activity log** (D3-24, TDR-011): log in, log out, failed attempts and lockouts are recorded through `ActivityLogService`, from auth event listeners.
 10. Architecture: login is handled through the Form Request → controller → service → repository path (architecture.md §6).
 11. Tests: Pest for every rule above (lockout counts, reset on success / on lock end, disabled users, per-role session expiry, super admin hidden from the list, reset command, activity rows); Playwright for login/logout with PIN and lockout.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
+
+## Open questions (answer before starting)
+
+None.
 
 ## Acceptance criteria
 
@@ -51,7 +77,6 @@ Out:
 - [ ] 5 wrong attempts lock the account for 3 minutes; counter resets after success and after the lock — tested.
 - [ ] Staff / "عميل" sessions don't expire; owner / super admin are logged out after 30 minutes idle — tested.
 - [ ] Seeder creates the first super admin and the "عميل" account from `.env` values; no credentials in git.
-- [ ] Super admin and owner can switch between PIN and password from their account settings, and log in with the chosen method — tested.
 - [ ] Reset command resets a given user's PIN/password.
 - [ ] Logins, logouts, failures and lockouts appear in the activity log with TDR-011 fields.
 - [ ] Definition of Done (tasks/README.md) met.

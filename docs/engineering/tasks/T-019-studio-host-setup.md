@@ -3,14 +3,28 @@
 | | |
 |---|---|
 | Status | To do |
+| Type | Feature — foundation |
 | Depends on | T-001, T-006, T-007, T-018 |
+| Related | T-023 (certificate renewal) |
 | References | TDR-007 (whole), TDR-008 (whole), TDR-018 (Reverb container, `wss`), TDR-016 (restore test), TDR-017 (deploy key, remote desktop), TDR-014 (Playwright against Sail), TDR-006 (named volume); architecture.md §1, §7, §8; PRD 03 D3-29, D3-35 |
 
-## Goal
+## WHAT — the problem
+
+The app only runs on the development PC. The studio's master PC has no Docker / Sail setup, no HTTPS on the LAN, no `wss` for live updates, no scheduler, and the second PC and tablet can't reach it (TDR-007, TDR-008).
+
+## WHY — why it matters, and why now
+
+The studio can only use the app once it runs on the master PC and comes back on its own after a restart (TDR-007). Copy to clipboard needs HTTPS on the other devices (TDR-008).
+
+It comes now in the build order because T-020, T-023 depend on it (tasks/README.md index).
+
+## HOW — how we will solve it
+
+### Outcome
 
 The app runs on the studio's master PC inside Docker (Sail on WSL2), served over HTTPS as `studio.lan` (or the decided name), with live updates over `wss://` and the daily backup scheduler running, reachable from the second PC and the tablet, and coming back on its own after any restart.
 
-## Scope
+### Scope
 
 In (in the repo):
 - The Docker Compose setup for the studio: app, Nginx (TLS), Reverb, scheduler; SQLite in a named volume; `restart: unless-stopped`.
@@ -23,9 +37,13 @@ In (on site, at the studio):
 Out:
 - The update flow and the maintenance message (T-020).
 
-## Steps
+### Data changes
 
-### In the repo
+None. The SQLite database lives in a Docker named volume (TDR-006, TDR-007).
+
+### Steps
+
+#### In the repo
 
 1. **Compose for the studio** (TDR-007): start from Sail's compose file; remove MySQL and every unused service; add `restart: unless-stopped` to every service; latest compatible images (TDR-001).
 2. **SQLite in a Docker named volume** (TDR-006, TDR-007): never in a Windows folder. WAL, busy timeout and foreign keys as in development (T-001).
@@ -35,7 +53,7 @@ Out:
 6. **Production settings:** `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://<name>`, database sessions, display time zone `Africa/Cairo`. A `.env.studio.example` lists every key (seeder accounts, Google backup, Reverb) without values.
 7. **Install guide** in `docs/engineering/` covering every on-site step below, so the setup can be repeated (e.g. a new master PC).
 
-### On site
+#### On site
 
 8. **Check the PC** (TDR-007 "decided on site"): record the Windows version and edition in TDR-007; check WSL2 / Docker Desktop requirements against it.
 9. **Install WSL2 + Docker Desktop** (latest compatible), both added to **Windows startup**; **Windows signs in automatically** after any restart (TDR-007).
@@ -50,13 +68,17 @@ Out:
 13. **Code and first install** (TDR-017): clone the private repo with a **read-only deploy key**; production composer install (no dev packages); frontend build; migrate; seed (first super admin and "عميل" account from `.env`, D3-29, D3-35); fill the Google backup credentials.
 14. **Remote desktop app** (TDR-017) for remote updates: strong password; unattended access only if needed.
 
-### Go-live checklist
+#### Go-live checklist
 
 15. Run the **Playwright suite against this Sail setup** (TDR-014, TDR-007).
 16. From the **second PC** and the **tablet**: open the app by name over HTTPS with no certificate warning; log in; **copy to clipboard** works (secure context, TDR-008); a change on one device appears live on another (`wss`).
 17. **Restart the master PC**: Windows signs in, Docker and all containers come back, the app opens from the other devices with nobody touching the master PC.
 18. **Next to Photoshop:** check RAM use with Photoshop open (TDR-007).
 19. **Backup and restore** (TDR-016): run a backup, see it in the owner's Google Drive, then **restore it once** using the T-018 procedure and check the data.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
 
 ## Open questions (answer before starting)
 

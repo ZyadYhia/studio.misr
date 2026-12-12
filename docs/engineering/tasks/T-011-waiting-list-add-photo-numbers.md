@@ -3,14 +3,28 @@
 | | |
 |---|---|
 | Status | To do |
+| Type | Feature |
 | Depends on | T-007, T-009, T-010 |
+| Related | T-010 (photo numbers on the staff form), T-014 (correcting a photo number) |
 | References | PRD 00 D3, D7, D12; PRD 02 D2-1 – D2-3, D2-12 – D2-16, D2-19, D2-22 – D2-24, D2-26, D2-39; PRD 03 permission table ("Add photo number"), D3-24; architecture.md §4 "Waiting for photo number", §5, §6; schema.md `entries`, `photo_numbers`, `photo_number_prefixes`; TDR-006, TDR-011, TDR-018 |
 
-## Goal
+## WHAT — the problem
+
+After the shoot, a saved entry isn't linked to the camera's photo number. Staff have no list of entries still waiting for a photo number and no way to add one (PRD 02 D2-1, D2-2, D2-12 – D2-15).
+
+## WHY — why it matters, and why now
+
+Search by photo number (the main way staff find a caption, PRD 00 D7, D14) only works once entries have photo numbers; an entry moves to "ready for printing" only when all its photo numbers are added (D2-15).
+
+It comes now in the build order because T-012, T-013, T-014 depend on it (tasks/README.md index).
+
+## HOW — how we will solve it
+
+### Outcome
 
 After the shoot, staff find the customer's entry in the "waiting for photo number" list and add its photo number(s). An entry leaves the list only when all its photo numbers are added.
 
-## Scope
+### Scope
 
 In:
 - The "waiting for photo number" list (staff, owner, super admin).
@@ -21,7 +35,11 @@ Out:
 - The "ready for printing" list (T-012).
 - Correcting a photo number already added (T-014).
 
-## Steps
+### Data changes
+
+None. Writes `photo_numbers`; reads `entries` and `photo_number_prefixes` (schema.md).
+
+### Steps
 
 1. **Access:** permission "Add photo number" (staff, owner, super admin). The "عميل" account can't open the list and receives none of its broadcasts (TDR-018).
 2. **Which entries** (D2-13, D2-15): every entry whose number of `photo_numbers` rows is lower than `photos_expected`, from **all days**. Entries saved without a photo number are never removed from the list and never deleted (PRD 00 D12).
@@ -34,6 +52,10 @@ Out:
 9. **Activity log** (D3-24): "photo number added" through `ActivityLogService`, inside the same transaction.
 10. **Live updates** (TDR-018): broadcast after commit on the entries channel, so the waiting list, the ready list and search update on every staff screen. Broadcast errors are caught and logged.
 11. Tests: Pest for the list query (all days, order, row content, count), filtering, prefix handling (default / no default), number saved as typed, duplicate-today warning across Cairo day boundaries, the cap at `photos_expected`, moving to "ready" only when complete, permissions ("عميل" refused), activity rows, broadcasts; Vitest for the list and the add-number form; Playwright for: customer saves on the tablet → entry appears live on the staff list → staff adds the number → entry leaves the list.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
 
 ## Open questions (answer before starting)
 

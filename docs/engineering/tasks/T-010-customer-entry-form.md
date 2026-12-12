@@ -3,14 +3,28 @@
 | | |
 |---|---|
 | Status | To do |
+| Type | Feature |
 | Depends on | T-005, T-006, T-007, T-009 |
-| References | PRD 01 D1-1 – D1-31; PRD 00 D3, D18 – D20; PRD 02 D2-3, D2-14, D2-16, D2-22 – D2-24, D2-26; PRD 03 D3-8, D3-23 – D3-24; schema.md `entries`, `photo_numbers`; design-system.md DS-11; TDR-006, TDR-011, TDR-013, TDR-018 |
+| Related | T-005 (tablet language and sizes), T-014 (editing a saved entry) |
+| References | PRD 01 D1-1 – D1-31; PRD 00 D3, D18 – D20; PRD 02 D2-3, D2-14, D2-16, D2-22 – D2-24, D2-26; PRD 03 D3-8, D3-23 – D3-24; schema.md `entries`, `photo_numbers`; design-system.md DS-11; TDR-006, TDR-011, TDR-013, TDR-018; architecture.md §4 "Customer entry", §5, §6 |
 
-## Goal
+## WHAT — the problem
+
+Customers dictate or hand-write their caption and staff retype it in Photoshop, which is slow and error-prone (PRD 00 §1). There is no form where the customer (on the tablet) or a staff member (on a PC) enters the caption data once, with the PRD 01 validation rules.
+
+## WHY — why it matters, and why now
+
+Entering the data once is step 1 of the whole product flow (PRD 00 §2); the photo-number, printing and search tasks (T-011 – T-013) all work on the entries this form creates.
+
+It comes now in the build order because T-011, T-025 depend on it (tasks/README.md index).
+
+## HOW — how we will solve it
+
+### Outcome
 
 Customers (on the tablet, "عميل" account) and staff (on a PC) can enter caption data exactly as PRD 01 describes; there is no preview (D1-7, removed), and the entries are saved ready for the photo-number step.
 
-## Scope
+### Scope
 
 In:
 - The entry form in two contexts: **tablet** ("عميل", customer-facing) and **staff PC** (staff, owner, super admin).
@@ -20,7 +34,11 @@ Out:
 - The "waiting for photo number" list and adding photo numbers after the shoot (T-011).
 - Editing a saved entry (10-minute rule, T-014).
 
-## Steps
+### Data changes
+
+None. Writes `entries` and, on the staff form, `photo_numbers` (schema.md).
+
+### Steps
 
 1. **Access** (D1-23, D3-8): the "عميل" account can open **only** this form; staff, owner and super admin open the staff version.
 2. **Fields** (D1-2, D1-4, D1-16): mobile (optional), name (required), "معلومة إضافية 1", "معلومة إضافية 2" (optional, placeholder "إضافة معلومة إضافية", no examples). No photo number on the tablet (D1-3).
@@ -42,6 +60,14 @@ Out:
 12. **Activity log** (D3-24): entry created (and photo numbers added) through `ActivityLogService`, inside the same transaction.
 13. **Live update** (TDR-018): broadcast "entry created" on the entries channel after commit, so the staff lists (T-011, T-012) update live.
 14. Tests: Pest for every validation rule, same / different caption saving, mobile pre-fill, photo numbers on the staff form, duplicate-today warning (Cairo day boundaries), "عميل" access limits, activity rows, broadcasts; Vitest for the form components; Playwright for the full tablet flow (fill → save → message → cleared, cancel, language back to Arabic) and the staff flow with photo numbers.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
+
+## Open questions (answer before starting)
+
+None.
 
 ## Acceptance criteria
 

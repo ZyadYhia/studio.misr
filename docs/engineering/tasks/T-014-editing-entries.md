@@ -2,15 +2,27 @@
 
 | | |
 |---|---|
-| Status | To do |
-| Depends on | T-011, T-012, T-013 |
+| Status | To do — 2 open questions |
+| Type | Feature |
+| Depends on | T-011, T-012, T-013, T-025 |
+| Related | T-010 (validation rules reused), T-016 (shows the edit history) |
 | References | PRD 00 D9, D10, D12; PRD 01 D1-8, D1-10 – D1-15; PRD 02 D2-4, D2-10, D2-16, D2-23, D2-24, D2-35 – D2-37; PRD 03 D3-4 – D3-7, D3-24, permission table (edit / correct rows); architecture.md §5 (time windows, optimistic locking), §6; schema.md `entries.version`, `entries.created_at`, `photo_numbers.assigned_by`, `photo_numbers.created_at`; TDR-010, TDR-011, TDR-018 |
 
-## Goal
+## WHAT — the problem
+
+A saved entry or photo number can't be changed. Staff can't fix a mistake within 10 minutes, and the studio owner can't edit any data at any time, as PRD 00 D9, D10 and PRD 02 D2-4, D2-35 allow; two people editing the same entry could overwrite each other (D2-37).
+
+## WHY — why it matters, and why now
+
+Customers spot mistakes after saving (PRD 00 D10), and a wrong photo number makes search return the wrong caption. Edits must be recorded and protected from overwriting before staff rely on the data (PRD 02 D2-36, D2-37).
+
+## HOW — how we will solve it
+
+### Outcome
 
 Staff can fix an entry within 10 minutes of saving it, and correct a photo number they added within 10 minutes. The studio owner (and super admin) can edit any data on an entry at any time. Every edit is recorded, and two people can't overwrite each other.
 
-## Scope
+### Scope
 
 In:
 - Edit screen for an entry, opened from search results and the lists.
@@ -21,18 +33,26 @@ Out:
 - Viewing the edit history (T-016).
 - Deleting entries: no route, no button, for anyone (PRD 00 D12, D3-7, TDR-010).
 
-## Steps
+### Data changes
+
+None. Writes `entries` (including `version`), `photo_numbers` and, for print-status edits, `print_events` through T-025's service (schema.md).
+
+### Steps
 
 1. **Permissions** (PRD 03 table): "Edit entry data (within 10 min)" for staff; "Edit entry data (any time)" for owner / super admin; same split for photo-number correction. Checked in Form Requests / policies on the server (architecture.md §5); the UI only hides what the user can't do.
 2. **Staff edit window** (D1-8, D2-10, D3-4): staff can edit an entry's data only within **10 minutes** of `entries.created_at`. **Any** staff member can do it (tablet entries have no staff creator). Measured as a duration on stored UTC times, with the server clock.
 3. **Staff photo-number correction** (D2-4, D3-5): the staff member who added a photo number (`assigned_by`) can correct it within **10 minutes** of `photo_numbers.created_at`. After that, only the owner / super admin.
-4. **Owner / super admin edits** (D2-35): name, extra info 1 and 2, mobile, photo number(s) and print status, at any time. A print-status change goes through T-012's service so it still writes a `print_events` row.
+4. **Owner / super admin edits** (D2-35): name, extra info 1 and 2, mobile, photo number(s) and print status, at any time. A print-status change goes through T-025's service so it still writes a `print_events` row.
 5. **Validation:** the same rules as entry (PRD 01 D1-10 – D1-15), shared with T-010's Form Requests, not copied. A corrected photo number uses the prefix dropdown + number part, saved as typed (D2-16, D2-23); the new `full_number` is written at save time.
 6. **Optimistic locking** (D2-37, architecture.md §5): every save sends the `version` it started from. If someone saved in between, the save is refused, the user sees the warning that the entry was just changed by someone else, and the screen reloads the latest data. `version` +1 on success.
 7. **Layers:** Form Request → controller → `EntryService` / `PhotoNumberService` (contracts) → repositories, in one transaction with the activity row.
 8. **Activity log** (D2-36, D3-24): every edit and correction recorded with **old value, new value, who, when** through `ActivityLogService`.
 9. **Live updates** (TDR-018): broadcast after commit so lists, search results and open edit screens refresh.
 10. Tests: Pest for the 10-minute boundaries (9:59 allowed, 10:01 refused) for entry edits and photo-number corrections, "same staff member" rule for corrections, owner / super admin any time, validation reuse, stale-version refusal, print-status edits writing `print_events`, no delete route, activity old / new values, broadcasts; Vitest for the edit form and the warning; Playwright for: staff edits within 10 minutes; two browsers edit the same entry → second save refused with the warning.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
 
 ## Open questions (answer before starting)
 

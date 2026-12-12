@@ -1,6 +1,6 @@
 # Tasks
 
-Build tasks for the project, numbered `T-001`, `T-002`, … in the order they should be done.
+Build tasks for the project, numbered `T-001`, `T-002`, … in the order they were planned. The build order follows **Depends on**: a task split off later gets the next free number (e.g. T-025 is built before T-012).
 Tasks are **spec-driven**. Every task follows, and never contradicts:
 
 1. the PRDs (`docs/prd/`) — business rules,
@@ -8,6 +8,15 @@ Tasks are **spec-driven**. Every task follows, and never contradicts:
 3. the engineering docs (`docs/engineering/`): `architecture.md`, `schema.md`, `design-system.md`.
 
 A task never introduces a feature, screen, table, column, package or rule that isn't in those documents. If something is missing or unclear, it is asked and recorded in the right document **before** it is built. Each task lists its **References**; reviewing a task means checking it against every one of them.
+
+**Planning a new task:** use the `plan-task` skill (`.claude/skills/plan-task/SKILL.md`). Rules:
+
+- Tasks live only in this folder, as `T-XXX-short-title.md`, numbered in sequence.
+- Every task has **WHAT** (the problem), **WHY** (why it matters and why now) and **HOW** (the technical steps).
+- One problem per task; larger work is split into several tasks.
+- No assumptions: anything the input and specs don't answer goes in **Open questions**.
+- Before planning, this index is checked for a task that already solves the same problem; if one exists, the user is asked what is different this time.
+- Every task gets one row below with a one-line description of what it solves.
 
 ## Index
 
@@ -18,24 +27,27 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-003](T-003-database-schema.md) | Database schema: migrations, models, factories | T-001 | To do |
 | [T-004](T-004-architecture-skeleton.md) | Architecture skeleton: service / repository layers, DTOs, permissions, activity log | T-002, T-003 | To do |
 | [T-005](T-005-ui-foundation.md) | UI foundation: design tokens, fonts, RTL/LTR, light/dark, translations | T-001 | To do |
-| [T-006](T-006-authentication.md) | Authentication: PIN / password login, sessions per role, lockout | T-004, T-005 | To do |
-| [T-007](T-007-realtime-foundation.md) | Real-time foundation: Reverb + Echo, private channels, safe broadcasting | T-004, T-006 | To do |
-| [T-008](T-008-accounts-management.md) | Accounts management: create / disable accounts, reset PINs | T-006, T-007 | To do |
+| [T-006](T-006-authentication.md) | Authentication: PIN / password login, sessions per role, lockout, starter-kit auth removed | T-004, T-005 | To do |
+| [T-007](T-007-realtime-foundation.md) | Real-time foundation: Reverb + Echo, private channels, safe broadcasting | T-004, T-006 | To do — 1 open question |
+| [T-008](T-008-accounts-management.md) | Accounts management: create / disable / re-enable other accounts, reset PINs | T-006, T-007 | To do |
 | [T-009](T-009-settings-photo-number-prefixes.md) | Settings: photo number prefixes, one default | T-004, T-007 | To do |
 | [T-010](T-010-customer-entry-form.md) | Customer entry form (tablet and staff PC) | T-005, T-006, T-007, T-009 | To do |
 | [T-011](T-011-waiting-list-add-photo-numbers.md) | "Waiting for photo number" list and adding photo numbers | T-007, T-009, T-010 | To do |
-| [T-012](T-012-ready-for-printing-and-print-status.md) | "Ready for printing" list and print status | T-011 | To do — 1 open question |
-| [T-013](T-013-search-and-copy.md) | Search and copy | T-011, T-012 | To do |
-| [T-014](T-014-editing-entries.md) | Editing entries and correcting photo numbers | T-011, T-012, T-013 | To do — 2 open questions |
-| [T-015](T-015-owner-printing-report.md) | Owner printing report | T-012 | To do |
+| [T-012](T-012-ready-for-printing-list.md) | "Ready for printing" list, day by day | T-011, T-025 | To do — 1 open question |
+| [T-013](T-013-search-and-copy.md) | Search and copy | T-011, T-025 | To do |
+| [T-014](T-014-editing-entries.md) | Editing entries and correcting photo numbers | T-011, T-012, T-013, T-025 | To do — 2 open questions |
+| [T-015](T-015-owner-printing-report.md) | Owner printing report | T-025 | To do |
 | [T-016](T-016-activity-history.md) | Activity history screen (owner, super admin) | T-004, T-006, T-007 | To do — 3 open questions |
 | [T-017](T-017-roles-and-permissions-management.md) | Roles and permissions management (super admin) | T-004, T-006, T-007, T-008 | To do — 4 open questions |
-| [T-018](T-018-backups-and-failed-backup-notice.md) | Daily backups to Google Drive and failed-backup notice | T-003, T-004, T-005, T-007 | To do — 3 open questions |
+| [T-018](T-018-daily-backups.md) | Daily backups to Google Drive, 30 days kept, upload retry, restore procedure | T-003, T-004 | To do — 2 open questions |
 | [T-019](T-019-studio-host-setup.md) | Studio host setup: Sail, Nginx + mkcert, Reverb, scheduler, LAN | T-001, T-006, T-007, T-018 | To do |
 | [T-020](T-020-deployment-and-maintenance-message.md) | Updates on the studio host and the maintenance message | T-018, T-019 | To do — 2 open questions |
 | [T-021](T-021-navigation-and-home-page.md) | App navigation and home page per role | T-005, T-006 | To do — 2 open questions |
 | [T-022](T-022-studio-logo.md) | Studio logo and final brand red | T-005, T-006, T-021 | Blocked — waiting on the logo file |
 | [T-023](T-023-certificate-renewal.md) | Local HTTPS certificate renewal | T-019 | To do — 2 open questions |
+| [T-024](T-024-own-account-settings.md) | Own account settings: own name, username and (owner / super admin) login method | T-006, T-007 | To do |
+| [T-025](T-025-print-status.md) | Print status: mark printed / not printed, `print_events` for the report | T-007, T-010 | To do — 1 open question |
+| [T-026](T-026-failed-backup-notice.md) | Failed-backup notice for owner and super admin | T-007, T-018, T-021 | To do — 1 open question |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 
@@ -53,28 +65,4 @@ A task is done only when all of these are true:
 
 ## Task template
 
-```
-# T-XXX — Title
-
-| | |
-|---|---|
-| Status | To do / In progress / Done |
-| Depends on | T-YYY |
-| References | PRD / TDR / engineering sections |
-
-## Goal
-One or two sentences: what exists when this task is done.
-
-## Scope
-In: …
-Out (later tasks): …
-
-## Steps
-1. …
-
-## Open questions (answer before starting)
-1. … (only if the specs don't cover something)
-
-## Acceptance criteria
-- [ ] …
-```
+The full template (WHAT / WHY / HOW, decisions, open questions, acceptance criteria) is in the `plan-task` skill: `.claude/skills/plan-task/SKILL.md`. Tasks T-001 – T-023 were rewritten to it on 2026-12-12; their earlier Goal text is kept under HOW → Outcome.

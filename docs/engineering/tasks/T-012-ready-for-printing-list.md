@@ -1,0 +1,67 @@
+# T-012 — "Ready for Printing" List
+
+| | |
+|---|---|
+| Status | To do — 1 open question |
+| Type | Feature |
+| Depends on | T-011, T-025 |
+| Related | T-013 (search, the other place the print-status action appears) |
+| References | PRD 00 D14; PRD 02 D2-15, D2-18; PRD 03 permission table ("Mark printed / set back to not printed"); architecture.md §4 "Ready for printing", §5 (time), §6; schema.md `entries`, `photo_numbers`; design-system.md §5 status colours; TDR-018 |
+
+## WHAT — the problem
+
+Staff can't see which entries are ready for printing: those that have all their photo numbers and aren't printed yet, day by day (PRD 02 D2-15, D2-18).
+
+Marking printed / not printed was split out to T-025 on 2026-12-12; this list shows that action on each row.
+
+## WHY — why it matters, and why now
+
+Knowing what still has to be printed is part of PRD 00 D14's definition of success. Without the list, staff would have to search entry by entry to find what is ready.
+
+It comes now in the build order because T-014 depend on it (tasks/README.md index).
+
+## HOW — how we will solve it
+
+### Outcome
+
+Staff see, day by day, the entries that are ready for printing, oldest first, and mark them printed from the list with T-025's action; a printed entry leaves the list.
+
+### Scope
+
+In:
+- The "ready for printing" list with its day switcher.
+- The T-025 print-status control on each row.
+- Live updates of the list.
+
+Out:
+- The print-status action itself, `print_events` and its activity log (T-025).
+- The print-status filter in search (T-013).
+
+### Data changes
+
+None. Reads `entries` and `photo_numbers` (schema.md).
+
+### Steps
+
+1. **Access:** permission "Mark printed / set back to not printed" (staff, owner, super admin), the same permission the menu uses for this list (T-021); the "عميل" account has no access and receives no broadcasts.
+2. **Which entries** (D2-15, D2-18): entries that have all their photo numbers (`photo_numbers` count = `photos_expected`) and are **not printed**, for the chosen day. See open question 1 for which day an entry belongs to.
+3. **Day by day** (D2-18): opens on **today** (Cairo day, architecture.md §5); the staff member can switch to another day (e.g. yesterday). Sorted **oldest first**.
+4. **Row content:** photo number(s), name, time, the status badge and the mark-printed control from T-025.
+5. **Layers** (architecture.md §6): Form Request (day + permission) → controller → service contract → `EntryRepository` query; rows returned as output DTOs.
+6. **Live updates** (TDR-018): the list refreshes on entries-channel events (entry becomes complete, marked printed or set back), through the T-007 hook.
+7. Tests: Pest for the list query (complete + not printed, chosen Cairo day, oldest first), day switching, permissions; Vitest for the list; Playwright for: entry becomes ready → staff marks printed → it leaves the list → set back to not printed → it returns.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
+
+## Open questions (answer before starting)
+
+1. **Which day does an entry belong to in the "ready for printing" list?** Example: the customer's data was saved yesterday, and the last photo number was added today. Does the entry appear under **yesterday** (the day the entry was saved) or **today** (the day it became ready)?
+
+## Acceptance criteria
+
+- [ ] List shows complete, not-printed entries for the chosen Cairo day, oldest first; opens on today; other days selectable — tested.
+- [ ] Marking printed from the list (T-025) removes the entry; setting it back returns it — tested.
+- [ ] The list updates live — tested.
+- [ ] Definition of Done (tasks/README.md) met.

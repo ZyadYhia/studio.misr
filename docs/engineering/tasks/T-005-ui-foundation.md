@@ -3,14 +3,28 @@
 | | |
 |---|---|
 | Status | To do |
+| Type | Feature — foundation |
 | Depends on | T-001 (and T-003 for the `users.theme` / `users.locale` columns) |
-| References | design-system.md (all sections), TDR-004, TDR-013 |
+| Related | T-010 (tablet language behaviour), T-022 (final brand red) |
+| References | design-system.md (all sections), TDR-004, TDR-013; architecture.md §2 (UI, Translations), §5 (Locale) |
 
-## Goal
+## WHAT — the problem
+
+The app has none of the design system yet: no logo-red tokens and status colours, no Noto fonts, no RTL / LTR per language, no per-user light / dark, and no pipeline that turns Laravel's PHP language files into i18next translations (design-system.md; TDR-004; TDR-013).
+
+## WHY — why it matters, and why now
+
+Every screen in later tasks needs these. Putting them in place first means screens get the right colours, direction and translations automatically instead of each task adding them (design-system.md §1; TDR-013).
+
+It comes now in the build order because T-006, T-010, T-021, T-022 depend on it (tasks/README.md index).
+
+## HOW — how we will solve it
+
+### Outcome
 
 Every screen built later automatically gets the design system: shadcn/ui tokens and status colours, Noto fonts, correct direction per language, per-user light/dark, and translations that come from Laravel's PHP language files.
 
-## Scope
+### Scope
 
 In:
 - Design tokens, fonts, RTL/LTR, light/dark, i18n pipeline, base layouts for PC and tablet.
@@ -18,7 +32,11 @@ In:
 Out:
 - Real screens (feature tasks). Logo (waiting on Zyad, design-system.md §6).
 
-## Steps
+### Data changes
+
+None. Writes the existing `users.theme` and `users.locale` columns (schema.md `users`, created in T-003).
+
+### Steps
 
 1. **Tokens** (design-system.md §1 rules, §5 values): in the main CSS file define shadcn's base tokens for `:root` (light) and `.dark` (dark) using the approved values (slate neutral, red primary from the logo), and the **status tokens** (printed, not printed, waiting for photo number, duplicate warning, locked account, failed backup — bg + foreground each). Map them with `@theme inline` so they are Tailwind classes. Keep shadcn/Tailwind defaults for spacing, radius, shadows, motion (DS-15).
 2. **Size tokens** (DS-11): control height and base text for PC (40 px / 16 px) and tablet (52 px / 18 px) as tokens, applied through a tablet layout vs PC layout.
@@ -33,6 +51,14 @@ Out:
    - **Exception, the "عميل" tablet account** (PRD 01 D1-24): the customer's language switch is **temporary**. It is not saved to `users.locale`, and the screen returns to Arabic after Save or Cancel. The light/dark choice on the tablet *is* saved and stays (DS-10).
 8. **Lint guard for RTL**: ESLint (or Tailwind) rule / review checklist item that forbids physical left/right utilities (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`) in favour of logical ones.
 9. Tests: Vitest for direction/theme/locale providers; Pest for theme/locale save; Playwright: switch language → direction flips; switch theme → persists after reload.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
+
+## Open questions (answer before starting)
+
+None.
 
 ## Acceptance criteria
 

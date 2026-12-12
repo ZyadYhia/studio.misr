@@ -3,14 +3,26 @@
 | | |
 |---|---|
 | Status | To do |
-| Depends on | T-012 |
+| Type | Feature |
+| Depends on | T-025 |
+| Related | T-012 (ready list) |
 | References | PRD 00 D9, D16; PRD 02 D2-33, D2-34; PRD 03 D3-13, permission table ("View printing report"); architecture.md §4 "Printing report", §5 (time); schema.md `print_events`; TDR-010, TDR-018 |
 
-## Goal
+## WHAT — the problem
+
+The studio owner can't see how many photos were printed, in total and per staff member, for a day or a date range (PRD 00 D16).
+
+## WHY — why it matters, and why now
+
+PRD 00 D16 puts the owner report in the first version.
+
+## HOW — how we will solve it
+
+### Outcome
 
 The studio owner (and super admin) see how many photos were printed, in total and per staff member, for any day or date range, with the option to see the customer names printed.
 
-## Scope
+### Scope
 
 In:
 - Report screen: period picker, total, per-staff breakdown, optional customer names.
@@ -19,7 +31,11 @@ In:
 Out:
 - Any other report or export (exporting customer mobiles is out of the first version, PRD 00 D15).
 
-## Steps
+### Data changes
+
+None. Reads `print_events` only, not `activity_log` (schema.md `print_events`).
+
+### Steps
 
 1. **Access** (D16): permission "View printing report" — owner and super admin only. Staff and "عميل" can't open it or receive its updates.
 2. **Source** (schema.md): counts `print_events` rows with `action = printed`. Reads from this table, not from `activity_log`.
@@ -29,6 +45,10 @@ Out:
 6. **Layers:** Form Request (period + permission) → controller → `PrintReportService` (contract) → `PrintEventRepository` aggregate queries; results as output DTOs.
 7. **Live updates** (TDR-018): when a print event happens, an open report refreshes.
 8. Tests: Pest for single day and range (Cairo boundaries, including a day crossing UTC midnight), totals, per-user counts with reprints, shared account, names on / off, permissions; Vitest for the period picker and the tables; Playwright for: staff marks entries printed → owner's report shows the new counts.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
 
 ## Open questions (answer before starting)
 

@@ -1,0 +1,72 @@
+# T-025 — Print Status: Mark Printed / Not Printed
+
+| | |
+|---|---|
+| Status | To do — 1 open question |
+| Type | Feature |
+| Depends on | T-007, T-010 |
+| Related | T-012 (ready list shows the action), T-013 (action from a search result), T-014 (owner print-status edits), T-015 (reads `print_events`) |
+| References | PRD 00 D11, D14, D16; PRD 02 D2-9, D2-31 – D2-34; PRD 03 permission table ("Mark printed / set back to not printed"), D3-24; architecture.md §4 "Print status", §5, §6; schema.md `entries.print_status`, `entries.version`, `print_events`; design-system.md DS-13, §5 status colours; TDR-011, TDR-018 |
+
+## WHAT — the problem
+
+Staff can't mark an entry as printed or set it back to "not printed" (PRD 02 D2-9, D2-32), and nothing records who printed what and when, which the owner's report needs (D2-33, D2-34).
+
+Split from T-012 on 2026-12-12: the print-status action is used from the "ready for printing" list (T-012), from search (T-013) and by owner edits (T-014), so it is its own problem.
+
+## WHY — why it matters, and why now
+
+Always knowing what is printed and what isn't is part of PRD 00 D14's definition of success. The owner's report (T-015) counts the `print_events` rows this task writes (PRD 00 D16).
+
+It comes now in the build order because T-012, T-013, T-014, T-015 depend on it (tasks/README.md index).
+
+## HOW — how we will solve it
+
+### Outcome
+
+From any screen that shows an entry and offers the action, staff mark it printed or set it back to not printed; every change writes a `print_events` row, is logged and appears live everywhere.
+
+### Scope
+
+In:
+- One shared print-status action (backend and a reusable frontend control) and the printed / not printed status badge.
+- `print_events` rows, optimistic locking, activity log, live updates.
+
+Out:
+- The "ready for printing" list (T-012).
+- The print-status filter and the action's place in search results (T-013).
+- The owner's report (T-015).
+
+### Data changes
+
+None. Writes `entries.print_status`, `entries.version` and `print_events` (schema.md).
+
+### Steps
+
+1. **Access:** permission "Mark printed / set back to not printed" (staff, owner, super admin). The "عميل" account has no access and receives no broadcasts (TDR-018).
+2. **Which entries may change:** open question 1.
+3. **Toggle** (D2-9, D2-32): sets `entries.print_status` to printed or not printed. Status is **printed / not printed only** (PRD 00 D11). It changes **only by hand**; copying a field never changes it (D2-31).
+4. **Record every change** (D2-33, D2-34): each change writes a `print_events` row (`entry_id`, `user_id`, `action` = `printed` / `unprinted`, `created_at`). Who printed and when is **not shown on the entry**; it is for the owner's report only. Every printing counts, including reprints after a switch back.
+5. **Optimistic locking** (architecture.md §5): the change sends the entry's `version`; a stale change is refused with the "just changed by someone else" warning and the latest data is loaded. `version` +1 on success.
+6. **Layers** (architecture.md §6): Form Request → controller → `PrintStatusService` (contract) → repositories, all in one transaction (status + `print_events` + activity row). T-012, T-013 and T-014 call this same service.
+7. **Status badge** (DS-13, design-system.md §5): printed (green), not printed (slate), as one reusable component.
+8. **Activity log** (D3-24): "marked printed" / "marked not printed" through `ActivityLogService`.
+9. **Live updates** (TDR-018): broadcast on the entries channel after commit, so the ready list, search results and the report update on every allowed screen.
+10. Tests: Pest for toggling both ways, a `print_events` row on every change (reprints counted), stale-version refusal, permissions ("عميل" refused), activity rows, broadcasts, and the rule from open question 1; Vitest for the status control and the badge.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
+
+## Open questions (answer before starting)
+
+1. **Entries without all their photo numbers:** search (T-013) also shows entries that don't have all their photo numbers yet (name or mobile search, D2-21). Can such an entry be marked printed? The specs don't say. Options: A — only entries with all their photo numbers can be marked printed, the same entries the "ready for printing" list shows (D2-15); B — any entry can be marked printed. Recommendation: A, because "ready for printing" (D2-15) is where an entry becomes printable; to be recorded in PRD 02.
+
+## Acceptance criteria
+
+- [ ] Mark printed and set back to not printed both work; status changes only by hand — tested.
+- [ ] Every change writes a `print_events` row; who / when is not shown on the entry — tested.
+- [ ] Concurrent change refused with the warning and fresh data — tested.
+- [ ] The rule from open question 1 is enforced on the server — tested.
+- [ ] Activity rows and live updates — tested.
+- [ ] Definition of Done (tasks/README.md) met.

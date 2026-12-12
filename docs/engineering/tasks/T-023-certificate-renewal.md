@@ -3,14 +3,26 @@
 | | |
 |---|---|
 | Status | To do — 2 open questions |
+| Type | Feature — foundation |
 | Depends on | T-019 |
+| Related | — |
 | References | TDR-008 (Consequences: certificate expiry, renewal, CA re-install; certificate covers name + static IP); TDR-018 (`wss` uses the same certificate); TDR-017 (remote desktop access); architecture.md §1 |
 
-## Goal
+## WHAT — the problem
+
+The local HTTPS certificate created in T-019 has an expiry date. When it runs out, browsers on the second PC and the tablet refuse the connection and live updates over `wss` stop (TDR-008 Consequences; TDR-018).
+
+## WHY — why it matters, and why now
+
+TDR-008 lists certificate expiry and renewal as a consequence of the mkcert approach; without a known date and a tested procedure, the studio would be stopped by surprise.
+
+## HOW — how we will solve it
+
+### Outcome
 
 The studio's local HTTPS certificate never expires by surprise: its expiry date is known, there is a written, tested renewal procedure, and renewing it doesn't need anything reinstalled on the second PC or the tablet as long as the local CA stays the same.
 
-## Scope
+### Scope
 
 In:
 - Renewal procedure in the install guide (`docs/engineering/`, T-019).
@@ -20,7 +32,11 @@ In:
 Out:
 - Changing the certificate approach (still `mkcert` + Nginx container, TDR-008).
 
-## Steps
+### Data changes
+
+None.
+
+### Steps
 
 1. **Record the dates:** the certificate's and the local CA's expiry dates, read from the files created in T-019, written in the install guide.
 2. **Renewal procedure** (TDR-008):
@@ -32,6 +48,10 @@ Out:
 4. **Remote renewal:** the procedure can be done through the remote desktop app (TDR-017).
 5. **Reminder:** as answered in open question 1.
 6. **Practice once** on a Sail setup: renew and check that devices that already trust the CA see no warning.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
 
 ## Open questions (answer before starting)
 

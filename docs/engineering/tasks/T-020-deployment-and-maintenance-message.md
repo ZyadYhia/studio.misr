@@ -2,15 +2,27 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | To do — 2 open questions |
+| Type | Feature |
 | Depends on | T-018, T-019 |
+| Related | T-019 (first install) |
 | References | TDR-017 (whole); TDR-016 (backup before update, restore); TDR-013 (translations built on update); TDR-014 (Playwright against Sail before a release); TDR-018 (Reverb process); architecture.md §4 "Maintenance", §6 (TypeScript types regenerated), §8; design-system.md §4 – §5 |
 
-## Goal
+## WHAT — the problem
+
+There is no safe way to install a new version on the studio host. TDR-017's update steps aren't scripted, a failure would leave the app broken, and users see no maintenance message while it runs.
+
+## WHY — why it matters, and why now
+
+Every later change has to reach the studio through this flow (TDR-017). A failed update without rollback would stop the studio's work.
+
+## HOW — how we will solve it
+
+### Outcome
 
 Zyad can install a new version on the studio host with one command that follows TDR-017's steps in order, shows an Arabic maintenance message while it runs, and rolls back to the previous version and the backup automatically if any step fails.
 
-## Scope
+### Scope
 
 In:
 - An update script in the repo that runs the TDR-017 steps inside the Sail setup.
@@ -22,7 +34,11 @@ Out:
 - First install on the host (T-019).
 - The backup itself (T-018); this task only calls it.
 
-## Steps
+### Data changes
+
+None. The update runs migrations shipped by other tasks; it adds no tables.
+
+### Steps
 
 1. **Update script** in the repo, run on the host (on site or through the remote desktop app, TDR-017). Before step 1 it records the **current commit**, for rollback.
 2. The script runs **exactly the TDR-017 steps, in order**, stopping at the first failure:
@@ -42,6 +58,10 @@ Out:
 8. Tests:
    - Run the script against a Sail setup in development: a normal update completes all 8 steps; a forced failure (e.g. a broken migration) triggers the rollback and the old version and data come back.
    - Pest / Playwright: while in maintenance mode, every page shows the Arabic maintenance message (RTL), including for a logged-in user and the "عميل" tablet.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
 
 ## Open questions (answer before starting)
 

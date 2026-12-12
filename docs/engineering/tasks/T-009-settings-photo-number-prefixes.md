@@ -3,14 +3,28 @@
 | | |
 |---|---|
 | Status | To do |
+| Type | Feature |
 | Depends on | T-004 (reference slice), T-007 |
-| References | PRD 00 D22; PRD 02 D2-16, D2-19, D2-22 – D2-24, D2-26, D2-38 – D2-40; PRD 03 permission table ("Manage system settings"); schema.md `photo_number_prefixes`, `photo_numbers`; TDR-006, TDR-011, TDR-018 |
+| Related | T-004 (reference slice), T-010 and T-011 (use the prefixes) |
+| References | PRD 00 D22; PRD 02 D2-16, D2-19, D2-22 – D2-24, D2-26, D2-38 – D2-40; PRD 03 permission table ("Manage system settings"); schema.md `photo_number_prefixes`, `photo_numbers`; TDR-006, TDR-011, TDR-018; architecture.md §4 "Settings", §5, §6 |
 
-## Goal
+## WHAT — the problem
+
+The camera's fixed photo-number prefixes can't be managed. PRD 00 D22 and PRD 02 D2-19, D2-22 – D2-26 need a settings screen where the owner keeps several prefixes with at most one default, without changing photo numbers already saved.
+
+## WHY — why it matters, and why now
+
+Staff pick the prefix from this list when they add a photo number (T-010, T-011), so the list must exist and be managed first (PRD 02 D2-22, D2-26).
+
+It comes now in the build order because T-010, T-011 depend on it (tasks/README.md index).
+
+## HOW — how we will solve it
+
+### Outcome
 
 The studio owner (and super admin) manage the camera photo number prefixes in a settings screen: several prefixes, at most one default, changes never affect photo numbers already saved.
 
-## Scope
+### Scope
 
 In:
 - Settings screen section for prefixes: list, add, change, remove, mark default. Built on T-004's reference slice (list), extended with the write actions.
@@ -18,7 +32,11 @@ In:
 Out:
 - Using prefixes when adding photo numbers (T-010 and T-011).
 
-## Steps
+### Data changes
+
+None. Writes `photo_number_prefixes`; `photo_numbers` is never touched (schema.md; TDR-006).
+
+### Steps
 
 1. **Settings screen** (permission "Manage system settings": owner, super admin).
 2. **Add** a prefix (D2-19, D2-22): text value, unique.
@@ -28,6 +46,14 @@ Out:
 5. Validation in Form Requests: required and unique only; **no character or format restrictions** (D2-40).
 6. Every change logged through `ActivityLogService` ("settings changed", D3-24) and broadcast on the settings channel (T-007) so open screens (settings, and later the photo-number dropdowns) update live.
 7. Tests: Pest for add / change / remove / default rules, permission checks, activity rows, broadcast, and that old photo numbers are unchanged after a prefix change or removal; Playwright for managing prefixes.
+
+## Decisions taken while planning
+
+None. Every rule in this task comes from the referenced specs.
+
+## Open questions (answer before starting)
+
+None.
 
 ## Acceptance criteria
 
