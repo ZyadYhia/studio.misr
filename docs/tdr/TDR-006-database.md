@@ -19,7 +19,7 @@ One studio, 2 PCs + 1 tablet writing (PRD 00). Data is never deleted (PRD 00 D12
 - Search by photo number matches inside `number` (contains), so the prefix is ignored (PRD 02 D2-25).
 - **Photo numbers live in their own table**, one row per photo number, linked to its entry. One entry (one set of caption data) can have several photo numbers (PRD 02 D2-14). The three photo number columns above belong to this table.
 - **Primary keys: auto-increment integer IDs on every table.** No UUIDs. (UUIDs were considered for large tables, but in SQLite an integer key is smaller and faster and holds far more rows than the studio will ever write.)
-- **SQLite settings:** WAL journal mode (readers don't block the writer), a busy timeout (a write waits briefly instead of failing when another write is in progress), and foreign keys turned on.
+- **SQLite settings:** WAL journal mode (readers don't block the writer), a busy timeout (a write waits briefly instead of failing when another write is in progress), and foreign keys turned on. The busy timeout is **5000 ms** (`DB_BUSY_TIMEOUT`, set in `config/database.php`; T-001, 2026-12-13).
 - **Where the SQLite file lives:**
   - **Studio host (Docker/Sail):** in a **Docker named volume**, never in a Windows folder (avoids slow I/O and file-locking problems through WSL2).
   - **Development (Herd):** a normal SQLite file inside the repo (Laravel's default `database/` folder). The file is not committed to git.

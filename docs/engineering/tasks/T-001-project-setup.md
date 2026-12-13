@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | In progress |
 | Type | Feature — foundation |
 | Depends on | — |
 | Related | — |
@@ -61,11 +61,11 @@ None.
 
 ## Acceptance criteria
 
-- [ ] Project runs locally on Herd over HTTPS (Herd's local site) with the React starter kit pages working.
-- [ ] Laravel, PHP, Node and every package are at their latest compatible versions on the day of setup; exact versions are recorded in `composer.lock` and `package-lock.json`.
-- [ ] Private GitHub repo exists with the initial commit; the SQLite file is not committed.
-- [ ] SQLite connection has foreign keys on, WAL mode, and a busy timeout (verified with a quick query / test).
-- [ ] `config('app.timezone')` is `UTC`; the display time zone config returns `Africa/Cairo`.
-- [ ] Default and fallback locale are `ar`.
-- [ ] Session driver is `database` and the sessions table exists.
-- [ ] The starter kit's tests pass.
+- [x] Project runs locally on Herd over HTTPS (Herd's local site) with the React starter kit pages working.
+- [x] Laravel, PHP, Node and every package are at their latest compatible versions on the day of setup; exact versions are recorded in `composer.lock` and `package-lock.json`.
+- [x] Private GitHub repo exists with the initial commit; the SQLite file is not committed.
+- [x] SQLite connection has foreign keys on, WAL mode, and a busy timeout (verified with a quick query / test).
+- [x] `config('app.timezone')` is `UTC`; the display time zone config returns `Africa/Cairo`.
+- [x] Default and fallback locale are `ar`.
+- [x] Session driver is `database` and the sessions table exists.
+- [x] The starter kit's tests pass.
