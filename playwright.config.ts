@@ -11,7 +11,11 @@ export default defineConfig({
     fullyParallel: true,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
-    reporter: process.env.CI ? 'github' : 'list',
+    // In CI the HTML report is kept too, so a failed run can upload it
+    // (TDR-019).
+    reporter: process.env.CI
+        ? [['github'], ['html', { open: 'never' }]]
+        : 'list',
     use: {
         baseURL: process.env.E2E_BASE_URL ?? 'https://studio-misr.test',
         // Copy buttons need clipboard access in a secure (HTTPS) context.

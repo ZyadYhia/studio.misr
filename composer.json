@@ -63,10 +63,6 @@
         "lint:check": [
             "pint --parallel --test"
         ],
-        "ci:check": [
-            "Composer\\Config::disableProcessTimeout",
-            "@check"
-        ],
         "types:check": [
             "phpstan analyse"
         ],

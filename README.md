@@ -50,6 +50,19 @@ Every commit runs **lint-staged** through Husky on the staged files only (TDR-01
 
 A failure stops the commit. Fix the file (`composer lint`, `npm run format`) and commit again. Never skip the hook with `--no-verify`.
 
+### CI
+
+Every pull request and every push to `main` runs the **`CI`** workflow (`.github/workflows/ci.yml`, TDR-019). Its four jobs run in parallel and show as separate checks on the PR:
+
+| Check           | Runs                                                                                                                                                           |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Backend lint`  | Pint (`composer lint:check`) and Larastan (`composer types:check`).                                                                                            |
+| `Frontend lint` | Oxlint (`npm run lint`), Oxfmt (`npm run format:check`) and TypeScript (`npm run types`).                                                                      |
+| `Tests`         | Pest (`php artisan test`) and Vitest (`npm run test`).                                                                                                         |
+| `E2E`           | Production build, then Playwright (`npm run test:e2e`) against `php artisan serve` on `http://localhost:8000`. On failure, the report and traces are uploaded. |
+
+**Branch protection:** `main` requires all four checks (`Backend lint`, `Frontend lint`, `Tests`, `E2E`) to pass before a PR can be merged. The repository admin sets this in GitHub → Settings → Branches (rule for `main`, "Require status checks to pass").
+
 ### Larastan baseline
 
 There is no baseline file. One third-party file is excluded from analysis (`phpstan.neon` → `excludePaths`):
