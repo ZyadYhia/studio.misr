@@ -37,7 +37,7 @@ Every technology is used at its latest compatible version; Laravel leads (TDR-00
 - **Real-time:** Laravel Reverb + Echo for live updates between devices.
 - **Backups:** daily to the studio owner's Google Drive (spatie/laravel-backup), last 30 days kept.
 - **Updates:** `git pull` from a private GitHub repo, with an automatic backup first and a maintenance message.
-- **Quality:** Pest, Vitest + React Testing Library, Playwright E2E, Pint, Larastan (max), Oxlint + Oxfmt, strict TypeScript, Husky pre-commit hook.
+- **Quality:** Pest, Vitest + React Testing Library, Playwright E2E, Pint, Larastan (max), Oxlint + Oxfmt, strict TypeScript, Husky pre-commit hook; all of them run in CI (GitHub Actions) on every pull request and must pass before merging, and every PR uses a description template (TDR-019).
 
 The app works on the studio network without internet; internet is only used for backups and updates.
 

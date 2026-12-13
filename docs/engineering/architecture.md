@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-12 |
+| Last updated | 2026-12-13 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -52,6 +52,7 @@ Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This f
 | Real-time | Laravel Reverb (WebSocket server) + Laravel Echo, private channels over `wss://` | TDR-018 |
 | Code quality | Pint, Larastan (max), Oxlint + Oxfmt, strict TypeScript; **Husky pre-commit hook** runs Pint on staged `.php` and Oxlint + Oxfmt on staged `.ts`/`.tsx` | TDR-015 |
 | Testing | Pest, Vitest + React Testing Library, Playwright | TDR-014 |
+| CI | GitHub Actions `CI` workflow on every PR and push to `main`: Backend lint, Frontend lint, Tests, E2E jobs, required to merge; PR description template | TDR-019 |
 
 ## 3. Request flow
 

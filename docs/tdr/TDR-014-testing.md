@@ -22,6 +22,7 @@ All tools at their latest compatible versions (TDR-001).
 
 - Copy-to-clipboard tests need HTTPS or `localhost` (secure context) and clipboard permissions in the Playwright browser.
 - Since development runs on Herd and the host on Sail (TDR-007), the Playwright suite is also run against the Sail setup before installing a release at the studio.
+- **Added (2026-12-13):** Pest, Vitest and Playwright also run in CI on every pull request and push to `main` (`Tests` and `E2E` jobs, required to merge). In CI, Playwright runs against `php artisan serve` on `http://localhost:8000` (a secure context, so the clipboard works) (TDR-019, T-027).
 
 ## Open points
 
