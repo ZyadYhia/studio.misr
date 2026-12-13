@@ -28,6 +28,7 @@ Business rules live in `docs/prd/`.
 | [TDR-016](TDR-016-backups.md) | Backups: daily to owner's Google Drive (spatie/laravel-backup), keep 30 days | Accepted |
 | [TDR-017](TDR-017-deployment.md) | Deployment: git pull (private GitHub), backup first, maintenance message | Accepted |
 | [TDR-018](TDR-018-realtime.md) | Real-time: Reverb + Echo, whole system live, private channels, no queue | Accepted |
+| [TDR-019](TDR-019-continuous-integration.md) | CI: GitHub Actions `CI` workflow with Backend lint, Frontend lint, Tests and E2E jobs on every PR, required to merge; PR description template | Accepted |
 
 ## Reference snapshot (checked 2026-12-09) — not decisions
 
