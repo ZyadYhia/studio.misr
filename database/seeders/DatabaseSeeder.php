@@ -15,11 +15,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
+        // A local test account (password: `password`). The real first
+        // super admin and "عميل" accounts come from .env in T-006.
+        User::factory()->withPassword()->create([
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'username' => 'test',
         ]);
     }
 }
