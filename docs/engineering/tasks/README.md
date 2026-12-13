@@ -19,6 +19,10 @@ A task never introduces a feature, screen, table, column, package or rule that i
 - Before planning, this index is checked for a task that already solves the same problem; if one exists, the user is asked what is different this time.
 - Every task gets one row below with a one-line description of what it solves.
 
+**Grooming a task before building it** (or when it may be stale): use the `groom-task` skill (`.claude/skills/groom-task/SKILL.md`). It checks the task against the current specs, its dependencies and the code that exists now, asks the user about anything stale or unclear, and records the answers in the specs and in the task's "Grooming log".
+
+**Building a task:** use the `implement-task` skill (`.claude/skills/implement-task/SKILL.md`). A task is **ready to build** when its status is **To do**, it has no open questions, and every task in its **Depends on** is **Done**. The work happens on a branch named `task-TXXX`, with the task **In progress**; it becomes **Done** only after `composer check`, `npm run build` and `npm run test:e2e` all pass. Any drift between the task, the specs and the code is asked, never assumed, and decisions taken while building are recorded in the specs and in the task.
+
 ## Index
 
 | # | Task | Depends on | Status |
