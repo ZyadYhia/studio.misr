@@ -24,7 +24,7 @@ Business rules live in `docs/prd/`.
 | [TDR-012](TDR-012-monitoring.md) | Monitoring: no Telescope for now, possible future feature | Accepted (deferred) |
 | [TDR-013](TDR-013-localization.md) | Localization: i18next, Laravel PHP lang files (Laravel syntax) compiled at build time | Accepted |
 | [TDR-014](TDR-014-testing.md) | Testing: Pest, Vitest + RTL, Playwright E2E | Accepted |
-| [TDR-015](TDR-015-code-quality.md) | Code quality: Pint, Larastan max, ESLint + Prettier, strict TS, Husky pre-commit | Accepted |
+| [TDR-015](TDR-015-code-quality.md) | Code quality: Pint, Larastan max, Oxlint + Oxfmt, strict TS, Husky pre-commit | Accepted |
 | [TDR-016](TDR-016-backups.md) | Backups: daily to owner's Google Drive (spatie/laravel-backup), keep 30 days | Accepted |
 | [TDR-017](TDR-017-deployment.md) | Deployment: git pull (private GitHub), backup first, maintenance message | Accepted |
 | [TDR-018](TDR-018-realtime.md) | Real-time: Reverb + Echo, whole system live, private channels, no queue | Accepted |

@@ -1,0 +1,55 @@
+# Studio Captions
+
+On-premise web app for a single photo studio: customers' Arabic caption text, found by photo number and copied into Photoshop. The full specs (PRDs, TDRs, architecture, build tasks) are in [`docs/`](docs/README.md).
+
+## Local development
+
+### Requirements
+
+- **PHP** at the newest version the current Laravel release supports, set in **Laravel Herd** (TDR-001).
+- **Node.js** latest LTS, with the npm it ships (TDR-003).
+- **Composer**.
+
+### First setup
+
+```bash
+composer setup
+```
+
+This installs PHP and npm packages, creates `.env`, generates the app key, runs the migrations and builds the frontend. `npm install` also installs the **Husky** pre-commit hook.
+
+The app runs on Herd at `https://studio-misr.test` (`herd link studio-misr && herd secure studio-misr`). For end-to-end tests, install Playwright's browser once:
+
+```bash
+npx playwright install chromium
+```
+
+### Day to day
+
+| Command                | What it does                                                                                                                                   |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `composer dev`         | Runs the app's dev processes (Vite, queue, logs).                                                                                              |
+| `composer check`       | **Full check**, in order: Pint → Larastan → Oxlint → Oxfmt → TypeScript → Pest → Vitest. Stops at the first failure. Run it before every push. |
+| `composer lint`        | Fixes PHP formatting with Pint.                                                                                                                |
+| `composer lint:check`  | Checks PHP formatting with Pint.                                                                                                               |
+| `composer types:check` | Larastan (PHPStan level `max`) on `app/`, `config/`, `database/`, `routes/`, `tests/`.                                                         |
+| `php artisan test`     | Pest tests (SQLite in memory).                                                                                                                 |
+| `npm run lint`         | Oxlint on TypeScript / React.                                                                                                                  |
+| `npm run format`       | Formats TypeScript / React with Oxfmt.                                                                                                         |
+| `npm run format:check` | Checks TypeScript / React formatting.                                                                                                          |
+| `npm run types`        | TypeScript type-check (strict mode).                                                                                                           |
+| `npm run test`         | Vitest + React Testing Library component tests (`resources/js/**/*.test.tsx`).                                                                 |
+| `npm run test:e2e`     | Playwright end-to-end tests (`tests/e2e/`) against `https://studio-misr.test`. Set `E2E_BASE_URL` to test another setup, e.g. Sail.            |
+
+### Pre-commit hook
+
+Every commit runs **lint-staged** through Husky on the staged files only (TDR-015):
+
+- `.php`: Pint (check mode).
+- `.ts` / `.tsx`: Oxlint and Oxfmt (check mode).
+
+A failure stops the commit. Fix the file (`composer lint`, `npm run format`) and commit again. Never skip the hook with `--no-verify`.
+
+### Larastan baseline
+
+There is no baseline: the whole project passes Larastan at `max`. If third-party code ever forces one, each entry is listed here with the reason it exists.

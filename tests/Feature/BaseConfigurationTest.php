@@ -24,16 +24,16 @@ it('opens the SQLite file with foreign keys, WAL and a busy timeout', function (
     $file = tempnam(sys_get_temp_dir(), 'sqlite-config-test');
 
     config(['database.connections.sqlite_file_check' => array_merge(
-        config('database.connections.sqlite'),
+        config()->array('database.connections.sqlite'),
         ['database' => $file],
     )]);
 
     $connection = DB::connection('sqlite_file_check');
 
     try {
-        expect($connection->selectOne('PRAGMA foreign_keys')->foreign_keys)->toBe(1)
-            ->and($connection->selectOne('PRAGMA journal_mode')->journal_mode)->toBe('wal')
-            ->and($connection->selectOne('PRAGMA busy_timeout')->timeout)->toBeGreaterThan(0);
+        expect($connection->scalar('PRAGMA foreign_keys'))->toBe(1)
+            ->and($connection->scalar('PRAGMA journal_mode'))->toBe('wal')
+            ->and($connection->scalar('PRAGMA busy_timeout'))->toBeGreaterThan(0);
     } finally {
         DB::purge('sqlite_file_check');
         @unlink($file);
