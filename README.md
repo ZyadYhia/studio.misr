@@ -52,4 +52,8 @@ A failure stops the commit. Fix the file (`composer lint`, `npm run format`) and
 
 ### Larastan baseline
 
-There is no baseline: the whole project passes Larastan at `max`. If third-party code ever forces one, each entry is listed here with the reason it exists.
+There is no baseline file. One third-party file is excluded from analysis (`phpstan.neon` → `excludePaths`):
+
+- `database/migrations/*_create_permission_tables.php`: published as-is by spatie/laravel-permission. It reads the package's untyped `config('permission.*')` values, which Larastan `max` can't type. It is package code, kept unchanged so it stays in step with the package.
+
+Every other file passes Larastan at `max`.

@@ -2,37 +2,89 @@
 
 namespace App\Models;
 
+use App\Enums\Locale;
+use App\Enums\Theme;
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
-use Laravel\Fortify\Contracts\PasskeyUser;
-use Laravel\Fortify\PasskeyAuthenticatable;
-use Laravel\Fortify\TwoFactorAuthenticatable;
+use Spatie\Activitylog\Models\Concerns\CausesActivity;
+use Spatie\Permission\Traits\HasRoles;
 
 /**
+ * An account: super admin, owner, staff or the "عميل" tablet account
+ * (schema.md `users`). Accounts are disabled, never deleted (PRD 03 D3-11).
+ *
  * @property int $id
  * @property string $name
- * @property string $email
- * @property Carbon|null $email_verified_at
- * @property string $password
- * @property string|null $two_factor_secret
- * @property string|null $two_factor_recovery_codes
- * @property Carbon|null $two_factor_confirmed_at
- * @property string|null $remember_token
+ * @property string $username
+ * @property string|null $pin
+ * @property string|null $password
+ * @property Locale $locale
+ * @property Theme|null $theme
+ * @property bool $is_active
+ * @property int $failed_login_attempts
+ * @property Carbon|null $locked_until
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+#[Fillable(['name', 'username', 'pin', 'password', 'locale', 'theme', 'is_active'])]
+#[Hidden(['pin', 'password'])]
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use CausesActivity, HasFactory, HasRoles;
+
+    /**
+     * There is no "remember me" token column (schema.md `users`).
+     */
+    public function getRememberTokenName(): string
+    {
+        return '';
+    }
+
+    /**
+     * Entries this user created (staff, or "عميل" for tablet entries).
+     *
+     * @return HasMany<Entry, $this>
+     */
+    public function entries(): HasMany
+    {
+        return $this->hasMany(Entry::class, 'created_by');
+    }
+
+    /**
+     * Photo numbers this user added.
+     *
+     * @return HasMany<PhotoNumber, $this>
+     */
+    public function photoNumbers(): HasMany
+    {
+        return $this->hasMany(PhotoNumber::class, 'assigned_by');
+    }
+
+    /**
+     * "Printed" / "not printed" actions this user did.
+     *
+     * @return HasMany<PrintEvent, $this>
+     */
+    public function printEvents(): HasMany
+    {
+        return $this->hasMany(PrintEvent::class);
+    }
+
+    /**
+     * This user's logged-in sessions.
+     *
+     * @return HasMany<Session, $this>
+     */
+    public function sessions(): HasMany
+    {
+        return $this->hasMany(Session::class);
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -42,9 +94,13 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     protected function casts(): array
     {
         return [
-            'email_verified_at' => 'datetime',
+            'pin' => 'hashed',
             'password' => 'hashed',
-            'two_factor_confirmed_at' => 'datetime',
+            'locale' => Locale::class,
+            'theme' => Theme::class,
+            'is_active' => 'boolean',
+            'failed_login_attempts' => 'integer',
+            'locked_until' => 'datetime',
         ];
     }
 }

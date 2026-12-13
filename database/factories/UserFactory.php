@@ -2,10 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\Locale;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
@@ -13,12 +13,15 @@ use Illuminate\Support\Str;
 class UserFactory extends Factory
 {
     /**
-     * The current password being used by the factory.
+     * The hashed PIN and password, computed once per test run.
      */
-    protected static ?string $password;
+    protected static ?string $pin = null;
+
+    protected static ?string $password = null;
 
     /**
-     * Define the model's default state.
+     * Define the model's default state: a staff-like account that logs in
+     * with the PIN `1234`.
      *
      * @return array<string, mixed>
      */
@@ -26,35 +29,34 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
-            'two_factor_secret' => null,
-            'two_factor_recovery_codes' => null,
-            'two_factor_confirmed_at' => null,
+            'username' => fake()->unique()->userName(),
+            'pin' => static::$pin ??= Hash::make('1234'),
+            'password' => null,
+            'locale' => Locale::Arabic,
+            'theme' => null,
+            'is_active' => true,
+            'failed_login_attempts' => 0,
+            'locked_until' => null,
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * An account that logs in with the password `password` (owner / super admin).
      */
-    public function unverified(): static
+    public function withPassword(): static
     {
         return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+            'password' => static::$password ??= Hash::make('password'),
         ]);
     }
 
     /**
-     * Indicate that the model has two-factor authentication configured.
+     * A disabled account.
      */
-    public function withTwoFactor(): static
+    public function inactive(): static
     {
         return $this->state(fn (array $attributes) => [
-            'two_factor_secret' => encrypt('secret'),
-            'two_factor_recovery_codes' => encrypt(json_encode(['recovery-code-1'])),
-            'two_factor_confirmed_at' => now(),
+            'is_active' => false,
         ]);
     }
 }

@@ -14,7 +14,7 @@ Nobody can log in the way PRD 03 describes. The starter kit logs in by email and
 
 ## WHY — why it matters, and why now
 
-Every screen is behind login, and permissions depend on knowing who the user is (PRD 03 D3-16 – D3-22). The starter kit's email login already stops working once T-003 removes the email column, so login must be rebuilt before any feature can be used by a real user.
+Every screen is behind login, and permissions depend on knowing who the user is (PRD 03 D3-16 – D3-22). T-003 removed the starter kit's email-based features and left a plain username + password login, so the PIN login must be built before any feature can be used by a real user.
 
 It comes now in the build order because T-007, T-008, T-010, T-016, T-017, T-019, T-021, T-022, T-024 depend on it (tasks/README.md index).
 
@@ -39,7 +39,7 @@ None. Uses `users.pin`, `users.password`, `users.is_active`, `users.failed_login
 
 ### Steps
 
-1. **Trim Fortify** (TDR-009): turn off registration, password reset by email, email verification and two-factor authentication. Remove their routes, pages, components and Wayfinder references so the build passes (TDR-005). Remove every starter-kit settings page that isn't in the specs (e.g. profile email, two-factor, **delete account** — deleting is not allowed and not in the PRDs). The password-change page is replaced by the own account-settings screen (T-024). Keep only what the PRDs ask for; the light/dark and language switches come from T-005.
+1. **Trim Fortify** (TDR-009) — **done in T-003 (2026-12-13)**, because T-003's `users` table no longer has the columns these features use; until this task, login uses username + password: turn off registration, password reset by email, email verification and two-factor authentication. Remove their routes, pages, components and Wayfinder references so the build passes (TDR-005). Remove every starter-kit settings page that isn't in the specs (e.g. profile email, two-factor, **delete account** — deleting is not allowed and not in the PRDs). The password-change page is replaced by the own account-settings screen (T-024). Keep only what the PRDs ask for; the light/dark and language switches come from T-005.
 2. **Login screen** (D3-16, D3-20):
    - A dropdown of **active users' names**, excluding anyone with the **super admin** role.
    - A way to **type a username** instead (used by the super admin, and when there is no dropdown).

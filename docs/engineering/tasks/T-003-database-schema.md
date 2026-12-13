@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | In progress |
 | Type | Feature — foundation |
 | Depends on | T-001 |
 | Related | T-004 (seeds the spatie tables created here) |
@@ -58,16 +58,18 @@ All of schema.md: `users` changes (step 1), `entries`, `photo_numbers`, `photo_n
 
 None. Every rule in this task comes from the referenced specs.
 
+**Decided while building (2026-12-13, with Zyad):** removing the `users` columns schema.md doesn't list (email, two-factor columns, the passkeys table) breaks the starter kit's code that still uses them, and Larastan `max` fails on it. So **T-006 step 1 ("Trim Fortify") moved into this task**: registration, password reset by email, email verification, two-factor, passkeys and the profile / security / delete-account settings pages are removed here (TDR-009), with their routes, pages, components and tests. Until T-006 adds the PIN login, Fortify's login uses **username + password**. The appearance page stays for T-005.
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] `php artisan migrate:fresh` builds every table and column in schema.md, nothing more, nothing less (except Laravel/package system tables).
-- [ ] Every relationship in schema.md's relationship table has a working Eloquent relation, covered by a test.
-- [ ] Foreign keys refuse deletes (RESTRICT) — tested.
-- [ ] No `deleted_at` / soft deletes on `entries`.
-- [ ] All timestamps are stored in UTC.
-- [ ] Factories exist for every project model.
-- [ ] schema.md and its ERD images still match the database; if anything had to change, schema.md is updated in the same task.
+- [x] `php artisan migrate:fresh` builds every table and column in schema.md, nothing more, nothing less (except Laravel/package system tables).
+- [x] Every relationship in schema.md's relationship table has a working Eloquent relation, covered by a test.
+- [x] Foreign keys refuse deletes (RESTRICT) — tested.
+- [x] No `deleted_at` / soft deletes on `entries`.
+- [x] All timestamps are stored in UTC.
+- [x] Factories exist for every project model.
+- [x] schema.md and its ERD images still match the database; if anything had to change, schema.md is updated in the same task.

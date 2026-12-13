@@ -1,92 +1,72 @@
 <?php
 
-namespace Tests\Feature\Auth;
-
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
-use Laravel\Fortify\Features;
-use Tests\TestCase;
 
-class AuthenticationTest extends TestCase
-{
-    use RefreshDatabase;
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertAuthenticatedAs;
+use function Pest\Laravel\assertGuest;
+use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 
-    public function test_login_screen_can_be_rendered(): void
-    {
-        $response = $this->get(route('login'));
+/*
+ * Until the PIN login (T-006), Fortify's login uses username + password.
+ */
 
-        $response->assertOk();
-    }
+it('shows the login screen', function () {
+    get(route('login'))->assertOk();
+});
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
-    {
-        $user = User::factory()->create();
+it('logs a user in with username and password', function () {
+    $user = User::factory()->withPassword()->create();
 
-        $response = $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
+    post(route('login.store'), [
+        'username' => $user->username,
+        'password' => 'password',
+    ])->assertRedirect(route('dashboard', absolute: false));
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
-    }
+    assertAuthenticatedAs($user);
+});
 
-    public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge(): void
-    {
-        $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+it('refuses a wrong password', function () {
+    $user = User::factory()->withPassword()->create();
 
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-        ]);
+    post(route('login.store'), [
+        'username' => $user->username,
+        'password' => 'wrong-password',
+    ]);
 
-        $user = User::factory()->withTwoFactor()->create();
+    assertGuest();
+});
 
-        $response = $this->post(route('login'), [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
+it('logs a user out', function () {
+    $user = User::factory()->create();
 
-        $response->assertRedirect(route('two-factor.login'));
-        $response->assertSessionHas('login.id', $user->id);
-        $this->assertGuest();
-    }
+    actingAs($user)
+        ->post(route('logout'))
+        ->assertRedirect(route('home'));
 
-    public function test_users_can_not_authenticate_with_invalid_password(): void
-    {
-        $user = User::factory()->create();
+    assertGuest();
+});
 
-        $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
+it('throttles repeated login attempts', function () {
+    $user = User::factory()->withPassword()->create();
 
-        $this->assertGuest();
-    }
+    RateLimiter::increment(md5('login'.implode('|', [$user->username, '127.0.0.1'])), amount: 5);
 
-    public function test_users_can_logout(): void
-    {
-        $user = User::factory()->create();
+    post(route('login.store'), [
+        'username' => $user->username,
+        'password' => 'wrong-password',
+    ])->assertTooManyRequests();
+});
 
-        $response = $this->actingAs($user)->post(route('logout'));
-
-        $response->assertRedirect(route('home'));
-
-        $this->assertGuest();
-    }
-
-    public function test_users_are_rate_limited(): void
-    {
-        $user = User::factory()->create();
-
-        RateLimiter::increment(md5('login'.implode('|', [$user->email, '127.0.0.1'])), amount: 5);
-
-        $response = $this->post(route('login.store'), [
-            'email' => $user->email,
-            'password' => 'wrong-password',
-        ]);
-
-        $response->assertTooManyRequests();
-    }
-}
+it('no longer offers the removed starter kit features', function (string $uri) {
+    get($uri)->assertNotFound();
+})->with([
+    'registration' => '/register',
+    'password reset' => '/forgot-password',
+    'email verification' => '/email/verify',
+    'two-factor challenge' => '/two-factor-challenge',
+    'profile settings' => '/settings/profile',
+    'security settings' => '/settings/security',
+]);
