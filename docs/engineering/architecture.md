@@ -50,7 +50,7 @@ Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This f
 | Database | SQLite, WAL, busy timeout, foreign keys on, integer IDs | TDR-006 |
 | Backups | spatie/laravel-backup → owner's Google Drive, daily, 30 days, local copy if upload fails | TDR-016 |
 | Real-time | Laravel Reverb (WebSocket server) + Laravel Echo, private channels over `wss://` | TDR-018 |
-| Code quality | Pint, Larastan (max), ESLint + Prettier, strict TypeScript; **Husky pre-commit hook** runs Pint on staged `.php` and ESLint + Prettier on staged `.ts`/`.tsx` | TDR-015 |
+| Code quality | Pint, Larastan (max), Oxlint + Oxfmt, strict TypeScript; **Husky pre-commit hook** runs Pint on staged `.php` and Oxlint + Oxfmt on staged `.ts`/`.tsx` | TDR-015 |
 | Testing | Pest, Vitest + React Testing Library, Playwright | TDR-014 |
 
 ## 3. Request flow

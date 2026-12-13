@@ -23,8 +23,8 @@ A task never introduces a feature, screen, table, column, package or rule that i
 
 | # | Task | Depends on | Status |
 |---|---|---|---|
-| [T-001](T-001-project-setup.md) | Create the project and base configuration | — | In progress |
-| [T-002](T-002-quality-and-testing-tooling.md) | Code quality and testing tooling | T-001 | To do |
+| [T-001](T-001-project-setup.md) | Create the project and base configuration | — | Done |
+| [T-002](T-002-quality-and-testing-tooling.md) | Code quality and testing tooling | T-001 | Done |
 | [T-003](T-003-database-schema.md) | Database schema: migrations, models, factories | T-001 | To do |
 | [T-004](T-004-architecture-skeleton.md) | Architecture skeleton: service / repository layers, DTOs, permissions, activity log | T-002, T-003 | To do |
 | [T-005](T-005-ui-foundation.md) | UI foundation: design tokens, fonts, RTL/LTR, light/dark, translations | T-001 | To do |
@@ -58,7 +58,7 @@ A task is done only when all of these are true:
 
 1. Every item in its **Acceptance criteria** is met.
 2. The code follows `docs/engineering/architecture.md` (layers, SOLID, no CRUD in controllers, validation and authorization in Form Requests, models never leave the service layer).
-3. **Pint** passes, **Larastan** passes at `max`, **ESLint** and **Prettier** pass, **TypeScript** compiles in strict mode (TDR-015) — once T-002 is done. Every commit goes through the **Husky pre-commit hook** (never skipped with `--no-verify`).
+3. **Pint** passes, **Larastan** passes at `max`, **Oxlint** and **Oxfmt** pass, **TypeScript** compiles in strict mode (TDR-015) — once T-002 is done. Every commit goes through the **Husky pre-commit hook** (never skipped with `--no-verify`).
 4. Tests written for the task pass: **Pest** (backend), **Vitest + React Testing Library** (components), **Playwright** (end-to-end flows) where the task has a user flow (TDR-014).
 5. No fixed version numbers are introduced; every package is installed at its latest compatible version (TDR-001).
 6. Any new decision taken during the task is recorded in the PRD / TDR / engineering doc it belongs to.

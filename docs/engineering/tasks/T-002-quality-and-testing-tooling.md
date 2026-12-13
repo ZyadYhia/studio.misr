@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature — foundation |
 | Depends on | T-001 |
 | Related | — |
@@ -10,7 +10,7 @@
 
 ## WHAT — the problem
 
-The quality and test tools decided in TDR-014 and TDR-015 (Pint, Larastan at `max`, ESLint + Prettier, strict TypeScript, Pest, Vitest + React Testing Library, Playwright, Husky pre-commit hook) are not installed or configured, so the Definition of Done (tasks/README.md, point 3 and 4) can't be checked.
+The quality and test tools decided in TDR-014 and TDR-015 (Pint, Larastan at `max`, Oxlint + Oxfmt, strict TypeScript, Pest, Vitest + React Testing Library, Playwright, Husky pre-commit hook) are not installed or configured, so the Definition of Done (tasks/README.md, point 3 and 4) can't be checked.
 
 ## WHY — why it matters, and why now
 
@@ -27,7 +27,7 @@ Every quality and test tool decided in the TDRs is installed, configured and run
 ### Scope
 
 In:
-- Pint, Larastan (max), ESLint + Prettier, strict TypeScript, Pest, Vitest + React Testing Library, Playwright.
+- Pint, Larastan (max), Oxlint + Oxfmt, strict TypeScript, Pest, Vitest + React Testing Library, Playwright.
 - `composer` / `npm` scripts to run them.
 
 Out:
@@ -43,17 +43,19 @@ None.
 1. **Pint** (PHP formatting): keep Laravel's preset; add a `composer` script.
 2. **Larastan** at level **`max`** (TDR-015): install, configure paths (`app/`, `database/`, `routes/`, `tests/` as needed); if third-party code forces errors, keep a **small, documented baseline** only for those. Add a `composer` script for it.
 3. **TypeScript strict mode**: confirm `"strict": true` in `tsconfig.json` (and that no strict flags are turned off).
-4. **ESLint + Prettier** for TypeScript/React: keep the starter kit's setup if it already has them, otherwise add them; scripts `npm run lint`, `npm run format`, `npm run types` (type-check).
+4. **Oxlint + Oxfmt** for TypeScript/React (TDR-015, changed 2026-12-13): keep the starter kit's Vite+ setup; scripts `npm run lint`, `npm run format`, `npm run types` (type-check).
 5. **Pest** (already chosen in T-001): confirm it runs with a SQLite test database.
 6. **Vitest + React Testing Library**: install and configure for `resources/js/`; add one smoke test for an existing component; script `npm run test`.
 7. **Playwright**: install and configure against the local Herd HTTPS site; add one smoke test that opens the login page; script `npm run test:e2e`. Browser context must allow clipboard access (needed later for copy buttons, TDR-014).
-7b. **Husky pre-commit hook** (TDR-015): install **Husky** and **lint-staged**; on commit, run **Pint** on staged `.php` files and **ESLint + Prettier** on staged `.ts` / `.tsx` files; a failure stops the commit. The hook is installed automatically by `npm install`.
-8. Add one combined script that runs everything in order: Pint → Larastan → ESLint → Prettier check → TypeScript → Pest → Vitest.
+7b. **Husky pre-commit hook** (TDR-015): install **Husky** and **lint-staged**; on commit, run **Pint** on staged `.php` files and **Oxlint + Oxfmt** on staged `.ts` / `.tsx` files; a failure stops the commit. The hook is installed automatically by `npm install`.
+8. Add one combined script that runs everything in order: Pint → Larastan → Oxlint → Oxfmt check → TypeScript → Pest → Vitest.
 9. Document the commands in the project `README.md` "Local development" section.
 
 ## Decisions taken while planning
 
 None. Every rule in this task comes from the referenced specs.
+
+**Decided while building (2026-12-13):** the starter kit ships Oxlint + Oxfmt (through Vite+) instead of ESLint + Prettier, so TDR-015 was changed to Oxlint + Oxfmt (decided with Zyad).
 
 ## Open questions (answer before starting)
 
@@ -61,9 +63,9 @@ None.
 
 ## Acceptance criteria
 
-- [ ] Pint, Larastan (`max`), ESLint, Prettier and the TypeScript check all pass on the fresh project.
-- [ ] Pest, Vitest and Playwright each have at least one passing smoke test.
-- [ ] One command runs the full check sequence and fails if any step fails.
-- [ ] Any Larastan baseline entries are listed with the reason they exist.
-- [ ] Committing a badly formatted `.php`, `.ts` or `.tsx` file is blocked by the Husky pre-commit hook; fixed files commit normally.
-- [ ] Commands are documented in the README.
+- [x] Pint, Larastan (`max`), Oxlint, Oxfmt and the TypeScript check all pass on the fresh project.
+- [x] Pest, Vitest and Playwright each have at least one passing smoke test.
+- [x] One command runs the full check sequence and fails if any step fails.
+- [x] Any Larastan baseline entries are listed with the reason they exist.
+- [x] Committing a badly formatted `.php`, `.ts` or `.tsx` file is blocked by the Husky pre-commit hook; fixed files commit normally.
+- [x] Commands are documented in the README.

@@ -6,17 +6,25 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+// Vitest starts a Vite server. Laravel's plugin refuses to start one when
+// CI is set, and component tests don't need it, so it is left out there.
+const runningTests = process.env.VITEST !== undefined;
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
-        laravel({
-            input: ['resources/css/app.css', 'resources/js/app.tsx'],
-            refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
-            ],
-        }),
+        ...(runningTests
+            ? []
+            : [
+                  laravel({
+                      input: ['resources/css/app.css', 'resources/js/app.tsx'],
+                      refresh: true,
+                      fonts: [
+                          bunny('Instrument Sans', {
+                              weights: [400, 500, 600],
+                          }),
+                      ],
+                  }),
+              ]),
         inertia(),
         react({ compiler: true }),
         tailwindcss(),
@@ -33,6 +41,15 @@ export default defineConfig({
                 '**/.junie/**',
                 '**/vendor/**',
             ],
+        },
+    },
+    test: {
+        environment: 'jsdom',
+        include: ['resources/js/**/*.test.{ts,tsx}'],
+        setupFiles: ['resources/js/tests/setup.ts'],
+        // Laravel's plugin normally provides this alias (see tsconfig paths).
+        alias: {
+            '@': new URL('./resources/js', import.meta.url).pathname,
         },
     },
     lint: {

@@ -8,7 +8,13 @@
         "dev": "vp dev",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "types:check": "tsc --noEmit"
+        "prepare": "husky",
+        "lint": "vp lint",
+        "format": "vp fmt",
+        "format:check": "vp fmt --check",
+        "types": "tsc --noEmit",
+        "test": "vp test run",
+        "test:e2e": "playwright test"
     },
     "dependencies": {
         "@inertiajs/react": "^3.0.0",
@@ -48,7 +54,14 @@
     },
     "devDependencies": {
         "@laravel/vite-plugin-wayfinder": "^0.1.3",
+        "@playwright/test": "^1.66.0",
+        "@testing-library/dom": "^10.4.2",
+        "@testing-library/jest-dom": "^8.0.0",
+        "@testing-library/react": "^16.3.3",
         "@types/node": "^26.6.12",
+        "husky": "^9.1.7",
+        "jsdom": "^31.2.0",
+        "lint-staged": "^17.7.0",
         "oxc-transform-react": "^0.156.0",
         "vite-plus": "^1.10.0"
     },
@@ -63,5 +76,15 @@
     },
     "overrides": {
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
+    },
+    "lint-staged": {
+        "*.php": "vendor/bin/pint --test",
+        "*.{ts,tsx}": [
+            "vp lint",
+            "vp fmt --check"
+        ]
+    },
+    "allowScripts": {
+        "fsevents": false
     }
 }

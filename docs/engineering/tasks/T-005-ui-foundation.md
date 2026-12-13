@@ -49,7 +49,7 @@ None. Writes the existing `users.theme` and `users.locale` columns (schema.md `u
    - A **build step** that reads those files and converts them to i18next resources (placeholders and plural forms converted), bundled at build time; runs in dev and in `npm run build`.
    - i18next + react-i18next initialised with the user's locale; language switch saved to `users.locale`.
    - **Exception, the "عميل" tablet account** (PRD 01 D1-24): the customer's language switch is **temporary**. It is not saved to `users.locale`, and the screen returns to Arabic after Save or Cancel. The light/dark choice on the tablet *is* saved and stays (DS-10).
-8. **Lint guard for RTL**: ESLint (or Tailwind) rule / review checklist item that forbids physical left/right utilities (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`) in favour of logical ones.
+8. **Lint guard for RTL**: Oxlint (or Tailwind) rule / review checklist item that forbids physical left/right utilities (`ml-*`, `mr-*`, `pl-*`, `pr-*`, `left-*`, `right-*`, `text-left`, `text-right`) in favour of logical ones.
 9. Tests: Vitest for direction/theme/locale providers; Pest for theme/locale save; Playwright: switch language → direction flips; switch theme → persists after reload.
 
 ## Decisions taken while planning
