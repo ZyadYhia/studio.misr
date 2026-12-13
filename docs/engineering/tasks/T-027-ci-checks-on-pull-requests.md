@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Type | Feature — foundation |
 | Depends on | T-002 |
 | Related | T-002 (tools and scripts the jobs run), T-028 (PR description template), T-019 / T-020 (Playwright against Sail before a release) |
@@ -63,17 +63,19 @@ None.
 - Playwright report and traces uploaded on E2E failure — decided with the user on 2026-12-13; recorded in TDR-019.
 - `composer ci:check` removed — decided with the user on 2026-12-13; recorded in TDR-019.
 
+**Decided while building (2026-12-13, with the user):** the deliberate-failure checks (step 8: one area failing only its job, and the report upload on an E2E failure) were skipped. The four checks ran and passed on the PR for this task, and the user chose to move on to T-028. The two criteria they covered are marked as skipped below; they were not proven on GitHub.
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] `.github/workflows/ci.yml` (workflow `CI`) exists and `tests.yml` is gone; it runs on PRs and on pushes to `main`.
-- [ ] A PR shows four separate checks, `Backend lint`, `Frontend lint`, `Tests`, `E2E`, each running exactly the commands in TDR-019 — checked on the PR for this task.
-- [ ] A failure in one area fails only its job — checked with a deliberate failure, then reverted.
-- [ ] `E2E` builds the app, serves it on `http://localhost:8000`, and the existing Playwright tests (login page, clipboard) pass there.
-- [ ] On an E2E failure the HTML report and traces are uploaded as an artifact — checked with a deliberate failure, then reverted.
-- [ ] `composer ci:check` no longer exists; `composer check` still runs everything locally.
-- [ ] README documents the jobs and the required checks for `main`.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] `.github/workflows/ci.yml` (workflow `CI`) exists and `tests.yml` is gone; it runs on PRs and on pushes to `main`.
+- [x] A PR shows four separate checks, `Backend lint`, `Frontend lint`, `Tests`, `E2E`, each running exactly the commands in TDR-019 — checked on the PR for this task.
+- ~~A failure in one area fails only its job — checked with a deliberate failure, then reverted.~~ **Skipped (2026-12-13):** not run, decided with the user.
+- [x] `E2E` builds the app, serves it on `http://localhost:8000`, and the existing Playwright tests (login page, clipboard) pass there.
+- ~~On an E2E failure the HTML report and traces are uploaded as an artifact — checked with a deliberate failure, then reverted.~~ **Skipped (2026-12-13):** not run, decided with the user.
+- [x] `composer ci:check` no longer exists; `composer check` still runs everything locally.
+- [x] README documents the jobs and the required checks for `main`.
+- [x] Definition of Done (tasks/README.md) met.
