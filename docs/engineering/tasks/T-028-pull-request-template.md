@@ -32,11 +32,7 @@ None.
 
 ### Steps
 
-1. Create `.github/pull_request_template.md` with these sections, in this order (TDR-019):
-   1. **Task and summary** — the task link (`[T-XXX](docs/engineering/tasks/T-XXX-….md)`) and a short summary of what the PR changes.
-   2. **Specs updated** — the PRD, TDR and engineering documents changed, with decision IDs, or "None".
-   3. **Checks and Definition of Done** — tick boxes for `composer check`, `npm run build`, `npm run test:e2e`, and one tick box per item of the Definition of Done in `docs/engineering/tasks/README.md` (items 1–7, worded as there).
-   4. **Screenshots** — for PRs that change a screen; otherwise "None".
+1. ~~Create `.github/pull_request_template.md` with the sections task and summary, specs updated, checks and Definition of Done (one tick box per Definition of Done item), screenshots.~~ **Changed (2026-12-13):** create it with the nine sections of TDR-019, in order: Summary, Task, Type of change, What changed, How to test, Specs updated, Checklist, Screenshots, Notes for the reviewer (decided with the user).
 2. Each section has a short hint (an HTML comment) saying what to write, so the rendered PR shows only the content.
 3. **Tests:** ~~open a PR and confirm GitHub pre-fills its description with the template.~~ **Changed (2026-12-13):** before merging, check the file path and how it renders; after merging, the first new PR confirms the pre-filled description (decided with the user).
 
@@ -44,6 +40,8 @@ None.
 
 - Separate task from the CI checks (T-027) — decided with the user on 2026-12-13.
 - Sections: task and summary, specs updated, checks and Definition of Done, screenshots — decided with the user on 2026-12-13; recorded in TDR-019.
+
+**Decided while building (2026-12-13, with the user):** after seeing the first template, the user chose a reviewer-focused one instead: Summary, Task, Type of change, What changed, How to test, Specs updated, Checklist (the three check commands, Definition of Done met, task status updated), Screenshots, Notes for the reviewer. Recorded in TDR-019.
 
 **Decided while building (2026-12-13, with the user):** GitHub only uses a pull request template that is already on the default branch (`main`), so this task's own PR can't show it pre-filled. Step 3 is therefore split: before merging, check that the file is at GitHub's path (`.github/pull_request_template.md`) and renders correctly; after merging, the first new PR confirms the description is pre-filled.
 
@@ -53,7 +51,7 @@ None.
 
 ## Acceptance criteria
 
-- [x] `.github/pull_request_template.md` exists with the four sections of TDR-019, in order.
-- [x] Its Definition of Done tick boxes match the items in `docs/engineering/tasks/README.md`.
+- [ ] `.github/pull_request_template.md` exists with the sections of TDR-019, in order.
+- [ ] ~~Its Definition of Done tick boxes match the items in `docs/engineering/tasks/README.md`.~~ **Changed (2026-12-13):** its checklist has the three check commands, "Definition of Done met" linking to `docs/engineering/tasks/README.md`, and "task status updated".
 - [ ] ~~A new PR's description is pre-filled with the template — checked on the PR for this task.~~ **Changed (2026-12-13):** the file is at `.github/pull_request_template.md` and renders correctly; the first PR opened after merging confirms the pre-filled description (decided with the user).
 - [ ] Definition of Done (tasks/README.md) met.

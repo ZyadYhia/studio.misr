@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-13 |
+| Date | 2026-12-13 (template sections changed 2026-12-13, T-028) |
 
 ## Context
 
@@ -32,11 +32,17 @@ Decided with Zyad on 2026-12-13 (T-027, T-028).
 
 **Pull request description template**
 
-- **`.github/pull_request_template.md`**, filled in on every PR, with these sections:
-  1. **Task and summary** — the task link (`T-XXX`) and what the PR changes.
-  2. **Specs updated** — which PRD, TDR or engineering documents changed, with decision IDs, or "None".
-  3. **Checks and Definition of Done** — tick boxes for `composer check`, `npm run build`, `npm run test:e2e`, and the Definition of Done in `docs/engineering/tasks/README.md`.
-  4. **Screenshots** — for PRs that change a screen.
+- **`.github/pull_request_template.md`**, filled in on every PR.
+- ~~Sections: 1. Task and summary; 2. Specs updated; 3. Checks and Definition of Done (tick boxes for the three commands and every Definition of Done item); 4. Screenshots.~~ **Changed (2026-12-13):** a reviewer-focused template, chosen by the user after seeing the first one (T-028). Sections, in this order:
+  1. **Summary** — what the PR does and why, in one or two sentences.
+  2. **Task** — `Closes [T-XXX](docs/engineering/tasks/…)`.
+  3. **Type of change** — tick boxes: Feature, Bug fix, Docs / specs only, CI / tooling, Refactor.
+  4. **What changed** — bullet list of the main changes, grouped by area.
+  5. **How to test** — steps a reviewer follows to see it working.
+  6. **Specs updated** — PRD, TDR and engineering documents changed, with decision IDs, or "None".
+  7. **Checklist** — tick boxes: `composer check` passes, `npm run build` passes, `npm run test:e2e` passes, Definition of Done met (`docs/engineering/tasks/README.md`), task status updated in the task file and the index.
+  8. **Screenshots** — before / after for screen changes (light / dark, Arabic / English), or "None".
+  9. **Notes for the reviewer** — what to look at closely, risks, follow-ups.
 
 ## Alternatives considered
 
