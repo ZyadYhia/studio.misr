@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\PhotoNumberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * One photo number of an entry (schema.md `photo_numbers`). `full_number` is
@@ -19,8 +19,8 @@ use Illuminate\Support\Carbon;
  * @property string $number
  * @property string $full_number
  * @property int $assigned_by
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['entry_id', 'prefix', 'number', 'full_number', 'assigned_by'])]
 class PhotoNumber extends Model

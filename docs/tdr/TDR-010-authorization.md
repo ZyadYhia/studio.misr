@@ -19,3 +19,4 @@ Roles: super admin, studio owner, staff, "عميل" (tablet). The super admin ca
 
 - Things nobody may do, even the super admin (e.g. deleting entries, PRD 00 D12), must be enforced by **not having that feature at all** (no route, no button), not by a permission, because the super admin bypasses permission checks.
 - The permission table in PRD 03 becomes the seed data for roles and permissions.
+- **In code (T-004, 2026-12-13):** role and permission names are the enums `App\Enums\Role` (`super_admin`, `studio_owner`, `staff`, `client`) and `App\Enums\Permission` (one case per row of PRD 03's table, e.g. `settings.manage`). `Permission::forRole()` is the seed data, written by `RolesAndPermissionsSeeder`. The super admin role is also given every permission, so it passes `hasPermissionTo()` checks too, not only `can()`.

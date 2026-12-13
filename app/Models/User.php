@@ -4,13 +4,13 @@ namespace App\Models;
 
 use App\Enums\Locale;
 use App\Enums\Theme;
+use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\CausesActivity;
 use Spatie\Permission\Traits\HasRoles;
 
@@ -27,9 +27,9 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Theme|null $theme
  * @property bool $is_active
  * @property int $failed_login_attempts
- * @property Carbon|null $locked_until
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $locked_until
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['name', 'username', 'pin', 'password', 'locale', 'theme', 'is_active'])]
 #[Hidden(['pin', 'password'])]

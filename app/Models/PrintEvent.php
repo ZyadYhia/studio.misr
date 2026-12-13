@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use App\Enums\PrintAction;
+use Carbon\CarbonImmutable;
 use Database\Factories\PrintEventFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 
 /**
  * One "printed" / "not printed" action, read by the owner report
@@ -18,7 +18,7 @@ use Illuminate\Support\Carbon;
  * @property int $entry_id
  * @property int $user_id
  * @property PrintAction $action
- * @property Carbon|null $created_at
+ * @property CarbonImmutable|null $created_at
  */
 #[Fillable(['entry_id', 'user_id', 'action'])]
 class PrintEvent extends Model
