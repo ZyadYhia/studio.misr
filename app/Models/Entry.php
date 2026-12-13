@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PrintStatus;
+use Carbon\CarbonImmutable;
 use Database\Factories\EntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +11,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Activity;
 
 /**
@@ -25,8 +25,8 @@ use Spatie\Activitylog\Models\Activity;
  * @property PrintStatus $print_status
  * @property int $created_by
  * @property int $version
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['mobile', 'name', 'extra_1', 'extra_2', 'photos_expected', 'print_status', 'created_by'])]
 class Entry extends Model

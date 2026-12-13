@@ -144,7 +144,7 @@ Rules:
 - **Repositories are the only layer that performs CRUD** against the database.
 - **Repositories have contracts** (interfaces), like services; services depend on the repository contracts (Dependency Inversion), bound in the service provider.
 - **Repositories return Eloquent models to services**; services turn them into output DTOs. Models never go past the service layer.
-- **Transactions:** a service method that changes more than one record (e.g. saving several entries at once, adding a photo number and moving the entry to "ready for printing") wraps its work in one database transaction (`DB::transaction`), so it all succeeds or all rolls back. The transaction boundary is the service method, because the service defines the business operation.
+- **Transactions:** a service method that changes more than one record (e.g. saving several entries at once, adding a photo number and moving the entry to "ready for printing") wraps its work in one database transaction (`DB::transaction`), so it all succeeds or all rolls back. The transaction boundary is the service method, because the service defines the business operation. Services use the `App\Services\Concerns\RunsInTransactions` trait: `transaction()` for the work, and `broadcastAfterCommit()` for live-update events, which are sent only after the commit, with any broadcasting error reported and never undoing the saved change (TDR-018, T-004).
 - **No separate Unit of Work layer:** Laravel's database transaction already gives that guarantee; a Unit of Work class on top of Eloquent (Active Record) would add a layer without a separate responsibility.
 - **Authorization is checked outside the services**, in the Form Request using Laravel **policies** (permissions from spatie/laravel-permission, TDR-010). Services never check permissions; their job is the business rules and working with repositories.
 - **Validation lives only in Form Requests.** Services receive data that is already validated and do not validate it again.
@@ -153,7 +153,7 @@ Rules:
   - *Output DTOs* carry data going back to the user (Inertia props).
   - Eloquent models never leave the service layer; the frontend never receives a model directly.
   - **Tool:** `spatie/laravel-data` for both input and output DTOs, latest compatible version (TDR-001). Checked 2026-12-11: supports Laravel 13.
-  - **TypeScript types:** `spatie/laravel-typescript-transformer` (with its laravel-data extension) generates a TypeScript type for every output DTO, so React pages receive exactly the shape the backend sends (strict TypeScript, TDR-015). Checked 2026-12-11: supports Laravel 13. Types are regenerated as part of the frontend build (development and the update flow in TDR-017).
+  - **TypeScript types:** `spatie/laravel-typescript-transformer` (with its laravel-data extension) generates a TypeScript type for every output DTO, so React pages receive exactly the shape the backend sends (strict TypeScript, TDR-015). Checked 2026-12-11: supports Laravel 13. Types are regenerated as part of the frontend build (development and the update flow in TDR-017): `npm run types:generate` (run by `npm run build`) writes `resources/js/types/generated.d.ts`, committed with the code. DTOs are marked `#[TypeScript]`; enums in `app/Enums` are generated too. Pages use them as global types, e.g. `App.DataTransferObjects.Output.PhotoNumberPrefixData` (T-004).
 - Contracts are bound to their services in a service provider, so implementations can be swapped (e.g. in tests).
 
 Folders:

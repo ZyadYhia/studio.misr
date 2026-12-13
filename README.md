@@ -26,20 +26,21 @@ npx playwright install chromium
 
 ### Day to day
 
-| Command                | What it does                                                                                                                                   |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `composer dev`         | Runs the app's dev processes (Vite, queue, logs).                                                                                              |
-| `composer check`       | **Full check**, in order: Pint → Larastan → Oxlint → Oxfmt → TypeScript → Pest → Vitest. Stops at the first failure. Run it before every push. |
-| `composer lint`        | Fixes PHP formatting with Pint.                                                                                                                |
-| `composer lint:check`  | Checks PHP formatting with Pint.                                                                                                               |
-| `composer types:check` | Larastan (PHPStan level `max`) on `app/`, `config/`, `database/`, `routes/`, `tests/`.                                                         |
-| `php artisan test`     | Pest tests (SQLite in memory).                                                                                                                 |
-| `npm run lint`         | Oxlint on TypeScript / React.                                                                                                                  |
-| `npm run format`       | Formats TypeScript / React with Oxfmt.                                                                                                         |
-| `npm run format:check` | Checks TypeScript / React formatting.                                                                                                          |
-| `npm run types`        | TypeScript type-check (strict mode).                                                                                                           |
-| `npm run test`         | Vitest + React Testing Library component tests (`resources/js/**/*.test.tsx`).                                                                 |
-| `npm run test:e2e`     | Playwright end-to-end tests (`tests/e2e/`) against `https://studio-misr.test`. Set `E2E_BASE_URL` to test another setup, e.g. Sail.            |
+| Command                  | What it does                                                                                                                                   |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `composer dev`           | Runs the app's dev processes (Vite, queue, logs).                                                                                              |
+| `composer check`         | **Full check**, in order: Pint → Larastan → Oxlint → Oxfmt → TypeScript → Pest → Vitest. Stops at the first failure. Run it before every push. |
+| `composer lint`          | Fixes PHP formatting with Pint.                                                                                                                |
+| `composer lint:check`    | Checks PHP formatting with Pint.                                                                                                               |
+| `composer types:check`   | Larastan (PHPStan level `max`) on `app/`, `config/`, `database/`, `routes/`, `tests/`.                                                         |
+| `php artisan test`       | Pest tests (SQLite in memory).                                                                                                                 |
+| `npm run lint`           | Oxlint on TypeScript / React.                                                                                                                  |
+| `npm run format`         | Formats TypeScript / React with Oxfmt.                                                                                                         |
+| `npm run format:check`   | Checks TypeScript / React formatting.                                                                                                          |
+| `npm run types:generate` | Regenerates TypeScript types from output DTOs and enums (`resources/js/types/generated.d.ts`). The build runs it.                              |
+| `npm run types`          | TypeScript type-check (strict mode).                                                                                                           |
+| `npm run test`           | Vitest + React Testing Library component tests (`resources/js/**/*.test.tsx`).                                                                 |
+| `npm run test:e2e`       | Playwright end-to-end tests (`tests/e2e/`) against `https://studio-misr.test`. Set `E2E_BASE_URL` to test another setup, e.g. Sail.            |
 
 ### Pre-commit hook
 

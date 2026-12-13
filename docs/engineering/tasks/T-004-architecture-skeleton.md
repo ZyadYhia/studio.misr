@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | In progress |
 | Type | Feature — foundation |
 | Depends on | T-002, T-003 |
 | Related | T-009 (extends the reference slice built here) |
@@ -65,10 +65,10 @@ None.
 
 ## Acceptance criteria
 
-- [ ] All folders exist and every contract is bound in `ServiceLayerServiceProvider`.
-- [ ] Controllers in the reference slice contain no CRUD and no business logic; validation and authorization run in the Form Request.
-- [ ] Roles and permissions match PRD 03's permission table; super admin bypass works — tested.
-- [ ] `ActivityLogService` is the only writer to the activity log; records include all TDR-011 fields — tested.
-- [ ] Output DTOs generate TypeScript types; the reference page compiles in strict TypeScript using them.
-- [ ] Models never reach the frontend (reference slice returns DTOs only).
-- [ ] Full check command from T-002 passes.
+- [x] All folders exist and every contract is bound in `ServiceLayerServiceProvider`.
+- [x] Controllers in the reference slice contain no CRUD and no business logic; validation and authorization run in the Form Request.
+- [x] Roles and permissions match PRD 03's permission table; super admin bypass works — tested.
+- [x] `ActivityLogService` is the only writer to the activity log; records include all TDR-011 fields — tested.
+- [x] Output DTOs generate TypeScript types; the reference page compiles in strict TypeScript using them.
+- [x] Models never reach the frontend (reference slice returns DTOs only).
+- [x] Full check command from T-002 passes.

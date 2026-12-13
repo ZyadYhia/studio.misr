@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Database\Factories\PhotoNumberPrefixFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 
 /**
  * A photo number prefix from settings; exactly one is the default
@@ -15,8 +15,8 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $value
  * @property bool $is_default
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  */
 #[Fillable(['value', 'is_default'])]
 class PhotoNumberPrefix extends Model

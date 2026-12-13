@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Type | Feature — foundation |
 | Depends on | T-001 |
 | Related | T-004 (seeds the spatie tables created here) |
