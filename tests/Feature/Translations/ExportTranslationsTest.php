@@ -25,7 +25,7 @@ function exportTranslations(string $path): array
  */
 function langFolder(array $files): string
 {
-    $path = 'storage/framework/testing/lang-'.uniqid();
+    $path = 'storage/framework/testing/lang/'.uniqid();
 
     foreach ($files as $file => $source) {
         File::ensureDirectoryExists(dirname(base_path("{$path}/{$file}")));
@@ -36,7 +36,7 @@ function langFolder(array $files): string
 }
 
 afterEach(function () {
-    File::deleteDirectory(base_path('storage/framework/testing'), preserve: true);
+    File::deleteDirectory(base_path('storage/framework/testing/lang'));
 });
 
 it('converts placeholders and plurals, keeping Laravel keys', function () {

@@ -69,7 +69,7 @@ The design system is **only** expressed through these two tools, in their own co
 | Typography | Arabic: Noto Sans Arabic · English: Noto Sans; sizes / weights / line heights: Tailwind defaults; base text 16 px on PC, 18 px on tablet | DS-4, DS-8, DS-11 |
 | Spacing | Tailwind default scale | DS-15 |
 | Radius | shadcn/ui default `--radius` | DS-15 |
-| Sizes | Buttons / inputs: 40 px on PC, 52 px on tablet; icons: lucide-react default sizes | DS-11, DS-12 |
+| Sizes | Buttons / inputs: 40 px on PC, 52 px on tablet; icons: lucide-react default sizes. **Added (2026-12-15, T-005):** tokens `--control-height` and `--control-text` (classes `h-control`, `text-control`), 40 px / 16 px on `:root`, 52 px / 18 px inside the tablet layout's `size-tablet` class; shadcn's Button, Input, Select trigger and Toggle use them | DS-11, DS-12 |
 | Elevation | Tailwind default shadows | DS-15 |
 | Motion | Tailwind default transitions | DS-15 |
 
@@ -117,7 +117,7 @@ The exact logo red (4.1 : 1) is just under the 4.5 : 1 needed for normal-size wh
 
 ### Status tokens
 
-Each status is a background + text pair (e.g. `--status-printed` / `--status-printed-foreground`), used for badges and row markers.
+Each status is a background + text pair (e.g. `--status-printed` / `--status-printed-foreground`), used for badges and row markers. **Token names (2026-12-15, T-005):** `--status-printed`, `--status-not-printed`, `--status-waiting-photo-number`, `--status-duplicate-photo-number`, `--status-locked-account`, `--status-failed-backup`, each with a `-foreground` pair; as classes `bg-status-printed text-status-printed-foreground`, etc. Base tokens §5 doesn't list (`--card-foreground`, `--popover-foreground`, `--secondary-foreground`, `--accent-foreground`, `--sidebar-*`) follow shadcn/ui's slate theme with the brand primary; `--chart-*` keep the shadcn/ui defaults.
 
 | Status | Colour | Light (bg / text) | Dark (bg / text) |
 |---|---|---|---|

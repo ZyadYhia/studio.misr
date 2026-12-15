@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Type | Feature — foundation |
 | Depends on | T-001 (and T-003 for the `users.theme` / `users.locale` columns) |
 | Related | T-010 (tablet language behaviour), T-022 (final brand red) |
@@ -65,6 +65,8 @@ None. Every rule in this task comes from the referenced specs.
 - **Translation build step** (step 7): `php artisan translations:export` + an in-repo Vite plugin exposing `virtual:translations`; keys mirror Laravel (`t('entries.saved')`); positional plurals mapped to CLDR categories; ranged plurals and `:NAME` / `:Name` stop the build. `laravel-react-i18n` was checked and rejected (TDR-013).
 - **Tablet language** (step 7): the temporary switch belongs to the tablet layout, which gives the form a reset-to-Arabic call; T-010 calls it on Save / Cancel and covers it with Playwright. Here it is proven with Vitest (TDR-013; T-010 step 10 updated).
 - **Four combinations** (acceptance criteria): checked with Playwright assertions (dir, lang, `.dark`, font, background) plus a screenshot attached to the report, no pixel baselines (TDR-014).
+- **Herd's page widget** (Playwright): Herd injects an "Edit this page with Herd" widget (`#herd-ai-host`) that covers the sidebar's user menu on the local site; `tests/e2e/ui-foundation.spec.ts` removes it before each page. Only Herd's development widget is touched; CI has no Herd.
+- **Token names** (steps 1–2): status tokens and the control-size tokens (`h-control`, `text-control`, `size-tablet`) recorded in design-system.md §4 and §5.
 
 ## Open questions (answer before starting)
 
@@ -72,11 +74,11 @@ None.
 
 ## Acceptance criteria
 
-- [ ] All base and status tokens from design-system.md §5 exist in light and dark and are usable as Tailwind classes.
-- [ ] Fonts load from the app itself with the network disconnected.
-- [ ] `ar` renders RTL, `en` renders LTR; switching language flips direction and is saved per user — except on the "عميل" account, where it is temporary and returns to Arabic after Save / Cancel.
-- [ ] Theme: saved per user; `null` follows the device setting; works on the tablet account too.
-- [ ] A translation written in `lang/ar/*.php` with `:name` and a plural appears correctly in a React component after build.
-- [ ] No physical left/right utilities in the codebase (guard in place).
-- [ ] Components render correctly in all four combinations (light/dark × ar/en), checked with Playwright screenshots in tests (no extra page in the app).
-- [ ] Full check command from T-002 passes.
+- [x] All base and status tokens from design-system.md §5 exist in light and dark and are usable as Tailwind classes. *(Vitest `resources/js/tests/design-tokens.test.ts`; Playwright background colour per theme in `tests/e2e/ui-foundation.spec.ts`.)*
+- [x] Fonts load from the app itself with the network disconnected. *(Playwright "the fonts load from the app itself with no internet": every non-local host cut off, both Noto fonts load.)*
+- [x] `ar` renders RTL, `en` renders LTR; switching language flips direction and is saved per user — except on the "عميل" account, where it is temporary and returns to Arabic after Save / Cancel. *(Pest `UpdatePreferencesTest`; Vitest `language-switch.test.tsx`, `tablet-layout.test.tsx` (no save, reset to Arabic); Playwright language test. The tablet's Save / Cancel flow itself is T-010's Playwright test.)*
+- [x] Theme: saved per user; `null` follows the device setting; works on the tablet account too. *(Pest: every role incl. Client; Vitest `theme-toggle.test.tsx`, `tablet-layout.test.tsx`; Playwright theme test with emulated device setting.)*
+- [x] A translation written in `lang/ar/*.php` with `:name` and a plural appears correctly in a React component after build. *(Vitest `lib/__tests__/translations.test.tsx` through `translations:export`; Pest `ExportTranslationsTest`.)*
+- [x] No physical left/right utilities in the codebase (guard in place). *(Oxlint rule `rtl/no-physical-direction-classes`; Vitest `rtl-guard.test.ts` scans resources/js incl. shadcn/ui and the Blade views.)*
+- [x] Components render correctly in all four combinations (light/dark × ar/en), checked with Playwright screenshots in tests (no extra page in the app). *(Playwright "renders in … × …", screenshots attached.)*
+- [x] Full check command from T-002 passes. *(`composer check`, `npm run build`, `npm run test:e2e` all passed on 2026-12-15.)*

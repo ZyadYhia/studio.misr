@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Cookie, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 /*
@@ -11,6 +11,8 @@ test.describe.configure({ mode: 'serial' });
 
 async function logIn(page: Page): Promise<void> {
     await page.goto('/login');
+    // Let React take over the form first, or the click submits it natively.
+    await page.waitForLoadState('networkidle');
     await page.locator('#username').fill('test');
     await page.locator('#password').fill('password');
     await page.locator('[data-test="login-button"]').click();
@@ -51,16 +53,30 @@ async function hideHerdWidget(page: Page): Promise<void> {
     });
 }
 
-test.beforeEach(async ({ page }) => {
+// One login per run (Fortify allows 5 a minute); every test reuses its session.
+let session: Cookie[] = [];
+
+test.beforeAll(async ({ browser }) => {
+    const page = await browser.newPage();
+
     await hideHerdWidget(page);
     await logIn(page);
+    session = await page.context().cookies();
+    await page.close();
+});
+
+test.beforeEach(async ({ page }) => {
+    await hideHerdWidget(page);
+    await page.context().addCookies(session);
+    await page.goto('/dashboard');
 });
 
 test.afterAll(async ({ browser }) => {
     const page = await browser.newPage();
 
     await hideHerdWidget(page);
-    await logIn(page);
+    await page.context().addCookies(session);
+    await page.goto('/dashboard');
     await choose(page, 'language-ar');
     await choose(page, 'theme-device');
     await page.close();
@@ -110,23 +126,30 @@ test('the theme is saved and Device follows the device setting', async ({
     await expect(html(page)).toHaveClass(/\bdark\b/);
 });
 
-test('the fonts load from the app itself with no other network', async ({
+test('the fonts load from the app itself with no internet', async ({
     page,
     baseURL,
 }) => {
-    const appOrigin = new URL(baseURL ?? '').origin;
+    // Only the app's own hosts answer: the site itself and, during
+    // `npm run dev`, the local Vite server. Everything else is cut off.
+    const local = new Set([
+        new URL(baseURL ?? '').hostname,
+        'localhost',
+        '127.0.0.1',
+        '[::1]',
+    ]);
     const outside: string[] = [];
 
     await page.route('**/*', async (route) => {
-        const url = route.request().url();
+        const url = new URL(route.request().url());
 
-        if (new URL(url).origin === appOrigin || url.startsWith('data:')) {
+        if (local.has(url.hostname) || url.protocol === 'data:') {
             await route.continue();
 
             return;
         }
 
-        outside.push(url);
+        outside.push(url.href);
         await route.abort('internetdisconnected');
     });
 
