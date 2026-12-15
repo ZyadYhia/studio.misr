@@ -15,4 +15,5 @@ Route::middleware(['auth'])->group(function () {
         ->name('preferences.locale.update');
 });
 
+require __DIR__.'/auth.php';
 require __DIR__.'/settings.php';

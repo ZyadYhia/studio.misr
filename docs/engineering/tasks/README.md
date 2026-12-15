@@ -32,7 +32,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-003](T-003-database-schema.md) | Database schema: migrations, models, factories | T-001 | Done |
 | [T-004](T-004-architecture-skeleton.md) | Architecture skeleton: service / repository layers, DTOs, permissions, activity log | T-002, T-003 | Done |
 | [T-005](T-005-ui-foundation.md) | UI foundation: design tokens, fonts, RTL/LTR, light/dark, translations | T-001 | Done |
-| [T-006](T-006-authentication.md) | Authentication: PIN / password login, sessions per role, lockout, starter-kit auth removed | T-004, T-005 | In progress |
+| [T-006](T-006-authentication.md) | Authentication: PIN / password login, sessions per role, lockout, starter-kit auth removed | T-004, T-005 | Done |
 | [T-007](T-007-realtime-foundation.md) | Real-time foundation: Reverb + Echo, private channels, safe broadcasting | T-004, T-006 | To do |
 | [T-008](T-008-accounts-management.md) | Accounts management: create / disable / re-enable other accounts, reset PINs | T-006, T-007 | To do |
 | [T-009](T-009-settings-photo-number-prefixes.md) | Settings: photo number prefixes, one default | T-004, T-007 | To do |

@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
@@ -311,4 +312,17 @@ it('no longer offers the removed starter kit features', function (string $uri) {
     'security settings' => '/settings/security',
     'appearance settings' => '/settings/appearance',
     'delete account' => '/settings/delete',
+    'password confirmation' => '/user/confirm-password',
+    'password confirmation status' => '/user/confirmed-password-status',
 ]);
+
+it('keeps only login and logout from Fortify', function () {
+    $fortifyRoutes = collect(Route::getRoutes()->getRoutes())
+        ->filter(fn (Illuminate\Routing\Route $route) => str_starts_with($route->getActionName(), 'Laravel\\Fortify\\'))
+        ->map(fn (Illuminate\Routing\Route $route) => $route->getName())
+        ->sort()
+        ->values()
+        ->all();
+
+    expect($fortifyRoutes)->toBe(['login', 'login.store', 'logout']);
+});

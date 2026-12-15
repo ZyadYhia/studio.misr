@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-004, T-005 |
 | Related | T-008 (accounts screen), T-024 (own account settings: login method) |
@@ -77,6 +77,7 @@ None. Every rule in this task comes from the referenced specs.
 - **Activity actions and messages** (step 9): `auth.logged_in`, `auth.logged_out`, `auth.login_failed`, `auth.locked`, `auth.login_reset`; unknown usernames logged with no user and the typed username; one generic message for wrong / disabled / unknown, a separate lock message with the minutes left (TDR-009, TDR-011).
 - **Where fail / lock are logged** (step 9): in the service, see step 9.
 - **E2E accounts** (step 11): the seeder also creates `test-staff` and `test-lock` (staff, PIN 1234) in local / testing only; Playwright logs in with `test-staff` and locks `test-lock` (TDR-009).
+- **Fortify's other routes** (step 1): Fortify's route file is turned off and `routes/auth.php` registers only login and logout, which also removes Fortify's unused password-confirmation routes (TDR-009).
 - **Who may use a password** (step 8): by role in the service (super admin, studio owner); every other role uses a PIN, because services never check permissions (architecture.md §6, TDR-009).
 
 ## Open questions (answer before starting)
@@ -85,7 +86,7 @@ None.
 
 ## Acceptance criteria
 
-- [ ] Only login and logout remain from Fortify; no registration, reset-by-email, verification, two-factor or delete-account pages or routes exist; build passes.
+- [x] Only login and logout remain from Fortify; no registration, reset-by-email, verification, two-factor or delete-account pages or routes exist; build passes.
 - [x] Login dropdown lists active users except super admins; typing a username works.
 - [x] 4-digit PIN login works for staff and "عميل"; owner / super admin can log in with PIN or password.
 - [x] 5 wrong attempts lock the account for 3 minutes; counter resets after success and after the lock — tested.
@@ -93,4 +94,4 @@ None.
 - [x] Seeder creates the first super admin and the "عميل" account from `.env` values; no credentials in git.
 - [x] Reset command resets a given user's PIN/password.
 - [x] Logins, logouts, failures and lockouts appear in the activity log with TDR-011 fields.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Definition of Done (tasks/README.md) met.

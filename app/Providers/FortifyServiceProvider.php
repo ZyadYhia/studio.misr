@@ -26,6 +26,10 @@ class FortifyServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        // Login and logout are registered in routes/auth.php; Fortify's other
+        // routes (e.g. password confirmation) are not offered (TDR-009).
+        Fortify::ignoreRoutes();
+
         $this->app->bind(FortifyLoginRequest::class, LoginRequest::class);
     }
 
