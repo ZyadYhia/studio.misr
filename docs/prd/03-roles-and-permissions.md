@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12 |
-| Last updated | 2026-12-12 |
+| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12; D3-44 added 2026-12-15 |
+| Last updated | 2026-12-15 |
 | Related | 00, 01, 02 |
 
 ## 1. Decided
@@ -53,6 +53,7 @@
 | D3-41 | **Page after login:** **staff** land on "waiting for photo number"; the **studio owner** and the **super admin** land on the printing report; **"عميل"** lands on the customer form (D3-8). A user with a **role created later** (D3-37) lands on the **first screen in the menu order that their permissions allow**. Decided with the user on 2026-12-12 (T-021). |
 | D3-42 | **Failed-backup notice:** a soft red **banner at the top of every page** for users with the **"See backup status"** permission (studio owner and super admin), while the last backup failed or its upload is still waiting (TDR-016). Decided with the user on 2026-12-12 (T-026). |
 | D3-43 | **New permission "See backup status"** (table below): studio owner and super admin. Decided with the user on 2026-12-12 (T-026). |
+| D3-44 | **Session length for a role created later** (D3-37): its sessions **never expire**, like staff. Only the **super admin** and **studio owner** have the 30-minute rule (D3-18, D3-19). Decided with the user on 2026-12-15 (T-006). |
 
 ## 2. Permission table
 

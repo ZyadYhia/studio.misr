@@ -41,11 +41,13 @@ class UserFactory extends Factory
     }
 
     /**
-     * An account that logs in with the password `password` (owner / super admin).
+     * An account that logs in with the password `password` instead of a PIN
+     * (owner / super admin). An account has only one login method (TDR-009).
      */
     public function withPassword(): static
     {
         return $this->state(fn (array $attributes) => [
+            'pin' => null,
             'password' => static::$password ??= Hash::make('password'),
         ]);
     }

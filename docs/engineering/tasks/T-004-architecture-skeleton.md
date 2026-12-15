@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Type | Feature — foundation |
 | Depends on | T-002, T-003 |
 | Related | T-009 (extends the reference slice built here) |

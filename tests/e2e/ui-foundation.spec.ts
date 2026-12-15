@@ -13,6 +13,8 @@ async function logIn(page: Page): Promise<void> {
     await page.goto('/login');
     // Let React take over the form first, or the click submits it natively.
     await page.waitForLoadState('networkidle');
+    // Type the username instead of picking a name (T-006).
+    await page.locator('[data-test="toggle-username-mode"]').click();
     await page.locator('#username').fill('test');
     await page.locator('#password').fill('password');
     await page.locator('[data-test="login-button"]').click();
@@ -53,7 +55,7 @@ async function hideHerdWidget(page: Page): Promise<void> {
     });
 }
 
-// One login per run (Fortify allows 5 a minute); every test reuses its session.
+// One login per run; every test reuses its session.
 let session: Cookie[] = [];
 
 test.beforeAll(async ({ browser }) => {

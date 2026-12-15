@@ -1,52 +1,118 @@
 import { Form, Head } from '@inertiajs/react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
 
 type Props = {
-    status?: string;
+    users: App.DataTransferObjects.Output.LoginUserData[];
 };
 
-// Username + password until the PIN login replaces this screen (T-006).
-export default function Login({ status }: Props) {
+/**
+ * Log in (PRD 03 D3-16, D3-20; TDR-009): pick a name from the list of active
+ * accounts (the super admin is never listed) or type a username, then the PIN
+ * or password in one field.
+ */
+export default function Login({ users }: Props) {
+    const { t } = useTranslation();
+    const [typing, setTyping] = useState(users.length === 0);
+
     return (
         <>
-            <Head title="Log in" />
+            <Head title={t('auth.login.title')} />
 
             <Form
                 {...store.form()}
                 resetOnSuccess={['password']}
+                resetOnError={['password']}
                 className="flex flex-col gap-6"
             >
                 {({ processing, errors }) => (
                     <div className="grid gap-6">
                         <div className="grid gap-2">
-                            <Label htmlFor="username">Username</Label>
-                            <Input
-                                id="username"
-                                type="text"
-                                name="username"
-                                required
-                                autoFocus
-                                tabIndex={1}
-                                autoComplete="username"
-                            />
+                            {typing ? (
+                                <>
+                                    <Label htmlFor="username">
+                                        {t('auth.login.username')}
+                                    </Label>
+                                    <Input
+                                        id="username"
+                                        type="text"
+                                        name="username"
+                                        dir="ltr"
+                                        required
+                                        autoFocus
+                                        autoComplete="username"
+                                        autoCapitalize="none"
+                                    />
+                                </>
+                            ) : (
+                                <>
+                                    <Label htmlFor="username-select">
+                                        {t('auth.login.name')}
+                                    </Label>
+                                    <Select name="username" required>
+                                        <SelectTrigger
+                                            id="username-select"
+                                            className="w-full"
+                                            data-test="username-select"
+                                        >
+                                            <SelectValue
+                                                placeholder={t(
+                                                    'auth.login.choose_name',
+                                                )}
+                                            />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {users.map((user) => (
+                                                <SelectItem
+                                                    key={user.username}
+                                                    value={user.username}
+                                                >
+                                                    {user.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </>
+                            )}
                             <InputError message={errors.username} />
+                            {users.length > 0 && (
+                                <button
+                                    type="button"
+                                    className="justify-self-start text-sm text-muted-foreground underline underline-offset-4"
+                                    onClick={() => setTyping(!typing)}
+                                    data-test="toggle-username-mode"
+                                >
+                                    {typing
+                                        ? t('auth.login.choose_from_list')
+                                        : t('auth.login.type_username')}
+                                </button>
+                            )}
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
+                            <Label htmlFor="password">
+                                {t('auth.login.secret')}
+                            </Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
+                                dir="ltr"
                                 required
-                                tabIndex={2}
                                 autoComplete="current-password"
-                                placeholder="Password"
                             />
                             <InputError message={errors.password} />
                         </div>
@@ -54,27 +120,21 @@ export default function Login({ status }: Props) {
                         <Button
                             type="submit"
                             className="mt-4 w-full"
-                            tabIndex={3}
                             disabled={processing}
                             data-test="login-button"
                         >
                             {processing && <Spinner />}
-                            Log in
+                            {t('auth.login.submit')}
                         </Button>
                     </div>
                 )}
             </Form>
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
         </>
     );
 }
 
+// Translation keys, translated by the auth layout.
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your username and password below to log in',
+    title: 'auth.login.title',
+    description: 'auth.login.description',
 };

@@ -5,7 +5,7 @@
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
 | Engine | SQLite (TDR-006): WAL, busy timeout, foreign keys on, auto-increment integer IDs on every table |
 | Time | All timestamps stored in **UTC**; shown and calculated in Egypt time (`Africa/Cairo`), see architecture.md |
-| Last updated | 2026-12-11 |
+| Last updated | 2026-12-15 |
 
 ## 1. Tables at a glance
 
@@ -30,7 +30,7 @@
 | `id` | integer PK, auto-increment | TDR-006 |
 | `name` | string | Shown in the login dropdown and in the report |
 | `username` | string, unique | Typed by the super admin (not in dropdown, PRD 03 D3-20) |
-| `pin` | string, nullable | Hashed 4-digit PIN (TDR-009) |
+| `pin` | string, nullable | Hashed 4-digit PIN (TDR-009). Exactly one of `pin` / `password` is set: that one is the login method (TDR-009, T-006) |
 | `password` | string, nullable | Hashed; only owner / super admin may use a password (PRD 03 D3-18) |
 | `locale` | string `ar` / `en`, default `ar` | Each user's language (PRD 00 D21) |
 | `theme` | string `light` / `dark`, nullable | Each user's light/dark choice (design-system.md DS-6). `null` = never chose → follow the device's system setting (DS-7) |

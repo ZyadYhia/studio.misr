@@ -6,12 +6,14 @@ use App\Contracts\Repositories\ActivityLogRepositoryContract;
 use App\Contracts\Repositories\PhotoNumberPrefixRepositoryContract;
 use App\Contracts\Repositories\UserRepositoryContract;
 use App\Contracts\Services\ActivityLogServiceContract;
+use App\Contracts\Services\AuthenticationServiceContract;
 use App\Contracts\Services\PhotoNumberPrefixServiceContract;
 use App\Contracts\Services\UserPreferenceServiceContract;
 use App\Repositories\ActivityLogRepository;
 use App\Repositories\PhotoNumberPrefixRepository;
 use App\Repositories\UserRepository;
 use App\Services\ActivityLogService;
+use App\Services\AuthenticationService;
 use App\Services\PhotoNumberPrefixService;
 use App\Services\UserPreferenceService;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +30,7 @@ class ServiceLayerServiceProvider extends ServiceProvider
     public array $bindings = [
         // Services
         ActivityLogServiceContract::class => ActivityLogService::class,
+        AuthenticationServiceContract::class => AuthenticationService::class,
         PhotoNumberPrefixServiceContract::class => PhotoNumberPrefixService::class,
         UserPreferenceServiceContract::class => UserPreferenceService::class,
 

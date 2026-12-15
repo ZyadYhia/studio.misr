@@ -114,9 +114,8 @@ return [
     |
     */
 
-    'limiters' => [
-        'login' => 'login',
-    ],
+    // No per-minute login throttle: the per-account lock replaces it (TDR-009).
+    'limiters' => [],
 
     /*
     |--------------------------------------------------------------------------
