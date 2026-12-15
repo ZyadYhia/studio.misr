@@ -60,7 +60,7 @@ export function UserMenuContent({ user }: Props) {
                     data-test="logout-button"
                 >
                     <LogOut className="me-2" />
-                    Log out
+                    {t('auth.logout')}
                 </Link>
             </DropdownMenuItem>
         </>

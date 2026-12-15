@@ -1,0 +1,66 @@
+<?php
+
+use App\Enums\Role;
+use App\Models\User;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Models\Role as RoleModel;
+
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\assertAuthenticatedAs;
+use function Pest\Laravel\assertGuest;
+use function Pest\Laravel\get;
+use function Pest\Laravel\seed;
+use function Pest\Laravel\travel;
+
+/*
+ * Staff, "عميل" and roles created later never expire; the super admin and the
+ * studio owner are logged out after 30 minutes without use (PRD 03 D3-17 –
+ * D3-19, D3-22, D3-44; TDR-009).
+ */
+
+beforeEach(function () {
+    seed(RolesAndPermissionsSeeder::class);
+});
+
+it('keeps sessions for 10 years by default', function () {
+    expect((string) file_get_contents(base_path('.env.example')))->toMatch('/^SESSION_LIFETIME=5256000$/m')
+        ->and((string) file_get_contents(config_path('session.php')))->toContain("env('SESSION_LIFETIME', 5256000)")
+        ->and(config('session.expire_on_close'))->toBeFalse();
+});
+
+it('logs the super admin and the studio owner out after 30 idle minutes', function (Role $role) {
+    $user = User::factory()->create()->assignRole($role);
+
+    actingAs($user)->get(route('dashboard'))->assertOk();
+    travel(30)->minutes();
+
+    get(route('dashboard'))->assertRedirect(route('login'));
+
+    assertGuest();
+    expect(Activity::query()->where('event', 'auth.logged_out')->sole()->causer?->is($user))->toBeTrue();
+})->with([Role::SuperAdmin, Role::StudioOwner]);
+
+it('keeps the super admin and the studio owner in while they keep using the app', function (Role $role) {
+    $user = User::factory()->create()->assignRole($role);
+
+    actingAs($user)->get(route('dashboard'))->assertOk();
+
+    foreach (range(1, 3) as $step) {
+        travel(29)->minutes();
+        get(route('dashboard'))->assertOk();
+    }
+
+    assertAuthenticatedAs($user);
+})->with([Role::SuperAdmin, Role::StudioOwner]);
+
+it('never logs staff, "عميل" or a role created later out', function (string $role) {
+    RoleModel::findOrCreate('reception');
+    $user = User::factory()->create()->assignRole($role);
+
+    actingAs($user)->get(route('dashboard'))->assertOk();
+    travel(400)->days();
+
+    get(route('dashboard'))->assertOk();
+    assertAuthenticatedAs($user);
+})->with([Role::Staff->value, Role::Client->value, 'reception']);

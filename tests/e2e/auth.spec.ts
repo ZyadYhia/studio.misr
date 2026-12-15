@@ -1,0 +1,117 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+/*
+ * Login and logout (T-006, PRD 03 D3-16 – D3-27, TDR-009, TDR-014). Uses the
+ * local / CI test accounts from DatabaseSeeder: `test-staff` (PIN 1234) and
+ * `test-lock` (PIN 1234), which the lockout test locks for 3 minutes.
+ */
+test.describe.configure({ mode: 'serial' });
+
+// Herd (local development only) injects a page widget; hide it (see
+// ui-foundation.spec.ts). CI has no Herd.
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+        new MutationObserver(() => {
+            document.getElementById('herd-ai-host')?.remove();
+        }).observe(document, { childList: true, subtree: true });
+    });
+});
+
+async function openLogin(page: Page): Promise<void> {
+    await page.goto('/login');
+    // Let React take over the form first, or the click submits it natively.
+    await page.waitForLoadState('networkidle');
+}
+
+async function typeUsername(page: Page, username: string): Promise<void> {
+    await page.locator('[data-test="toggle-username-mode"]').click();
+    await page.locator('#username').fill(username);
+}
+
+async function submit(page: Page, secret: string): Promise<void> {
+    const answered = page.waitForResponse(
+        (response) =>
+            new URL(response.url()).pathname === '/login' &&
+            response.request().method() === 'POST',
+    );
+
+    await page.locator('#password').fill(secret);
+    await page.locator('[data-test="login-button"]').click();
+    await answered;
+}
+
+// A refused login clears the secret field; wait for it before the next try.
+async function submitRefused(page: Page, secret: string): Promise<void> {
+    await submit(page, secret);
+    await expect(page.locator('#password')).toHaveValue('');
+}
+
+test('staff pick their name, log in with a PIN and log out', async ({
+    page,
+}) => {
+    await openLogin(page);
+
+    await page.locator('[data-test="username-select"]').click();
+    await page.getByRole('option', { name: 'Test Staff' }).click();
+    await submit(page, '1234');
+    await expect(page).toHaveURL(/\/dashboard$/);
+
+    await page.locator('[data-test="sidebar-menu-button"]').click();
+    await page.locator('[data-test="logout-button"]').click();
+    await expect(page).not.toHaveURL(/\/dashboard$/);
+
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/login$/);
+});
+
+test('a typed username logs in too', async ({ page }) => {
+    await openLogin(page);
+
+    await typeUsername(page, 'test-staff');
+    await submit(page, '1234');
+
+    await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test('a wrong PIN is refused', async ({ page }) => {
+    await openLogin(page);
+
+    await typeUsername(page, 'test-staff');
+    await submitRefused(page, '0000');
+
+    await expect(page.getByText('بيانات الدخول غير صحيحة')).toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+
+    // A right PIN resets the count again.
+    await submit(page, '1234');
+    await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test('5 wrong PINs lock the account for 3 minutes', async ({ page }) => {
+    // Up to 6 logins, each checked against a hash on the server.
+    test.setTimeout(90_000);
+
+    const locked = page.getByText(
+        /تم إيقاف الحساب مؤقتًا بسبب محاولات خاطئة\. حاول مرة أخرى بعد \d دقائق\./,
+    );
+
+    await openLogin(page);
+    await typeUsername(page, 'test-lock');
+
+    // Safe to re-run: an earlier run may have left a lock or some tries.
+    for (let attempt = 1; attempt <= 5; attempt++) {
+        await submitRefused(page, '0000');
+
+        if (await locked.isVisible()) {
+            break;
+        }
+    }
+
+    await expect(locked).toBeVisible();
+
+    // The right PIN is refused while the account is locked.
+    await submitRefused(page, '1234');
+    await expect(locked).toBeVisible();
+    await expect(page).toHaveURL(/\/login$/);
+});

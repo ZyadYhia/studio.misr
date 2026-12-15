@@ -2,52 +2,67 @@
 
 namespace App\Providers;
 
-use Illuminate\Cache\RateLimiting\Limit;
+use App\Contracts\Services\AuthenticationServiceContract;
+use App\Exceptions\AccountLockedException;
+use App\Http\Requests\Auth\LoginRequest;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
-use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
+use Laravel\Fortify\Actions\AttemptToAuthenticate;
+use Laravel\Fortify\Actions\CanonicalizeUsername;
+use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
 use Laravel\Fortify\Fortify;
+use Laravel\Fortify\Http\Requests\LoginRequest as FortifyLoginRequest;
 
+/**
+ * Fortify keeps only login and logout (TDR-009). The check itself runs in
+ * AuthenticationServiceContract (architecture.md §6): PIN or password, the
+ * per-account lock (which replaces Fortify's per-minute throttle) and the
+ * activity log.
+ */
 class FortifyServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
     public function register(): void
     {
-        //
+        $this->app->bind(FortifyLoginRequest::class, LoginRequest::class);
     }
 
-    /**
-     * Bootstrap any application services.
-     */
     public function boot(): void
     {
         $this->configureViews();
-        $this->configureRateLimiting();
+        $this->configureAuthentication();
     }
 
-    /**
-     * Configure Fortify views. Only login is used (TDR-009).
-     */
     private function configureViews(): void
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/login', [
-            'status' => $request->session()->get('status'),
+            'users' => $this->app->make(AuthenticationServiceContract::class)->loginOptions(),
         ]));
     }
 
-    /**
-     * Configure rate limiting.
-     */
-    private function configureRateLimiting(): void
+    private function configureAuthentication(): void
     {
-        RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate($request->string(Fortify::username())->lower()->value().'|'.$request->ip());
+        // Fortify's own pipeline without its login throttle (TDR-009).
+        Fortify::authenticateThrough(fn () => [
+            CanonicalizeUsername::class,
+            AttemptToAuthenticate::class,
+            PrepareAuthenticatedSession::class,
+        ]);
 
-            return Limit::perMinute(5)->by($throttleKey);
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            if (! $request instanceof LoginRequest) {
+                return null;
+            }
+
+            try {
+                return $this->app->make(AuthenticationServiceContract::class)->authenticate($request->toData());
+            } catch (AccountLockedException $exception) {
+                throw ValidationException::withMessages([
+                    Fortify::username() => [__('auth.locked', ['minutes' => $exception->minutesLeft])],
+                ]);
+            }
         });
     }
 }

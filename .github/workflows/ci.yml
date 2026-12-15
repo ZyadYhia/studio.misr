@@ -124,6 +124,13 @@ jobs:
     env:
       APP_URL: http://localhost:8000
       E2E_BASE_URL: http://localhost:8000
+      # Test values for the seeder's first accounts (TDR-009); CI only, never
+      # the studio's real ones.
+      SUPER_ADMIN_NAME: CI Super Admin
+      SUPER_ADMIN_USERNAME: ci-super-admin
+      SUPER_ADMIN_PASSWORD: ci-super-admin-password
+      CLIENT_USERNAME: ci-tablet
+      CLIENT_PIN: '0000'
 
     steps:
       - name: Checkout code

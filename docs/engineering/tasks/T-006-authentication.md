@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | In progress |
 | Type | Feature |
 | Depends on | T-004, T-005 |
 | Related | T-008 (accounts screen), T-024 (own account settings: login method) |
@@ -54,16 +54,30 @@ None. Uses `users.pin`, `users.password`, `users.is_active`, `users.failed_login
    - **Staff** and **"عميل"**: never expire until logout.
    - **Studio owner** and **super admin**: logged out after **30 minutes** without use.
 6. **Logout** for every role.
-7. **"عميل" account** logs in with a PIN like staff (D3-25); any staff member may log the tablet in (D3-22). After login, "عميل" lands only on the customer form route (the form itself is T-010).
+7. **"عميل" account** logs in with a PIN like staff (D3-25); any staff member may log the tablet in (D3-22). ~~After login, "عميل" lands only on the customer form route (the form itself is T-010).~~ **Changed (2026-12-15):** in this task every user lands on `/dashboard`; the "عميل" landing page and its "only the form" limit stay in T-021 step 4–5 and T-010 step 1, which own them (D3-41).
 7b. **First super admin** (D3-29): created by the database **seeder**. The username and initial password come from environment variables (`.env`), never written in the code or committed to git. The seeder also creates the **"عميل" account** (D3-35), its username and PIN also from `.env`.
 8. **Super admin reset command** (D3-28, TDR-009): an artisan command that resets the PIN or password of a given user (by username), run on the server.
-9. **Activity log** (D3-24, TDR-011): log in, log out, failed attempts and lockouts are recorded through `ActivityLogService`, from auth event listeners.
+9. **Activity log** (D3-24, TDR-011): log in, log out, failed attempts and lockouts are recorded through `ActivityLogService`, ~~from auth event listeners~~. **Changed (2026-12-15):** log in / log out from listeners on Laravel's `Login` / `Logout` events; failed tries and locks from `AuthenticationService`, in the same transaction as the counter / lock change (architecture.md §5).
 10. Architecture: login is handled through the Form Request → controller → service → repository path (architecture.md §6).
 11. Tests: Pest for every rule above (lockout counts, reset on success / on lock end, disabled users, per-role session expiry, super admin hidden from the list, reset command, activity rows); Playwright for login/logout with PIN and lockout.
 
 ## Decisions taken while planning
 
 None. Every rule in this task comes from the referenced specs.
+
+**Decided while building (2026-12-15, with the user):**
+
+- **Login method** (steps 2–3): an account has exactly one of `pin` / `password` set, and the login checks the one that is set; one secret field "PIN or password" (TDR-009, schema.md `users`).
+- **Fortify wiring** (step 10): Fortify keeps its login / logout routes and controller; our `LoginRequest` (extends Fortify's) validates, and `Fortify::authenticateUsing` → `AuthenticationServiceContract` → `UserRepositoryContract` (TDR-009, architecture.md §6).
+- **Per-minute throttle removed** (step 4): Fortify's `login` limiter and its own login throttle are removed; the per-account lock replaces them. Tries during a lock are refused and not counted; a disabled account is refused before its secret is checked (TDR-009).
+- **"عميل" landing** (step 7): left to T-021 / T-010; everyone lands on `/dashboard` here.
+- **Sessions** (step 5): session lifetime 10 years; an `ExpireIdleSessions` middleware logs out super admin and studio owner after 30 idle minutes; roles created later never expire (PRD 03 D3-44, TDR-009, architecture.md §5).
+- **Seeder** (step 7b): `.env` keys `SUPER_ADMIN_NAME`, `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD`, `CLIENT_USERNAME`, `CLIENT_PIN`, empty in `.env.example`, seeder stops if one is missing; the local `test` owner only in `local` / `testing`; CI's E2E job sets test values (TDR-009).
+- **Reset command** (step 8): `php artisan user:reset-login {username}`; PIN for staff / "عميل", PIN or password for owner / super admin; hidden input; the other credential cleared; lock and counter reset; activity row `auth.login_reset` with the method only (TDR-009, TDR-011).
+- **Activity actions and messages** (step 9): `auth.logged_in`, `auth.logged_out`, `auth.login_failed`, `auth.locked`, `auth.login_reset`; unknown usernames logged with no user and the typed username; one generic message for wrong / disabled / unknown, a separate lock message with the minutes left (TDR-009, TDR-011).
+- **Where fail / lock are logged** (step 9): in the service, see step 9.
+- **E2E accounts** (step 11): the seeder also creates `test-staff` and `test-lock` (staff, PIN 1234) in local / testing only; Playwright logs in with `test-staff` and locks `test-lock` (TDR-009).
+- **Who may use a password** (step 8): by role in the service (super admin, studio owner); every other role uses a PIN, because services never check permissions (architecture.md §6, TDR-009).
 
 ## Open questions (answer before starting)
 
@@ -72,11 +86,11 @@ None.
 ## Acceptance criteria
 
 - [ ] Only login and logout remain from Fortify; no registration, reset-by-email, verification, two-factor or delete-account pages or routes exist; build passes.
-- [ ] Login dropdown lists active users except super admins; typing a username works.
-- [ ] 4-digit PIN login works for staff and "عميل"; owner / super admin can log in with PIN or password.
-- [ ] 5 wrong attempts lock the account for 3 minutes; counter resets after success and after the lock — tested.
-- [ ] Staff / "عميل" sessions don't expire; owner / super admin are logged out after 30 minutes idle — tested.
-- [ ] Seeder creates the first super admin and the "عميل" account from `.env` values; no credentials in git.
-- [ ] Reset command resets a given user's PIN/password.
-- [ ] Logins, logouts, failures and lockouts appear in the activity log with TDR-011 fields.
+- [x] Login dropdown lists active users except super admins; typing a username works.
+- [x] 4-digit PIN login works for staff and "عميل"; owner / super admin can log in with PIN or password.
+- [x] 5 wrong attempts lock the account for 3 minutes; counter resets after success and after the lock — tested.
+- [x] Staff / "عميل" sessions don't expire; owner / super admin are logged out after 30 minutes idle — tested.
+- [x] Seeder creates the first super admin and the "عميل" account from `.env` values; no credentials in git.
+- [x] Reset command resets a given user's PIN/password.
+- [x] Logins, logouts, failures and lockouts appear in the activity log with TDR-011 fields.
 - [ ] Definition of Done (tasks/README.md) met.

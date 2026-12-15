@@ -16,13 +16,29 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call(RolesAndPermissionsSeeder::class);
+        $this->call([
+            RolesAndPermissionsSeeder::class,
+            FirstAccountsSeeder::class,
+        ]);
 
-        // A local test account (password: `password`), a studio owner. The
-        // real first super admin and "عميل" accounts come from .env in T-006.
-        User::factory()->withPassword()->create([
-            'name' => 'Test User',
-            'username' => 'test',
-        ])->assignRole(Role::StudioOwner);
+        // Local test accounts for development and the end-to-end tests only
+        // (TDR-009): a studio owner (password `password`), and two staff
+        // accounts (PIN `1234`): one to log in with, one the lockout test locks.
+        if (app()->environment('local', 'testing')) {
+            $this->createTestAccount('test', 'Test User', Role::StudioOwner, withPassword: true);
+            $this->createTestAccount('test-staff', 'Test Staff', Role::Staff);
+            $this->createTestAccount('test-lock', 'Test Lock', Role::Staff);
+        }
+    }
+
+    private function createTestAccount(string $username, string $name, Role $role, bool $withPassword = false): void
+    {
+        if (User::query()->where('username', $username)->exists()) {
+            return;
+        }
+
+        $factory = $withPassword ? User::factory()->withPassword() : User::factory();
+
+        $factory->create(['name' => $name, 'username' => $username])->assignRole($role);
     }
 }

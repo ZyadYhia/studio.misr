@@ -114,4 +114,27 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | First Accounts
+    |--------------------------------------------------------------------------
+    |
+    | The first super admin and the "عميل" tablet account, created by the
+    | database seeder on install (PRD 03 D3-29, D3-35; TDR-009). The values
+    | come from .env only; they are never written in the code.
+    |
+    */
+
+    'first_accounts' => [
+        'super_admin' => [
+            'name' => env('SUPER_ADMIN_NAME'),
+            'username' => env('SUPER_ADMIN_USERNAME'),
+            'password' => env('SUPER_ADMIN_PASSWORD'),
+        ],
+        'client' => [
+            'username' => env('CLIENT_USERNAME'),
+            'pin' => env('CLIENT_PIN'),
+        ],
+    ],
+
 ];

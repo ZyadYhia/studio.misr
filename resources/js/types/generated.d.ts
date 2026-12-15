@@ -1,6 +1,15 @@
 declare namespace App {
 namespace DataTransferObjects {
 namespace Output {
+export type LoginAccountData = {
+username: string,
+name: string,
+canUsePassword: boolean,
+};
+export type LoginUserData = {
+username: string,
+name: string,
+};
 export type PhotoNumberPrefixData = {
 id: number,
 value: string,
@@ -10,6 +19,7 @@ isDefault: boolean,
 }
 namespace Enums {
 export type Locale = 'ar' | 'en';
+export type LoginMethod = 'pin' | 'password';
 export type Permission = 'entries.create' | 'photo_numbers.add' | 'photo_numbers.correct_own_recent' | 'photo_numbers.correct_any' | 'entries.search' | 'entries.see_mobile' | 'entries.mark_printed' | 'entries.edit_recent' | 'entries.edit_any' | 'reports.printing.view' | 'settings.manage' | 'accounts.staff.manage' | 'accounts.owner.create' | 'accounts.client.create' | 'accounts.owner.status' | 'own_account.login_method' | 'own_account.profile' | 'roles.manage' | 'roles.assign' | 'system.core' | 'system.monitoring' | 'activity_log.view' | 'backups.status' | 'tablet.log_in';
 export type PrintAction = 'printed' | 'unprinted';
 export type PrintStatus = 'not_printed' | 'printed';

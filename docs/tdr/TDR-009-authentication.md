@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 |
+| Date | 2026-12-09 (updated 2026-12-15: login method, Fortify wiring, messages, sessions, seeder, reset command, T-006) |
 
 ## Context
 
@@ -19,6 +19,17 @@ The project starts from Laravel's React starter kit, which ships **Laravel Forti
 - **Forgotten super admin PIN/password:** reset with an **artisan command on the server** that resets the PIN/password of a given user.
 - **PIN: exactly 4 digits**, stored **hashed exactly like a password** (nobody can read it, not even from the database).
 - **Wrong-attempt lock:** after **5 wrong** PIN/password attempts, the account is locked for **3 minutes**. Attempts are counted **per account**. The counter resets to 0 after a successful login and when the lock ends.
+
+### Added 2026-12-15 (T-006, decided with the user)
+
+- **Which secret is checked:** an account has **exactly one** of `pin` / `password` set. The login checks the typed secret against the one that is set (the password if set, otherwise the PIN). Choosing a new method (T-024) or resetting (T-008, the reset command) sets the chosen one and clears the other. The login screen has **one** secret field, "PIN or password".
+- **Fortify wiring:** Fortify keeps its login / logout routes and controller. Our own `LoginRequest` (extending Fortify's, bound in the container) validates, and `Fortify::authenticateUsing` calls `AuthenticationServiceContract`, which does the check, the lockout and the counter through `UserRepositoryContract` (architecture.md §6).
+- **No per-minute throttle:** Fortify's `login` rate limiter (5 a minute per username + IP) is removed; the per-account lock above replaces it. Tries during a lock are refused and **not counted**. A disabled account is refused before its secret is checked, and nothing is counted.
+- **Messages:** a wrong secret, a disabled account and an unknown username all get the same message, "بيانات الدخول غير صحيحة" ("These login details are not correct."), so they don't reveal which accounts exist or are disabled. A locked account gets "تم إيقاف الحساب مؤقتًا بسبب محاولات خاطئة. حاول مرة أخرى بعد :minutes دقائق." with the minutes left.
+- **Sessions:** the session lifetime is set very long (10 years, `SESSION_LIFETIME=5256000`) so sessions don't expire; a middleware logs out users with the **super admin** or **studio owner** role after **30 minutes** without a request (PRD 03 D3-19). Every other role, including roles created later, never expires (PRD 03 D3-44).
+- **Seeder (PRD 03 D3-29, D3-35):** the first super admin and the "عميل" account come from `.env`: `SUPER_ADMIN_NAME`, `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD`, `CLIENT_USERNAME`, `CLIENT_PIN`. They are listed **empty** in `.env.example`; the seeder stops with a clear error if one is missing. The "عميل" account's name is "عميل" (D3-21). The local test accounts are seeded only when `APP_ENV` is `local` or `testing`: `test` (studio owner, password) and, for the end-to-end tests, `test-staff` and `test-lock` (staff, PIN; the lockout test locks `test-lock`); CI's E2E job sets test values for the keys in its workflow.
+- **Who may use a password:** only accounts with the **super admin** or **studio owner** role (D3-18, schema.md `users`); every other role, including roles created later, uses a PIN. Checked by role in `AuthenticationService`, like the 30-minute session rule.
+- **Reset command:** `php artisan user:reset-login {username}`. Staff and "عميل" get a new PIN; owner and super admin choose PIN or password. The secret is typed hidden (a PIN is exactly 4 English digits), the other credential is cleared, the lock and the counter are reset, and an activity row is written with the method only, never the secret (TDR-011).
 
 ## Open points
 

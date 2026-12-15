@@ -32,7 +32,9 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    // 10 years: sessions don't expire; the super admin and studio owner are
+    // logged out after 30 idle minutes by ExpireIdleSessions (TDR-009).
+    'lifetime' => (int) env('SESSION_LIFETIME', 5256000),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
