@@ -24,6 +24,8 @@ All tools at their latest compatible versions (TDR-001).
 - Since development runs on Herd and the host on Sail (TDR-007), the Playwright suite is also run against the Sail setup before installing a release at the studio.
 - **Added (2026-12-13):** Pest, Vitest and Playwright also run in CI on every pull request and push to `main` (`Tests` and `E2E` jobs, required to merge). In CI, Playwright runs against `php artisan serve` on `http://localhost:8000` (a secure context, so the clipboard works) (TDR-019, T-027).
 
+- **Added (2026-12-15, T-005, decided with the user):** visual checks across light/dark × ar/en use **assertions plus attached screenshots**, not pixel baselines: Playwright asserts `dir`, `lang`, the `.dark` class, the computed font family and background colour, and attaches a screenshot to the report for a person to look at. Pixel baselines taken on macOS would never match CI's Ubuntu E2E job (TDR-019).
+
 ## Open points
 
 None.

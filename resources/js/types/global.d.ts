@@ -12,6 +12,8 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             sidebarOpen: boolean;
+            locale: App.Enums.Locale;
+            theme: App.Enums.Theme | null;
             [key: string]: unknown;
         };
     }

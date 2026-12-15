@@ -1,5 +1,8 @@
 import { Link, router } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { LanguageSwitch } from '@/components/language-switch';
+import { ThemeToggle } from '@/components/theme-toggle';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -9,7 +12,6 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
-import { edit } from '@/routes/appearance';
 import type { User } from '@/types';
 
 type Props = {
@@ -17,6 +19,7 @@ type Props = {
 };
 
 export function UserMenuContent({ user }: Props) {
+    const { t } = useTranslation();
     const cleanup = useMobileNavigation();
 
     const handleLogout = () => {
@@ -27,23 +30,25 @@ export function UserMenuContent({ user }: Props) {
     return (
         <>
             <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                <div className="flex items-center gap-2 px-1 py-1.5 text-start text-sm">
                     <UserInfo user={user} showUsername={true} />
                 </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup>
-                <DropdownMenuItem asChild>
-                    <Link
-                        className="block w-full cursor-pointer"
-                        href={edit()}
-                        prefetch
-                        onClick={cleanup}
-                    >
-                        <Settings className="mr-2" />
-                        Settings
-                    </Link>
-                </DropdownMenuItem>
+            {/* The language switch and light/dark toggle (design-system.md DS-21). */}
+            <DropdownMenuGroup className="grid gap-3 px-1 py-2">
+                <div className="grid gap-1.5">
+                    <span className="text-xs text-muted-foreground">
+                        {t('preferences.language.label')}
+                    </span>
+                    <LanguageSwitch />
+                </div>
+                <div className="grid gap-1.5">
+                    <span className="text-xs text-muted-foreground">
+                        {t('preferences.theme.label')}
+                    </span>
+                    <ThemeToggle />
+                </div>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
@@ -54,7 +59,7 @@ export function UserMenuContent({ user }: Props) {
                     onClick={handleLogout}
                     data-test="logout-button"
                 >
-                    <LogOut className="mr-2" />
+                    <LogOut className="me-2" />
                     Log out
                 </Link>
             </DropdownMenuItem>

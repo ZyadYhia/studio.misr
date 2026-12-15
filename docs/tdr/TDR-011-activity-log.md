@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 |
+| Date | 2026-12-09 (updated 2026-12-15: own display preferences not logged, T-005) |
 
 ## Context
 
@@ -19,6 +19,7 @@ The history records every action (entry created, photo number added/corrected, p
   - IP address,
   - browser / user agent,
   - old and new values (for changes).
+- **Not logged (added 2026-12-15, T-005, decided with the user):** a user changing their **own light/dark theme or language** is a personal display preference, not a business action (PRD 03 D3-24), so it writes no activity row. This also keeps the tablet's theme toggle out of the history.
 - **Retention: keep everything for now.** No pruning of old log rows. To revisit if the log grows too large.
 
 ## Consequences
