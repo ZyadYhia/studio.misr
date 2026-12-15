@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | In progress |
 | Type | Feature — foundation |
 | Depends on | T-001 (and T-003 for the `users.theme` / `users.locale` columns) |
 | Related | T-010 (tablet language behaviour), T-022 (final brand red) |
@@ -55,6 +55,16 @@ None. Writes the existing `users.theme` and `users.locale` columns (schema.md `u
 ## Decisions taken while planning
 
 None. Every rule in this task comes from the referenced specs.
+
+**Decided while building (2026-12-15, with the user):**
+
+- **Fonts** (step 3): bundled through laravel-vite-plugin's built-in fonts feature (`google()`), downloaded at build time and served by the app; no extra package (TDR-004).
+- **Theme choices** (step 6): the toggle offers Light, Dark and Device; Device saves `users.theme = null` (DS-3 changed).
+- **Where the switches live** (steps 6–7): the user menu on PC and the tablet layout's header (DS-21). The starter kit's appearance settings page, its `appearance-tabs` component, the cookie / localStorage `use-appearance` hook and the `HandleAppearance` middleware are removed here, because the per-user theme replaces them (this was listed under T-006 step 1; T-006 updated).
+- **Not logged** (steps 6–7): changing one's own theme or language writes no activity row (TDR-011).
+- **Translation build step** (step 7): `php artisan translations:export` + an in-repo Vite plugin exposing `virtual:translations`; keys mirror Laravel (`t('entries.saved')`); positional plurals mapped to CLDR categories; ranged plurals and `:NAME` / `:Name` stop the build. `laravel-react-i18n` was checked and rejected (TDR-013).
+- **Tablet language** (step 7): the temporary switch belongs to the tablet layout, which gives the form a reset-to-Arabic call; T-010 calls it on Save / Cancel and covers it with Playwright. Here it is proven with Vitest (TDR-013; T-010 step 10 updated).
+- **Four combinations** (acceptance criteria): checked with Playwright assertions (dir, lang, `.dark`, font, background) plus a screenshot attached to the report, no pixel baselines (TDR-014).
 
 ## Open questions (answer before starting)
 

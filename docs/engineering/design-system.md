@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.1 — logo received and brand colours taken from it (2026-12-12); a high-resolution logo file is still wanted (§6) |
-| Last updated | 2026-12-12 |
+| Last updated | 2026-12-15 |
 
 ## 1. Tools (decided)
 
@@ -37,7 +37,7 @@ The design system is **only** expressed through these two tools, in their own co
 | DS-2 | The studio has a **logo** (received 2026-12-12, cut out of the studio's business card: [`docs/brand/misr-studio-logo.png`](../brand/misr-studio-logo.png)). It goes in the app header and login screen. |
 | DS-16 | **The app follows the logo colours (2026-12-11):** the logo is mainly **white and red**, with **more white than red** (a few small touches of other colours). So the app is **mostly white with red as the primary colour**. |
 | DS-17 | **Brand colours measured from the logo (2026-12-12):** logo red **`#ED312D`** (`oklch(61.5% 0.223 27.6)`), logo orange **`#F04E28`** (`oklch(64.6% 0.205 34.3)`, the right part of the circle). The app uses a **`brand` red scale built on the logo red's hue** (§5) instead of Tailwind's `red`. The orange is a **decorative accent only** (never a status or button colour), so it doesn't clash with the orange "locked account" status. |
-| DS-3 | **Light and dark mode**; the user can choose. |
+| DS-3 | ~~**Light and dark mode**; the user can choose.~~ **Changed (2026-12-15):** **Light and dark mode**; the user can choose **Light**, **Dark** or **Device** (follow the device's system setting). Choosing Device saves `users.theme = null`, the same as a user who never chose (DS-7). Decided with the user on 2026-12-15 (T-005). |
 | DS-5 | ~~Primary colour: a calm blue~~ → **Primary colour: red**, from the studio logo (changed 2026-12-11, DS-16); exact shade set from the logo on 2026-12-12 (DS-17): `brand-600`, the logo red made slightly darker so white button text stays readable (4.9 : 1). |
 | DS-6 | The light/dark choice is **saved per user in the database** (`users.theme`), so it follows the user on any device. |
 | DS-7 | **Default theme:** a user who never chose follows the device's system setting (e.g. Windows light/dark), via `prefers-color-scheme`. |
@@ -52,6 +52,7 @@ The design system is **only** expressed through these two tools, in their own co
 | DS-18 | **PC navigation: a collapsible sidebar** (shadcn/ui's sidebar from the starter kit), on the start side (right in Arabic), collapsible to icons only so it takes little width next to Photoshop. Decided with the user on 2026-12-12 (T-021). |
 | DS-19 | **Logo in dark mode:** the same logo file is used. It is checked on the dark background (slate-950); only if a part of it can't be seen is it placed on a small light rounded badge in dark mode. Decided with the user on 2026-12-12 (T-022). |
 | DS-20 | **Favicon:** made from the studio logo and bundled locally. Decided with the user on 2026-12-12 (T-022). |
+| DS-21 | **Where the switches live:** the light/dark toggle and the language switch are in the **user menu** on PC screens and in the **tablet layout's header** on the "عميل" customer form (DS-9). The starter kit's separate appearance settings page is removed. Decided with the user on 2026-12-15 (T-005). |
 | DS-4 | ~~Caption preview font~~ **Removed (2026-12-11):** there is no caption preview (PRD 01 D1-7), so no caption font is needed. |
 
 ## 3. Screens and devices it must serve

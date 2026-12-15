@@ -3,8 +3,9 @@ import { wayfinder } from '@laravel/vite-plugin-wayfinder';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { google } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
+import { laravelTranslations } from './vite/laravel-translations';
 
 // Vitest starts a Vite server. Laravel's plugin refuses to start one when
 // CI is set, and component tests don't need it, so it is left out there.
@@ -18,13 +19,23 @@ export default defineConfig({
                   laravel({
                       input: ['resources/css/app.css', 'resources/js/app.tsx'],
                       refresh: true,
+                      // Downloaded once at build time and served by the app,
+                      // so they work offline (TDR-004, DS-8).
                       fonts: [
-                          bunny('Instrument Sans', {
-                              weights: [400, 500, 600],
+                          google('Noto Sans Arabic', {
+                              weights: [400, 500, 600, 700],
+                              subsets: ['arabic'],
+                              optimizedFallbacks: false,
+                          }),
+                          google('Noto Sans', {
+                              weights: [400, 500, 600, 700],
+                              subsets: ['latin'],
+                              optimizedFallbacks: false,
                           }),
                       ],
                   }),
               ]),
+        laravelTranslations(),
         inertia(),
         react({ compiler: true }),
         tailwindcss(),
@@ -65,6 +76,11 @@ export default defineConfig({
             'resources/js/wayfinder/**',
             'resources/js/types/generated.d.ts',
         ],
+        // Only logical (RTL-safe) left/right utilities (TDR-004, T-005).
+        jsPlugins: ['./lint/rtl-safe-classes.ts'],
+        rules: {
+            'rtl/no-physical-direction-classes': 'error',
+        },
         options: {
             denyWarnings: true,
             typeAware: true,

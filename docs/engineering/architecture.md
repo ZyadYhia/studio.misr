@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-13 |
+| Last updated | 2026-12-15 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -104,7 +104,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
   - **Shown and calculated in Egypt time (`Africa/Cairo`)** for every user: all times on screen, "today", day-by-day lists, date filters, and report periods. Day boundaries are computed in Cairo time, then converted to UTC for the database query.
   - Egypt's summer time is handled by the `Africa/Cairo` time zone rules: if summer time is applied or cancelled, nothing in the code changes.
   - 10-minute windows are measured as a duration on the stored UTC times, so they are never affected by summer-time changes.
-- **Locale:** each user's language drives translations and RTL/LTR; the tablet resets to Arabic after Save/Cancel.
+- **Locale:** each user's language drives translations and RTL/LTR; the tablet resets to Arabic after Save/Cancel. **Added (2026-12-15, T-005):** a `SetLocale` middleware sets the app locale from the logged-in user's `users.locale` (the default `ar` otherwise). The language and theme are saved through their own Form Request → controller → service → repository path; on the tablet the language switch is temporary and belongs to the tablet layout (TDR-013). Changing one's own theme or language is not logged (TDR-011).
 
 ## 6. Code structure (decided)
 

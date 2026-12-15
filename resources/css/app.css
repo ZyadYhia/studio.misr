@@ -7,12 +7,36 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Design tokens (design-system.md §1, §4, §5). All values are defined here
+ * once, as shadcn/ui CSS variables (light on :root, dark on .dark) mapped to
+ * Tailwind classes with @theme inline. No colour or size is written in a
+ * component.
+ */
+
+/* Brand palette from the logo (DS-17): brand-500 is the exact logo red. */
 @theme {
+    --color-brand-50: oklch(97.1% 0.012 27.6);
+    --color-brand-100: oklch(93.6% 0.03 27.6);
+    --color-brand-200: oklch(88.5% 0.058 27.6);
+    --color-brand-300: oklch(80.8% 0.107 27.6);
+    --color-brand-400: oklch(70.4% 0.18 27.6);
+    --color-brand-500: oklch(61.5% 0.223 27.6);
+    --color-brand-600: oklch(57.5% 0.223 27.6);
+    --color-brand-700: oklch(50.5% 0.2 27.6);
+    --color-brand-800: oklch(44.4% 0.166 27.6);
+    --color-brand-900: oklch(39.6% 0.133 27.6);
+    --color-brand-950: oklch(25.8% 0.087 27.6);
+    --color-brand-orange: oklch(64.6% 0.205 34.3);
+
+    /* Arabic UI font first; English swaps the order below (DS-8, TDR-004). */
     --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
+        'Noto Sans Arabic', 'Noto Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
+}
 
+@theme inline {
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
     --radius-sm: calc(var(--radius) - 4px);
@@ -28,6 +52,9 @@
 
     --color-primary: var(--primary);
     --color-primary-foreground: var(--primary-foreground);
+
+    /* bg-brand: the exact logo red; the orange accent is bg-brand-orange (DS-17). */
+    --color-brand: var(--brand);
 
     --color-secondary: var(--secondary);
     --color-secondary-foreground: var(--secondary-foreground);
@@ -59,77 +86,154 @@
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-ring: var(--sidebar-ring);
+
+    /* Status colours (DS-13): bg-status-printed text-status-printed-foreground, … */
+    --color-status-printed: var(--status-printed);
+    --color-status-printed-foreground: var(--status-printed-foreground);
+    --color-status-not-printed: var(--status-not-printed);
+    --color-status-not-printed-foreground: var(--status-not-printed-foreground);
+    --color-status-waiting-photo-number: var(--status-waiting-photo-number);
+    --color-status-waiting-photo-number-foreground: var(
+        --status-waiting-photo-number-foreground
+    );
+    --color-status-duplicate-photo-number: var(--status-duplicate-photo-number);
+    --color-status-duplicate-photo-number-foreground: var(
+        --status-duplicate-photo-number-foreground
+    );
+    --color-status-locked-account: var(--status-locked-account);
+    --color-status-locked-account-foreground: var(
+        --status-locked-account-foreground
+    );
+    --color-status-failed-backup: var(--status-failed-backup);
+    --color-status-failed-backup-foreground: var(
+        --status-failed-backup-foreground
+    );
+
+    /* Control height and base text, PC vs tablet (DS-11): h-control, text-control. */
+    --spacing-control: var(--control-height);
+    --text-control: var(--control-text);
+    --text-control--line-height: var(--control-leading);
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --destructive-foreground: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.87 0 0);
+    --background: var(--color-white);
+    --foreground: var(--color-slate-900);
+    --card: var(--color-white);
+    --card-foreground: var(--color-slate-900);
+    --popover: var(--color-white);
+    --popover-foreground: var(--color-slate-900);
+    --primary: var(--color-brand-600);
+    --primary-foreground: var(--color-white);
+    --brand: var(--color-brand-500);
+    --brand-orange: var(--color-brand-orange);
+    --secondary: var(--color-slate-100);
+    --secondary-foreground: var(--color-slate-900);
+    --muted: var(--color-slate-100);
+    --muted-foreground: var(--color-slate-500);
+    --accent: var(--color-slate-100);
+    --accent-foreground: var(--color-slate-900);
+    --destructive: var(--color-red-700);
+    --destructive-foreground: var(--color-white);
+    --border: var(--color-slate-200);
+    --input: var(--color-slate-200);
+    --ring: var(--color-brand-500);
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.87 0 0);
+    --sidebar: var(--color-slate-50);
+    --sidebar-foreground: var(--color-slate-900);
+    --sidebar-primary: var(--color-brand-600);
+    --sidebar-primary-foreground: var(--color-white);
+    --sidebar-accent: var(--color-slate-100);
+    --sidebar-accent-foreground: var(--color-slate-900);
+    --sidebar-border: var(--color-slate-200);
+    --sidebar-ring: var(--color-brand-500);
+
+    --status-printed: var(--color-green-100);
+    --status-printed-foreground: var(--color-green-800);
+    --status-not-printed: var(--color-slate-100);
+    --status-not-printed-foreground: var(--color-slate-700);
+    --status-waiting-photo-number: var(--color-violet-100);
+    --status-waiting-photo-number-foreground: var(--color-violet-800);
+    --status-duplicate-photo-number: var(--color-amber-100);
+    --status-duplicate-photo-number-foreground: var(--color-amber-800);
+    --status-locked-account: var(--color-orange-100);
+    --status-locked-account-foreground: var(--color-orange-800);
+    --status-failed-backup: var(--color-red-100);
+    --status-failed-backup-foreground: var(--color-red-800);
+
+    /* PC screens: 40 px controls, 16 px base text (DS-11). */
+    --control-height: calc(var(--spacing) * 10);
+    --control-text: var(--text-base);
+    --control-leading: var(--text-base--line-height);
 }
 
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.145 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.145 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.985 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.396 0.141 25.723);
-    --destructive-foreground: oklch(0.637 0.237 25.331);
-    --border: oklch(0.269 0 0);
-    --input: oklch(0.269 0 0);
-    --ring: oklch(0.439 0 0);
+    --background: var(--color-slate-950);
+    --foreground: var(--color-slate-50);
+    --card: var(--color-slate-900);
+    --card-foreground: var(--color-slate-50);
+    --popover: var(--color-slate-900);
+    --popover-foreground: var(--color-slate-50);
+    --primary: var(--color-brand-600);
+    --primary-foreground: var(--color-white);
+    --brand: var(--color-brand-500);
+    --brand-orange: var(--color-brand-orange);
+    --secondary: var(--color-slate-800);
+    --secondary-foreground: var(--color-slate-50);
+    --muted: var(--color-slate-800);
+    --muted-foreground: var(--color-slate-400);
+    --accent: var(--color-slate-800);
+    --accent-foreground: var(--color-slate-50);
+    --destructive: var(--color-red-600);
+    --destructive-foreground: var(--color-white);
+    --border: var(--color-slate-800);
+    --input: var(--color-slate-800);
+    --ring: var(--color-brand-400);
     --chart-1: oklch(0.488 0.243 264.376);
     --chart-2: oklch(0.696 0.17 162.48);
     --chart-3: oklch(0.769 0.188 70.08);
     --chart-4: oklch(0.627 0.265 303.9);
     --chart-5: oklch(0.645 0.246 16.439);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.985 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(0.269 0 0);
-    --sidebar-ring: oklch(0.439 0 0);
+    --sidebar: var(--color-slate-900);
+    --sidebar-foreground: var(--color-slate-50);
+    --sidebar-primary: var(--color-brand-600);
+    --sidebar-primary-foreground: var(--color-white);
+    --sidebar-accent: var(--color-slate-800);
+    --sidebar-accent-foreground: var(--color-slate-50);
+    --sidebar-border: var(--color-slate-800);
+    --sidebar-ring: var(--color-brand-400);
+
+    --status-printed: var(--color-green-950);
+    --status-printed-foreground: var(--color-green-300);
+    --status-not-printed: var(--color-slate-800);
+    --status-not-printed-foreground: var(--color-slate-300);
+    --status-waiting-photo-number: var(--color-violet-950);
+    --status-waiting-photo-number-foreground: var(--color-violet-300);
+    --status-duplicate-photo-number: var(--color-amber-950);
+    --status-duplicate-photo-number-foreground: var(--color-amber-300);
+    --status-locked-account: var(--color-orange-950);
+    --status-locked-account-foreground: var(--color-orange-300);
+    --status-failed-backup: var(--color-red-950);
+    --status-failed-backup-foreground: var(--color-red-300);
+}
+
+/* The tablet layout ("عميل" customer form): 52 px controls, 18 px base text (DS-11). */
+.size-tablet {
+    --control-height: calc(var(--spacing) * 13);
+    --control-text: var(--text-lg);
+    --control-leading: var(--text-lg--line-height);
+}
+
+/* English UI font: Noto Sans first (DS-8). */
+:lang(en) {
+    --font-sans:
+        'Noto Sans', 'Noto Sans Arabic', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
 }
 
 @layer base {
@@ -138,6 +242,6 @@
     }
 
     body {
-        @apply bg-background text-foreground;
+        @apply bg-background text-control text-foreground;
     }
 }

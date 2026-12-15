@@ -55,7 +55,7 @@ None. Writes `entries` and, on the staff form, `photo_numbers` (schema.md).
 7. **Duplicate photo number today** (D2-3): if a photo number entered was already used today (Cairo day), show a warning; saving is still allowed.
 8. **Save** (D1-20, D1-21, D1-30, D1-31): the form clears immediately; message on the empty form for **5 seconds**: no photo number → "اتفضل للمصور"; with photo number → a simple thank-you (e.g. "شكرًا لك" / "Thank you"). Message texts live in the Laravel lang files (TDR-013).
 9. **Cancel** (D1-22): clears everything typed.
-10. **Tablet language** (D1-24, T-005): Arabic by default; the customer may switch to English for the session of that form; returns to Arabic after Save or Cancel; not saved to the account.
+10. **Tablet language** (D1-24, T-005): Arabic by default; the customer may switch to English for the session of that form; returns to Arabic after Save or Cancel; not saved to the account. **Added (2026-12-15):** the switch and the reset-to-Arabic call come from T-005's tablet layout; this form calls the reset after Save and after Cancel (TDR-013).
 11. Saving goes through Form Request → controller → `EntryService` (contract) → repositories (architecture.md §6); `created_by` = the logged-in user (the "عميل" account for tablet entries); `print_status` = not printed; `version` = 1.
 12. **Activity log** (D3-24): entry created (and photo numbers added) through `ActivityLogService`, inside the same transaction.
 13. **Live update** (TDR-018): broadcast "entry created" on the entries channel after commit, so the staff lists (T-011, T-012) update live.
