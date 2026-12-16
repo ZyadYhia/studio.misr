@@ -176,7 +176,7 @@ app/
 ## 7. Background work
 
 - **Scheduler:** Laravel's scheduler runs in **its own container** on the host (not a Windows scheduled task). Runs the daily backup at 14:00 Cairo time, with a catch-up run when the PC was off at that time (TDR-016). Restarted by every update (TDR-017 step 8).
-- **Real-time:** every change anywhere in the system fires a broadcast event after its transaction commits; Reverb pushes it to every screen showing that data, for users allowed to see it (TDR-018). Events are broadcast immediately during the request.
+- **Real-time:** every change anywhere in the system fires a broadcast event after its transaction commits; Reverb pushes it to every screen showing that data, for users allowed to see it (TDR-018). Events are broadcast immediately during the request. **Added (2026-12-16, T-007):** events carry no customer data, only the kind of change and record IDs; the page refetches with an Inertia partial reload through one project hook built on `@laravel/echo-react`, and that reload doesn't count as activity for the 30-minute session rule (PRD 03 D3-45).
 - **No queue worker** in the first version; can be added later if needed.
 
 ## 8. Environments

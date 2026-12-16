@@ -5,7 +5,7 @@
 | Status | To do |
 | Type | Feature |
 | Depends on | T-004 (reference slice), T-007 |
-| Related | T-004 (reference slice), T-010 and T-011 (use the prefixes) |
+| Related | T-004 (reference slice), T-007 (live-update test moved here), T-010 and T-011 (use the prefixes) |
 | References | PRD 00 D22; PRD 02 D2-16, D2-19, D2-22 – D2-24, D2-26, D2-38 – D2-40; PRD 03 permission table ("Manage system settings"); schema.md `photo_number_prefixes`, `photo_numbers`; TDR-006, TDR-011, TDR-018; architecture.md §4 "Settings", §5, §6 |
 
 ## WHAT — the problem
@@ -45,7 +45,7 @@ None. Writes `photo_number_prefixes`; `photo_numbers` is never touched (schema.m
 4b. **Who and limits** (D2-38, D2-39): only owner and super admin. **At least one prefix must always exist**: deleting the last prefix is refused (server-side, in the service, with a clear message). The default may be deleted while others exist; then there is no default until a new one is marked, and the dropdown opens with nothing selected.
 5. Validation in Form Requests: required and unique only; **no character or format restrictions** (D2-40).
 6. Every change logged through `ActivityLogService` ("settings changed", D3-24) and broadcast on the settings channel (T-007) so open screens (settings, and later the photo-number dropdowns) update live.
-7. Tests: Pest for add / change / remove / default rules, permission checks, activity rows, broadcast, and that old photo numbers are unchanged after a prefix change or removal; Playwright for managing prefixes.
+7. Tests: Pest for add / change / remove / default rules, permission checks, activity rows, broadcast, and that old photo numbers are unchanged after a prefix change or removal; Playwright for managing prefixes, and **(added 2026-12-16, moved from T-007)** the first live-update test: two browser sessions on the prefixes screen — a prefix added in one appears in the other without a reload.
 
 ## Decisions taken while planning
 
@@ -60,5 +60,9 @@ None.
 - [ ] Owner / super admin can add, change, remove prefixes and set the default; staff cannot — tested.
 - [ ] At least one prefix always exists (deleting the last one is refused); at most one default; deleting the default leaves no default until a new one is marked — tested.
 - [ ] Changing or removing a prefix never changes saved photo numbers — tested.
-- [ ] Changes are logged and update open screens live.
+- [ ] Changes are logged and update open screens live — tested with two browser sessions (Playwright, moved from T-007 on 2026-12-16).
 - [ ] Definition of Done (tasks/README.md) met.
+
+## Change log
+
+- **2026-12-16** — Took over the two-browser live-update Playwright test from T-007 (grooming of T-007): T-004's prefixes slice is read-only, so T-009 is the first task with a real change to broadcast (step 7). Specs: TDR-018; T-007 grooming log.
