@@ -6,7 +6,7 @@
 | Type | Feature |
 | Depends on | T-025 |
 | Related | T-012 (ready list) |
-| References | PRD 00 D9, D16; PRD 02 D2-33, D2-34; PRD 03 D3-13, permission table ("View printing report"); architecture.md §4 "Printing report", §5 (time); schema.md `print_events`; TDR-010, TDR-018 |
+| References | PRD 00 D9, D16; PRD 02 D2-33, D2-34, D2-45; PRD 03 D3-13, permission table ("View printing report"); architecture.md §4 "Printing report", §5 (time); schema.md `print_events`, `entries.created_at`; design-system.md DS-24; TDR-010, TDR-018 |
 
 ## WHAT — the problem
 
@@ -41,10 +41,10 @@ None. Reads `print_events` only, not `activity_log` (schema.md `print_events`).
 2. **Source** (schema.md): counts `print_events` rows with `action = printed`. Reads from this table, not from `activity_log`.
 3. **Period** (D16): a single day (today, yesterday, any day) or a range (e.g. last 7 days). Days are Cairo days, converted to UTC for the query (architecture.md §5).
 4. **Total** printed in the period; **per staff member** (main view), by `print_events.user_id`. Every printing counts, including reprints after a switch back to "not printed" (D2-34). With a shared staff account the count is for that account as a whole (D3-13).
-5. **Customer names (optional)** (D16): the owner can choose to also see the customer names that were printed in the period.
+5. **Customer names (optional)** (D16): the owner can choose to also see the customer names that were printed in the period. **Added 2026-12-16 (D16, PRD 02 D2-45):** the names list has a sort dropdown (DS-24) "الأحدث أولاً" / "الأقدم أولاً", newest first by default, ordered by when the entry's data was entered (`entries.created_at`); returns to newest first when the report is opened again.
 6. **Layers:** Form Request (period + permission) → controller → `PrintReportService` (contract) → `PrintEventRepository` aggregate queries; results as output DTOs.
 7. **Live updates** (TDR-018): when a print event happens, an open report refreshes.
-8. Tests: Pest for single day and range (Cairo boundaries, including a day crossing UTC midnight), totals, per-user counts with reprints, shared account, names on / off, permissions; Vitest for the period picker and the tables; Playwright for: staff marks entries printed → owner's report shows the new counts.
+8. Tests: Pest for single day and range (Cairo boundaries, including a day crossing UTC midnight), totals, per-user counts with reprints, shared account, names on / off, names order (newest first by default, oldest first when chosen), permissions; Vitest for the period picker and the tables; Playwright for: staff marks entries printed → owner's report shows the new counts.
 
 ## Decisions taken while planning
 
@@ -60,5 +60,11 @@ None.
 - [ ] Any single day or range, on Cairo days — tested.
 - [ ] Total and per-staff counts, reprints counted every time — tested.
 - [ ] Customer names shown only when the owner chooses — tested.
+- [ ] Customer names sort dropdown, newest first by default, by entry time — tested.
 - [ ] Report refreshes live on new print events — tested.
 - [ ] Definition of Done (tasks/README.md) met.
+
+## Change log
+
+- **2026-12-16** — Added the sort dropdown to the customer names list, newest first by default, by `entries.created_at` (step 5). Specs: PRD 00 D16; PRD 02 D2-45; design-system.md DS-24.
+

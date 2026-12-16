@@ -2,7 +2,8 @@
 
 | | |
 |---|---|
-| Status | v1.0 — business only, all questions settled (2026-12-09) |
+| Status | v1.1 — business only (2026-12-09); D1-32 – D1-37 added and D1-20, D1-21 changed 2026-12-16; all questions settled |
+| Last updated | 2026-12-16 |
 | Related | 00, 02, 03 |
 
 ## 1. Purpose
@@ -32,8 +33,8 @@ Capture once, and correctly, the text the customer wants printed under their pho
 | D1-17 | When a staff member enters data on a PC for a customer who has already been photographed, they can type the photo number in the same form. |
 | D1-18 | ~~The preview before saving appears for both: the customer on the tablet and the staff member on the PC.~~ **Removed (2026-12-11):** no caption preview — the studio owner doesn't want it. |
 | D1-19 | ~~Long text in the preview: each field stays on one line, and the font gets smaller to fit.~~ **Removed (2026-12-11):** no caption preview — the studio owner doesn't want it. |
-| D1-20 | After saving, the message depends on whether the entry has a photo number: **without** a photo number → "اتفضل للمصور"; **with** a photo number → a thank-you message. |
-| D1-21 | The tablet form clears for the next customer immediately when "حفظ" is pressed. The post-save message (D1-20) appears on the empty form, without blocking it. |
+| D1-20 | After saving, the message depends on whether the entry has a photo number: **without** a photo number → ~~"اتفضل للمصور"~~ **changed (2026-12-16):** a thank-you **plus** "اتفضل للمصور": **"شكرًا لك، اتفضل للمصور"** (English "Thank you, please go to the photographer."); **with** a photo number → a thank-you message (unchanged). Still two messages. Decided with the user on 2026-12-16. |
+| D1-21 | ~~The tablet form clears for the next customer immediately when "حفظ" is pressed.~~ **Changed (2026-12-16):** the form clears for the next customer immediately when **"تأكيد"** is pressed in the confirmation modal (D1-33, D1-34); pressing "حفظ" only opens the modal. The post-save message (D1-20) appears on the empty form, without blocking it. |
 | D1-22 | The form has a **Cancel (إلغاء)** button that clears everything typed, so the next customer gets an empty form. Unsaved data is cleared this way (by hand); no automatic clearing was requested. |
 | D1-23 | The tablet can open **only** the customer form page, nothing else in the system. This is done with a dedicated **Client (عميل)** user that has access to that page only (see PRD 03). |
 | D1-24 | Tablet screen language: Arabic by default; the customer can switch to English. It returns to Arabic automatically after Save or Cancel, ready for the next customer. (The caption text itself stays Arabic only.) |
@@ -44,7 +45,13 @@ Capture once, and correctly, the text the customer wants printed under their pho
 | D1-29 | **No maximum number of photos.** The number starts at 1. |
 | D1-30 | The thank-you message (D1-20) is a **simple thank-you**, no specific wording required (e.g. "شكرًا لك" / "Thank you"). |
 | D1-31 | The post-save message stays on screen for **5 seconds**. |
+| D1-32 | **Check banner (added 2026-12-16):** above the form there is a banner with the text **"برجاء التأكد من صحة البيانات المدخلة"** (English: **"Please make sure the data you entered is correct."**). It is shown in the page's language (Arabic or English, PRD 00 D21, D1-24). Style: a normal **information** banner (not a warning or an error), text in **bold**. It is always shown, on every customer-data entry screen (D1-36). |
+| D1-33 | **Confirmation modal before saving (added 2026-12-16):** pressing **"حفظ"** does not save straight away; it opens a confirmation modal showing a quick text summary of what was typed: **name**, **mobile number**, **"معلومة إضافية 1"**, **"معلومة إضافية 2"** (e.g. "الاسم: …", "معلومة إضافية 1: …"). This is a **text summary only**, not a picture of how the caption looks under the photo: the caption preview stays removed (D1-7, D1-18, D1-19). An optional field that was left empty is **not shown at all** in the modal. Nothing else (number of photos, photo number, prefix) is shown. |
+| D1-34 | **Modal buttons (added 2026-12-16):** **"تأكيد"** (English "Confirm") saves the entry; **"رجوع للتعديل"** (English "Back to edit") closes the modal without saving and keeps everything typed so it can be corrected. |
+| D1-35 | **Several photos, different caption per photo (added 2026-12-16):** the modal shows **each photo's data on its own** (photo 1, photo 2, …), each with its name, mobile and extra info, under the same empty-field rule (D1-33). |
+| D1-36 | **Where the banner and the modal appear (added 2026-12-16):** on **every screen where customer data is entered**: the customer form on the tablet ("عميل"), the customer form on the staff PC, and the screen for editing a saved entry (PRD 02 D2-10, D2-35). On the edit screen, "تأكيد" saves the changes. |
+| D1-37 | **Language (added 2026-12-16):** every text in the banner and the modal (labels, buttons) exists in Arabic and English and follows the page's language (PRD 00 D21). The caption data itself stays as typed (Arabic, D1-5). |
 
 ## 3. Open questions
 
-None. All customer-entry questions are settled.
+None. Q1-1 (2026-12-16, the post-save message) was answered on 2026-12-16 and recorded in D1-20.

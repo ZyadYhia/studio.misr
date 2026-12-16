@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-16 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -73,17 +73,17 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 
 | Module | What it does | Who | PRD |
 |---|---|---|---|
-| Customer entry | Form: mobile, name, extra 1, extra 2, number of photos, same/different caption, save, cancel. Staff version can include photo number(s). | عميل, staff, owner, super admin | 01 |
-| Waiting for photo number | List of entries still missing photo numbers; newest first; name, time, last 4 mobile digits; add photo numbers with prefix dropdown | staff+ | 02 D2-2, D2-12–D2-15 |
-| Ready for printing | Day-by-day list, oldest first, of entries with all photo numbers, each under the Cairo day it became ready (its last photo number) | staff+ | 02 D2-15, D2-18, D2-41 |
-| Search & copy | Search by photo number (contains, ignores prefix), name, mobile, date; today first + "show older"; copy button per field | staff+ | 02 D2-5–D2-7, D2-17, D2-20–D2-30 |
+| Customer entry | Form: mobile, name, extra 1, extra 2, number of photos, same/different caption, save, cancel. Staff version can include photo number(s). **Added (2026-12-16):** "check your data" info banner above the form; "حفظ" opens a confirmation modal (text summary: name, mobile, extra 1, extra 2, empty ones hidden; one block per photo) with "تأكيد" / "رجوع للتعديل" — the same on the edit screen | عميل, staff, owner, super admin | 01, D1-32 – D1-37 |
+| Waiting for photo number | List of entries still missing photo numbers; newest first by default, sort dropdown (2026-12-16); name, time, last 4 mobile digits; add photo numbers with prefix dropdown | staff+ | 02 D2-2, D2-12–D2-15 |
+| Ready for printing | Day-by-day list, oldest first by default with a sort dropdown (2026-12-16), of entries with all photo numbers, each under the Cairo day it became ready (its last photo number) | staff+ | 02 D2-15, D2-18, D2-41, D2-45 |
+| Search & copy | Search by photo number (contains, ignores prefix), name, mobile, date (**2026-12-16:** single day or range, quick picks today / yesterday / last 24 h / last 7 days); today first + "show older"; newest first by default with a sort dropdown (2026-12-16); copy button per field | staff+ | 02 D2-5–D2-7, D2-17, D2-20–D2-30, D2-45–D2-47 |
 | Print status | Printed / not printed (only entries with all photo numbers), can switch back; every printing counted | staff+ | 02 D2-9, D2-31–D2-34, D2-42 |
 | Editing | Staff: within 10 min of saving; owner: any data, any time; photo number correction rules (never removed); number of photos editable | staff+, owner | 00 D10, 02 D2-4, D2-35, D2-43, D2-44 |
-| Printing report | Totals and per staff member, optional customer names, any day or range | owner, super admin | 00 D16 |
+| Printing report | Totals and per staff member, optional customer names (sort dropdown, newest first by default, 2026-12-16), any day or range | owner, super admin | 00 D16, 02 D2-45 |
 | Settings | Photo number prefixes, one default | owner, super admin | 02 D2-19, D2-22–D2-26 |
 | Accounts | Create/disable staff and owner accounts, reset PINs | owner, super admin | 03 |
 | Roles & permissions | Create roles from existing permissions; edit owner / staff / later roles; rename, remove unused; assign roles on accounts | super admin | 03 D3-9, D3-37–D3-40 |
-| Activity history | View every recorded action; newest first, 50 per page; filters by user, action, date, photo number; per-entry link | owner, super admin | 03 D3-23, D3-24, D3-36 |
+| Activity history | View every recorded action; newest first by default with a sort dropdown (2026-12-16), 50 per page; filters by user, action, date, photo number; per-entry link | owner, super admin | 03 D3-23, D3-24, D3-36, 02 D2-45 |
 | Auth | Name dropdown (super admin hidden) + PIN / password, session rules per role | everyone | 03 D3-16–D3-22 |
 | Backups | Daily backup at 14:00 Cairo with catch-up; failed-backup banner on every page | system; notice to "See backup status" (owner, super admin) | TDR-016, 03 D3-42 |
 | Maintenance | Arabic maintenance message (with one English line) during updates | system | TDR-017 |

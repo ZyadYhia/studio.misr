@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.1 — logo received and brand colours taken from it (2026-12-12); a high-resolution logo file is still wanted (§6) |
-| Last updated | 2026-12-15 |
+| Last updated | 2026-12-16 |
 
 ## 1. Tools (decided)
 
@@ -53,6 +53,9 @@ The design system is **only** expressed through these two tools, in their own co
 | DS-19 | **Logo in dark mode:** the same logo file is used. It is checked on the dark background (slate-950); only if a part of it can't be seen is it placed on a small light rounded badge in dark mode. Decided with the user on 2026-12-12 (T-022). |
 | DS-20 | **Favicon:** made from the studio logo and bundled locally. Decided with the user on 2026-12-12 (T-022). |
 | DS-21 | **Where the switches live:** the light/dark toggle and the language switch are in the **user menu** on PC screens and in the **tablet layout's header** on the "عميل" customer form (DS-9). The starter kit's separate appearance settings page is removed. Decided with the user on 2026-12-15 (T-005). |
+| DS-22 | **Information banner (added 2026-12-16, PRD 01 D1-32):** the "برجاء التأكد من صحة البيانات المدخلة" banner above the customer-data forms is shadcn/ui's **Alert** in its default (neutral) variant with lucide-react's `Info` icon, **bold** text (`font-bold`), full form width, logical classes only. It is not a status colour (DS-13) and never uses the warning (amber) or destructive (red) styles. On the tablet it follows the tablet sizes (DS-11). |
+| DS-23 | **Data confirmation modal (added 2026-12-16, PRD 01 D1-33 – D1-35):** shadcn/ui's **AlertDialog**. Content: one label / value line per filled field (empty ones hidden); with a different caption per photo, one block per photo titled with the photo's number in order (1, 2, …). Buttons: **"تأكيد"** as the primary (solid red) action and **"رجوع للتعديل"** as the secondary (outline) action; on the tablet both follow DS-11 sizes. It shows plain text only, no caption-on-photo rendering, so no caption font is needed (DS-4 stays removed). |
+| DS-24 | **Sort dropdown (added 2026-12-16, PRD 02 D2-45):** shadcn/ui's **Select** placed with the filters of each list / report, with the two choices "الأحدث أولاً" / "الأقدم أولاً" (lucide-react `ArrowDownUp` icon in the trigger). Same control on every screen that has it. |
 | DS-4 | ~~Caption preview font~~ **Removed (2026-12-11):** there is no caption preview (PRD 01 D1-7), so no caption font is needed. |
 
 ## 3. Screens and devices it must serve
