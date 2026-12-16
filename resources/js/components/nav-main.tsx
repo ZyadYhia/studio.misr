@@ -1,4 +1,5 @@
 import { Link } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 import {
     SidebarGroup,
     SidebarGroupLabel,
@@ -7,30 +8,46 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import type { NavItem } from '@/types';
+import type { MenuGroup } from '@/lib/navigation';
 
-export function NavMain({ items }: { items: NavItem[] }) {
+/** The sidebar's groups and items, translated (design-system.md DS-25). */
+export function NavMain({ groups }: { groups: MenuGroup[] }) {
+    const { t } = useTranslation();
     const { isCurrentUrl } = useCurrentUrl();
 
-    return (
-        <SidebarGroup className="px-2 py-0">
-            <SidebarGroupLabel>Platform</SidebarGroupLabel>
+    return groups.map((group) => (
+        <SidebarGroup
+            key={group.label}
+            className="px-2 py-0"
+            data-test={`nav-group-${group.label}`}
+        >
+            <SidebarGroupLabel>
+                {t(`navigation.groups.${group.label}`)}
+            </SidebarGroupLabel>
             <SidebarMenu>
-                {items.map((item) => (
-                    <SidebarMenuItem key={item.title}>
-                        <SidebarMenuButton
-                            asChild
-                            isActive={isCurrentUrl(item.href)}
-                            tooltip={{ children: item.title }}
-                        >
-                            <Link href={item.href} prefetch>
-                                {item.icon && <item.icon />}
-                                <span>{item.title}</span>
-                            </Link>
-                        </SidebarMenuButton>
-                    </SidebarMenuItem>
-                ))}
+                {group.items.map((item) => {
+                    const label = t(`navigation.screens.${item.label}`);
+
+                    return (
+                        <SidebarMenuItem key={item.screen}>
+                            <SidebarMenuButton
+                                asChild
+                                isActive={isCurrentUrl(item.href)}
+                                tooltip={{ children: label }}
+                            >
+                                <Link
+                                    href={item.href}
+                                    prefetch
+                                    data-test={`nav-${item.screen}`}
+                                >
+                                    <item.icon />
+                                    <span>{label}</span>
+                                </Link>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    );
+                })}
             </SidebarMenu>
         </SidebarGroup>
-    );
+    ));
 }

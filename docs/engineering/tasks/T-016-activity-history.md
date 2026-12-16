@@ -60,6 +60,8 @@ None. Reads `activity_log` (schema.md).
    - Vitest: row rendering in Arabic (RTL) and English (LTR), old / new value display.
    - Playwright: staff edits an entry → owner opens the history and sees the edit with old and new values; staff can't open the history.
 
+**Added (2026-12-17, T-021):** the route `/activity` (name `activity.index`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
+
 ## Decisions taken while planning
 
 Open questions answered with the user on 2026-12-12 and recorded in the specs:

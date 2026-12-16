@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Navigation\Navigation;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -44,11 +45,30 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user,
             ],
+            // The sidebar items, the landing page and whether this is the
+            // "عميل" tablet account (PRD 03 D3-41, design-system.md DS-25).
+            // Read on every request, so a permission change shows on the
+            // next page load (T-017).
+            'navigation' => $user instanceof User ? $this->navigation($user) : null,
             // The language and light/dark choice drive <html lang dir class>,
             // i18next and the theme (TDR-013, design-system.md DS-6, DS-7).
             'locale' => app()->getLocale(),
             'theme' => $user instanceof User ? $user->theme?->value : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * @return array{screens: list<string>, home: string|null, tablet: bool}
+     */
+    private function navigation(User $user): array
+    {
+        $navigation = app(Navigation::class);
+
+        return [
+            'screens' => array_map(fn ($screen) => $screen->value, $navigation->screens($user)),
+            'home' => $navigation->landingUrl($user),
+            'tablet' => $navigation->isTabletOnly($user),
         ];
     }
 }

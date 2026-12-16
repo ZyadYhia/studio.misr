@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -87,7 +87,23 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Auth | Name dropdown (super admin hidden) + PIN / password, session rules per role | everyone | 03 D3-16–D3-22 |
 | Backups | Daily backup at 14:00 Cairo with catch-up; failed-backup banner on every page | system; notice to "See backup status" (owner, super admin) | TDR-016, 03 D3-42 |
 | Maintenance | Arabic maintenance message (with one English line) during updates | system | TDR-017 |
-| Navigation | Collapsible sidebar by permission; landing page per role | everyone except عميل | 03 D3-41, DS-18 |
+| Navigation | Collapsible sidebar by permission, in two groups (DS-25); landing page per role; 403 page inside the shell; "عميل" kept on the customer form | everyone except عميل | 03 D3-41, DS-18, DS-25 |
+
+**Screen URLs (decided with the user on 2026-12-17, T-021).** T-021 registers each screen's route with its permission check and a placeholder page; the feature task replaces the placeholder and keeps the URL and route name:
+
+| Screen | URL | Route name | Permission | Task |
+|---|---|---|---|---|
+| Customer entry (tablet and staff PC, one URL; the layout follows the user) | `/entries/create` | `entries.create` | `entries.create` | T-010 |
+| Waiting for photo number | `/entries/waiting` | `entries.waiting` | `photo_numbers.add` | T-011 |
+| Ready for printing | `/entries/ready` | `entries.ready` | `entries.mark_printed` | T-012 |
+| Search | `/search` | `search.index` | `entries.search` | T-013 |
+| Printing report | `/reports/printing` | `reports.printing` | `reports.printing.view` | T-015 |
+| Activity history | `/activity` | `activity.index` | `activity_log.view` | T-016 |
+| Settings (prefixes) | `/settings/photo-number-prefixes` | `photo-number-prefixes.index` | `settings.manage` | T-009 |
+| Accounts | `/accounts` | `accounts.index` | `accounts.staff.manage` | T-008 |
+| Roles & permissions | `/roles` | `roles.index` | `roles.manage` | T-017 |
+
+Until its feature task is built, a placeholder route checks its permission with Laravel's `can:` route middleware (it has no input and no controller); the feature task moves the check into its Form Request and policy (§6). A URL that matches no page gives a 404, except for "عميل", who is sent back to the customer form. `/` sends a logged-in user to their landing page (D3-41) and a guest to the login page; the starter kit's welcome and `/dashboard` pages are removed (T-021).
 
 ## 5. Cross-cutting rules (enforced on the server, not only in the UI)
 

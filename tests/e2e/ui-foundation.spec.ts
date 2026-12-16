@@ -18,7 +18,7 @@ async function logIn(page: Page): Promise<void> {
     await page.locator('#username').fill('test');
     await page.locator('#password').fill('password');
     await page.locator('[data-test="login-button"]').click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/reports\/printing$/);
 }
 
 async function choose(page: Page, control: string): Promise<void> {
@@ -70,7 +70,7 @@ test.beforeAll(async ({ browser }) => {
 test.beforeEach(async ({ page }) => {
     await hideHerdWidget(page);
     await page.context().addCookies(session);
-    await page.goto('/dashboard');
+    await page.goto('/reports/printing');
 });
 
 test.afterAll(async ({ browser }) => {
@@ -78,7 +78,7 @@ test.afterAll(async ({ browser }) => {
 
     await hideHerdWidget(page);
     await page.context().addCookies(session);
-    await page.goto('/dashboard');
+    await page.goto('/reports/printing');
     await choose(page, 'language-ar');
     await choose(page, 'theme-device');
     await page.close();

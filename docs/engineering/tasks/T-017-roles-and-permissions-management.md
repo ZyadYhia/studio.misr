@@ -56,6 +56,8 @@ None. Writes the spatie tables `roles`, `permissions`, `role_has_permissions` (s
 10. **Live updates** (TDR-018): open roles screens refresh; users whose permissions changed get the new menu on their next reload.
 11. Tests: Pest for access (super admin only), create role, change permissions, owner / staff editable, super admin and "عميل" roles protected, rename, remove only when unused, role assignment on the accounts screen (super admin only), permission cache cleared, activity rows, broadcasts; Vitest for the permissions checklist; Playwright for: super admin creates a role with some permissions → a user with that role can open only those screens.
 
+**Added (2026-12-17, T-021):** the route `/roles` (name `roles.index`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
+
 ## Decisions taken while planning
 
 Open questions answered with the user on 2026-12-12 and recorded in the specs:

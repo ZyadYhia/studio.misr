@@ -55,13 +55,13 @@ test('staff pick their name, log in with a PIN and log out', async ({
     await page.locator('[data-test="username-select"]').click();
     await page.getByRole('option', { name: 'Test Staff' }).click();
     await submit(page, '1234');
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/entries\/waiting$/);
 
     await page.locator('[data-test="sidebar-menu-button"]').click();
     await page.locator('[data-test="logout-button"]').click();
-    await expect(page).not.toHaveURL(/\/dashboard$/);
+    await expect(page).not.toHaveURL(/\/entries\/waiting$/);
 
-    await page.goto('/dashboard');
+    await page.goto('/entries/waiting');
     await expect(page).toHaveURL(/\/login$/);
 });
 
@@ -71,7 +71,7 @@ test('a typed username logs in too', async ({ page }) => {
     await typeUsername(page, 'test-staff');
     await submit(page, '1234');
 
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/entries\/waiting$/);
 });
 
 test('a wrong PIN is refused', async ({ page }) => {
@@ -85,7 +85,7 @@ test('a wrong PIN is refused', async ({ page }) => {
 
     // A right PIN resets the count again.
     await submit(page, '1234');
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(/\/entries\/waiting$/);
 });
 
 test('5 wrong PINs lock the account for 3 minutes', async ({ page }) => {

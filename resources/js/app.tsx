@@ -1,8 +1,10 @@
+import type { SharedPageProps } from '@inertiajs/core';
 import { createInertiaApp } from '@inertiajs/react';
 import { AppProviders } from '@/components/app-providers';
 import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
+import TabletLayout from '@/layouts/tablet-layout';
 import '@/lib/i18n';
 import { followServerPreferences } from '@/lib/server-preferences';
 import { initializeTheme } from '@/lib/theme';
@@ -11,10 +13,12 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
-    layout: (name) => {
+    layout: (name, page) => {
         switch (true) {
-            case name === 'welcome':
-                return null;
+            // The "عميل" tablet account has no navigation (PRD 01 D1-23).
+            case (page.props as Partial<SharedPageProps>).navigation?.tablet ===
+                true:
+                return TabletLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

@@ -59,7 +59,7 @@ it('does not create the test owner in production', function () {
 
     seed(DatabaseSeeder::class);
 
-    expect(User::query()->whereIn('username', ['test', 'test-staff', 'test-lock'])->exists())->toBeFalse();
+    expect(User::query()->whereIn('username', ['test', 'test-staff', 'test-lock', 'test-admin', 'test-tablet'])->exists())->toBeFalse();
 });
 
 it('never changes an existing account when it runs again', function () {
@@ -68,7 +68,8 @@ it('never changes an existing account when it runs again', function () {
 
     seed(DatabaseSeeder::class);
 
-    expect(User::query()->count())->toBe(5)
+    // The super admin, "عميل" and the 5 local test accounts (T-006, T-021).
+    expect(User::query()->count())->toBe(7)
         ->and(Hash::check('2468', (string) User::query()->where('username', 'tablet')->sole()->pin))->toBeTrue();
 });
 

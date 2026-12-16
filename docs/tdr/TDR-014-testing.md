@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 (updated 2026-12-16: manual tests by the user, T-029) |
+| Date | 2026-12-09 (updated 2026-12-16: manual tests by the user, T-029; 2026-12-17: navigation flow, T-021) |
 
 ## Decision
 
@@ -16,7 +16,8 @@ All tools at their latest compatible versions (TDR-001).
   - staff assigns photo number(s) from the waiting list (prefix dropdown, 10-minute correction),
   - search by photo number / name / mobile, copy buttons, mark printed / not printed,
   - login with PIN, 5 wrong attempts → 3-minute lock,
-  - owner report and edit history visible only to owner / super admin.
+  - owner report and edit history visible only to owner / super admin,
+  - **added (2026-12-17, T-021):** each role (staff, studio owner, super admin, "عميل") lands on its page after login and sees only its sidebar items; the 403 page; the sidebar on the start side in RTL and LTR.
 
 ## Consequences
 

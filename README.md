@@ -24,6 +24,26 @@ The app runs on Herd at `https://studio-misr.test` (`herd link studio-misr && he
 npx playwright install chromium
 ```
 
+### Accounts for development and the end-to-end tests
+
+`composer setup` doesn't seed the database. Fill the first-account keys in `.env` (`SUPER_ADMIN_NAME`, `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD`, `CLIENT_USERNAME`, `CLIENT_PIN`; the seeder stops if one is missing), then run:
+
+```bash
+php artisan db:seed
+```
+
+It creates the roles and permissions, the first super admin and "عميل" accounts, and, in `local` / `testing` only, the test accounts Playwright logs in with (TDR-009):
+
+| Username      | Role         | Login                            |
+| ------------- | ------------ | -------------------------------- |
+| `test`        | studio owner | password                         |
+| `test-admin`  | super admin  | password                         |
+| `test-staff`  | staff        | PIN                              |
+| `test-lock`   | staff        | PIN (locked by the lockout test) |
+| `test-tablet` | "عميل"       | PIN                              |
+
+The test password and PIN are in `database/seeders/DatabaseSeeder.php`. After login each account lands on its own page (PRD 03 D3-41); `/` always leads there.
+
 ### Day to day
 
 | Command                  | What it does                                                                                                                                   |

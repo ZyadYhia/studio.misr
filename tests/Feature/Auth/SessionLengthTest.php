@@ -32,10 +32,10 @@ it('keeps sessions for 10 years by default', function () {
 it('logs the super admin and the studio owner out after 30 idle minutes', function (Role $role) {
     $user = User::factory()->create()->assignRole($role);
 
-    actingAs($user)->get(route('dashboard'))->assertOk();
+    actingAs($user)->get(route('reports.printing'))->assertOk();
     travel(30)->minutes();
 
-    get(route('dashboard'))->assertRedirect(route('login'));
+    get(route('reports.printing'))->assertRedirect(route('login'));
 
     assertGuest();
     expect(Activity::query()->where('event', 'auth.logged_out')->sole()->causer?->is($user))->toBeTrue();
@@ -44,11 +44,11 @@ it('logs the super admin and the studio owner out after 30 idle minutes', functi
 it('keeps the super admin and the studio owner in while they keep using the app', function (Role $role) {
     $user = User::factory()->create()->assignRole($role);
 
-    actingAs($user)->get(route('dashboard'))->assertOk();
+    actingAs($user)->get(route('reports.printing'))->assertOk();
 
     foreach (range(1, 3) as $step) {
         travel(29)->minutes();
-        get(route('dashboard'))->assertOk();
+        get(route('reports.printing'))->assertOk();
     }
 
     assertAuthenticatedAs($user);
@@ -58,9 +58,11 @@ it('never logs staff, "عميل" or a role created later out', function (string 
     RoleModel::findOrCreate('reception');
     $user = User::factory()->create()->assignRole($role);
 
-    actingAs($user)->get(route('dashboard'))->assertOk();
+    // "/" answers a logged-in user with their landing page (or the 403 page
+    // for a role with no screen) and a guest with the login page.
+    expect(actingAs($user)->get(route('home'))->headers->get('Location'))->not->toBe(route('login'));
     travel(400)->days();
 
-    get(route('dashboard'))->assertOk();
+    expect(get(route('home'))->headers->get('Location'))->not->toBe(route('login'));
     assertAuthenticatedAs($user);
 })->with([Role::Staff->value, Role::Client->value, 'reception']);

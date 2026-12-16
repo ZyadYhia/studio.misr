@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 |
+| Date | 2026-12-09 (updated 2026-12-17: starter-kit pages removed, T-021) |
 
 ## Decision
 
@@ -21,4 +21,5 @@
 ## Consequences
 
 - The starter kit's auth features don't all match the PRDs (no public registration, PIN login, no email). What to keep, disable or replace is decided in TDR-009.
+- **Added (2026-12-17, T-021):** the starter kit's welcome page, `/dashboard` page, top-header layout and its sample sidebar links are removed; its collapsible sidebar shell is kept as the PC navigation (design-system.md DS-18, DS-25). `/` sends each user to their landing page (PRD 03 D3-41).
 - Per the docs, when a Fortify feature is disabled its route references must also be removed from the frontend, or the Vite build fails (Wayfinder).

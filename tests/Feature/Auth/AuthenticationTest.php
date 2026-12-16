@@ -66,7 +66,7 @@ describe('logging in', function () {
     it('logs staff in with a 4-digit PIN', function () {
         $staff = User::factory()->create(['username' => 'mona'])->assignRole(Role::Staff);
 
-        logIn('mona', '1234')->assertRedirect(route('dashboard', absolute: false));
+        logIn('mona', '1234')->assertRedirect(route('home', absolute: false));
 
         assertAuthenticatedAs($staff);
     });
@@ -74,7 +74,7 @@ describe('logging in', function () {
     it('logs the "عميل" account in with a PIN', function () {
         $client = User::factory()->create(['username' => 'tablet'])->assignRole(Role::Client);
 
-        logIn('tablet', '1234')->assertRedirect(route('dashboard', absolute: false));
+        logIn('tablet', '1234')->assertRedirect(route('home', absolute: false));
 
         assertAuthenticatedAs($client);
     });
@@ -82,7 +82,7 @@ describe('logging in', function () {
     it('logs an owner or super admin in with their password', function (Role $role) {
         $user = User::factory()->withPassword()->create(['username' => 'boss'])->assignRole($role);
 
-        logIn('boss', 'password')->assertRedirect(route('dashboard', absolute: false));
+        logIn('boss', 'password')->assertRedirect(route('home', absolute: false));
 
         assertAuthenticatedAs($user);
     })->with([Role::StudioOwner, Role::SuperAdmin]);

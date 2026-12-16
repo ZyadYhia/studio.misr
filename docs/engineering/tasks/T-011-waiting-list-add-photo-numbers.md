@@ -53,6 +53,8 @@ None. Writes `photo_numbers`; reads `entries` and `photo_number_prefixes` (schem
 10. **Live updates** (TDR-018): broadcast after commit on the entries channel, so the waiting list, the ready list and search update on every staff screen. Broadcast errors are caught and logged.
 11. Tests: Pest for the list query (all days, order both ways via the sort parameter, default newest first, row content, count), filtering, prefix handling (default / no default), number saved as typed, duplicate-today warning across Cairo day boundaries, the cap at `photos_expected`, moving to "ready" only when complete, permissions ("عميل" refused), activity rows, broadcasts; Vitest for the list and the add-number form; Playwright for: customer saves on the tablet → entry appears live on the staff list → staff adds the number → entry leaves the list.
 
+**Added (2026-12-17, T-021):** the route `/entries/waiting` (name `entries.waiting`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
+
 ## Decisions taken while planning
 
 None. Every rule in this task comes from the referenced specs.
