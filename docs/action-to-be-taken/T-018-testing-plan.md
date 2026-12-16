@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Open — to be done by the user |
-| Task | [T-018](../engineering/tasks/T-018-daily-backups.md) (In progress until test 1 passes) |
+| Task | [T-018](../engineering/tasks/T-018-daily-backups.md) (Done); tracked in [T-029](../engineering/tasks/T-029-manual-testing-by-the-user.md) |
 | References | TDR-016; TDR-011; [restore.md](../engineering/restore.md); architecture.md §7 |
 | Written | 2026-12-16 |
 
@@ -13,9 +13,9 @@ The automated checks already pass (`composer check`, `npm run build`, `npm run t
 
 Expected while the Google keys in `.env` are empty: every run says **"Backup failed"** because the upload can't happen, and the local copy is still made. This is correct.
 
-## 1. Restore from a backup (required to close T-018)
+## 1. Restore from a backup
 
-The acceptance criterion "the restore procedure … was tested once in development".
+Moved out of T-018's acceptance criteria on 2026-12-16 (TDR-016: restore tested before go-live).
 
 | # | Step | Expected |
 |---|---|---|
@@ -26,7 +26,7 @@ The acceptance criterion "the restore procedure … was tested once in developme
 | 1.5 | Open the app and log in. | The change from 1.1 is there; the change from 1.3 is gone. |
 | 1.6 | Note any step in restore.md that was unclear or wrong. | Tell Claude, so restore.md is corrected. |
 
-**Pass:** 1.4 and 1.5 as expected → T-018 can be marked Done.
+**Pass:** 1.4 and 1.5 as expected → tick it in T-029.
 
 ## 2. The backup command and its result
 

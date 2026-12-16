@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | Written 2026-12-16 (T-018); test in development pending (by the user); test on the studio host in T-019 |
+| Status | Written 2026-12-16 (T-018); test in development by the user, tracked in T-029; test on the studio host in T-019 |
 | References | TDR-016 (backups, restore tested before go-live); TDR-006 (SQLite file, WAL); TDR-017 (rollback after a failed update) |
 
 A backup is a zip named after the time it was made in UTC (`2026-12-16-12-00-00.zip` = 14:00 Cairo time). It holds one file, `database.sqlite`: a complete copy of the database made with SQLite's `VACUUM INTO` (TDR-016). Restoring is replacing the app's database file with that file.

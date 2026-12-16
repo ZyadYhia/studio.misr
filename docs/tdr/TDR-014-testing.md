@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 |
+| Date | 2026-12-09 (updated 2026-12-16: manual tests by the user, T-029) |
 
 ## Decision
 
@@ -25,6 +25,8 @@ All tools at their latest compatible versions (TDR-001).
 - **Added (2026-12-13):** Pest, Vitest and Playwright also run in CI on every pull request and push to `main` (`Tests` and `E2E` jobs, required to merge). In CI, Playwright runs against `php artisan serve` on `http://localhost:8000` (a secure context, so the clipboard works) (TDR-019, T-027).
 
 - **Added (2026-12-15, T-005, decided with the user):** visual checks across light/dark × ar/en use **assertions plus attached screenshots**, not pixel baselines: Playwright asserts `dir`, `lang`, the `.dark` class, the computed font family and background colour, and attaches a screenshot to the report for a person to look at. Pixel baselines taken on macOS would never match CI's Ubuntu E2E job (TDR-019).
+
+- **Manual tests by the user (added 2026-12-16, T-018 / T-029, decided with the user):** a check that only a person can do by hand (e.g. restoring a backup, a real upload to the owner's Google Drive) is not left inside the task that built the feature. The task is closed when its automated checks pass, and the manual test is written as a testing plan in `docs/action-to-be-taken/` and listed in **T-029**, the single task that tracks every manual test the user still has to do.
 
 ## Open points
 

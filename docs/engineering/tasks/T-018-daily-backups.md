@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-003, T-004 |
 | Related | T-019 (scheduler container, restore on the host), T-020 (calls the backup before an update), T-026 (failed-backup notice, reads the result written here) |
@@ -73,7 +73,7 @@ Decided while building:
 - **Decided while building (2026-12-16, with the user):** the command is `php artisan backup:database`; with `--scheduled` it runs only when due (step 6). Recorded in TDR-016 and architecture.md §7.
 - **Decided while building (2026-12-16, with the user):** activity actions `backup.failed` (no copy made) and `backup.upload_failed` (local copy made, upload failed) (step 8). Recorded in TDR-011.
 - **Decided while building (2026-12-16, with the user):** no real Google Drive upload is tried in this task; Pest tests use a fake disk. The first real upload is checked when the owner's credentials are set (T-019).
-- **Decided while building (2026-12-16, with the user):** the restore procedure is tested in development by the user, following the written steps.
+- **Decided while building (2026-12-16, with the user):** the restore procedure is tested in development by the user, following the written steps. **Changed (2026-12-16):** T-018 is closed; the restore test and the other manual tests moved to **T-029** ([testing plan](../../action-to-be-taken/T-018-testing-plan.md)) (TDR-014).
 - **Decided while building (2026-12-16, with the user):** classes that extend spatie/laravel-backup (the 30-day cleanup strategy `KeepRecentBackups`) live in a new `app/Backup/` folder, not in `app/Services/` (whose classes must all be services). Recorded in architecture.md §6.
 
 ## Open questions (answer before starting)
@@ -88,6 +88,6 @@ None. All answered on 2026-12-12 (see above).
 - [x] `system_status.last_backup` records every result (status, time, pending upload, error) — tested.
 - [x] A failed backup is in the activity log (`backup.failed`, `backup.upload_failed`) — tested.
 - [x] One backup command exists for the schedule and the update flow (`backup:database`, `--scheduled`) — tested.
-- [ ] The restore procedure is documented and was tested once in development.
+- [x] The restore procedure is documented (`docs/engineering/restore.md`). ~~… and was tested once in development.~~ **Changed (2026-12-16, with the user):** the test in development moved to T-029.
 - [x] No Google credentials in git (only empty keys in `.env.example`) — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Definition of Done (tasks/README.md) met: `composer check`, `npm run build` and `npm run test:e2e` passed on 2026-12-16.

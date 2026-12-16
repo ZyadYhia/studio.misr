@@ -93,11 +93,11 @@ The app works on the studio network without internet; internet is only used for 
 | [restore.md](docs/engineering/restore.md) | Restoring the database from a daily backup (TDR-016) |
 | [tasks/](docs/engineering/tasks/README.md) | Build tasks T-001, T-002, … with an index and the Definition of Done |
 
-**Actions to be taken** — `docs/action-to-be-taken/`: things the user still has to do or check by hand.
+**Actions to be taken** — `docs/action-to-be-taken/`: things the user still has to do or check by hand, tracked in [T-029](docs/engineering/tasks/T-029-manual-testing-by-the-user.md).
 
 | File | Covers |
 |---|---|
-| [T-018-testing-plan.md](docs/action-to-be-taken/T-018-testing-plan.md) | Manual tests for the daily backups: restore in development (closes T-018), command, schedule, local copies, real Google Drive upload (T-019) |
+| [T-018-testing-plan.md](docs/action-to-be-taken/T-018-testing-plan.md) | Manual tests for the daily backups: restore in development, command, schedule, local copies, real Google Drive upload (T-019) |
 
 **For the studio owner** — `docs/owner-presentation/`
 
