@@ -35,11 +35,17 @@ it('shows the prefixes to users who manage settings, default first, as DTOs', fu
             ->where('prefixes.1.value', 'DSC_'));
 })->with([Role::SuperAdmin, Role::StudioOwner]);
 
-it('refuses users without the settings permission', function (Role $role) {
-    actingAs(User::factory()->create()->assignRole($role))
+it('refuses users without the settings permission', function () {
+    actingAs(User::factory()->create()->assignRole(Role::Staff))
         ->get(route('photo-number-prefixes.index'))
         ->assertForbidden();
-})->with([Role::Staff, Role::Client]);
+});
+
+it('sends "عميل" back to the customer form (T-021)', function () {
+    actingAs(User::factory()->create()->assignRole(Role::Client))
+        ->get(route('photo-number-prefixes.index'))
+        ->assertRedirect(route('entries.create'));
+});
 
 it('sends guests to the login page', function () {
     get(route('photo-number-prefixes.index'))->assertRedirect(route('login'));

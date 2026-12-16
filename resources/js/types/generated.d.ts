@@ -31,6 +31,7 @@ export type Permission = 'entries.create' | 'photo_numbers.add' | 'photo_numbers
 export type PrintAction = 'printed' | 'unprinted';
 export type PrintStatus = 'not_printed' | 'printed';
 export type Role = 'super_admin' | 'studio_owner' | 'staff' | 'client';
+export type Screen = 'entries.create' | 'entries.waiting' | 'entries.ready' | 'search.index' | 'reports.printing' | 'activity.index' | 'photo-number-prefixes.index' | 'accounts.index' | 'roles.index';
 export type Theme = 'light' | 'dark';
 }
 }

@@ -81,7 +81,7 @@ The app works on the studio network without internet; internet is only used for 
 | [02-staff-workflow.md](docs/prd/02-staff-workflow.md) | Photo numbers and prefixes, waiting / ready lists, search, copy, print status, owner edits |
 | [03-roles-and-permissions.md](docs/prd/03-roles-and-permissions.md) | Super admin, studio owner, staff, "عميل" tablet account, login rules, permission table |
 
-**Technical decisions** — [`docs/tdr/`](docs/tdr/README.md): 18 TDRs with an index.
+**Technical decisions** — [`docs/tdr/`](docs/tdr/README.md): 19 TDRs with an index.
 
 **Engineering** — `docs/engineering/`
 
@@ -93,11 +93,12 @@ The app works on the studio network without internet; internet is only used for 
 | [restore.md](docs/engineering/restore.md) | Restoring the database from a daily backup (TDR-016) |
 | [tasks/](docs/engineering/tasks/README.md) | Build tasks T-001, T-002, … with an index and the Definition of Done |
 
-**Actions to be taken** — `docs/action-to-be-taken/`: things the user still has to do or check by hand, tracked in [T-029](docs/engineering/tasks/T-029-manual-testing-by-the-user.md).
+**Actions to be taken** — `docs/action-to-be-taken/`: things the user still has to do or check by hand (manual tests are tracked in [T-029](docs/engineering/tasks/T-029-manual-testing-by-the-user.md)), and tasks to groom.
 
 | File | Covers |
 |---|---|
 | [T-018-testing-plan.md](docs/action-to-be-taken/T-018-testing-plan.md) | Manual tests for the daily backups: restore in development, command, schedule, local copies, real Google Drive upload (T-019) |
+| [T-021-tasks-to-groom.md](docs/action-to-be-taken/T-021-tasks-to-groom.md) | Tasks whose plan no longer matches the shell T-021 built (T-010, T-022, T-024, T-026), to groom before they are built |
 
 **For the studio owner** — `docs/owner-presentation/`
 
@@ -113,4 +114,4 @@ The app works on the studio network without internet; internet is only used for 
 
 ## Local development
 
-Setup instructions will be added here once the project is created from Laravel's React starter kit (TDR-005).
+Setup, day-to-day commands, the pre-commit hook and CI are in the root [`README.md`](../README.md).

@@ -26,9 +26,9 @@ it('saves the light/dark choice for every role, the tablet included', function (
     $user = User::factory()->create(['theme' => null])->assignRole($role);
 
     actingAs($user)
-        ->from(route('dashboard'))
+        ->from(route('home'))
         ->patch(route('preferences.theme.update'), ['theme' => $theme])
-        ->assertRedirect(route('dashboard'))
+        ->assertRedirect(route('home'))
         ->assertSessionHasNoErrors();
 
     expect($user->fresh()?->theme)->toBe($theme === null ? null : Theme::from($theme));
@@ -95,10 +95,10 @@ it('does not write the activity history', function () {
 });
 
 it('renders the page in the user\'s language, direction and theme', function (Locale $locale, ?Theme $theme, string $html) {
-    $user = User::factory()->create(['locale' => $locale, 'theme' => $theme]);
+    $user = User::factory()->create(['locale' => $locale, 'theme' => $theme])->assignRole(Role::Staff);
 
     actingAs($user)
-        ->get(route('dashboard'))
+        ->get(route('entries.waiting'))
         ->assertOk()
         ->assertSee($html, escape: false)
         ->assertInertia(fn (Assert $page) => $page

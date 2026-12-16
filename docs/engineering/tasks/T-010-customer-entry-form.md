@@ -64,6 +64,8 @@ None. Writes `entries` and, on the staff form, `photo_numbers` (schema.md).
 13. **Live update** (TDR-018): broadcast "entry created" on the entries channel after commit, so the staff lists (T-011, T-012) update live.
 14. Tests: Pest for every validation rule, same / different caption saving, mobile pre-fill, photo numbers on the staff form, duplicate-today warning (Cairo day boundaries), "عميل" access limits, activity rows, broadcasts; Vitest for the form components, the banner and the confirmation modal (filled fields only, one block per photo, "رجوع للتعديل" keeps the data and sends nothing); Playwright for the full tablet flow (fill → save → modal → back to edit → save → confirm → message → cleared, cancel, language back to Arabic, banner and modal in English after switching) and the staff flow with photo numbers.
 
+**Added (2026-12-17, T-021):** the route `/entries/create` (name `entries.create`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name. "عميل" is kept on the form by T-021's middleware allow-list (`entries.create`, `logout`, `preferences.theme.update`): this task adds the form's save route to that list (TDR-010).
+
 ## Decisions taken while planning
 
 Open question answered with the user on 2026-12-16 and recorded in the specs:

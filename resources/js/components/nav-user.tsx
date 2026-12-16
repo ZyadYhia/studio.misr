@@ -13,12 +13,14 @@ import {
 } from '@/components/ui/sidebar';
 import { UserInfo } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
+import { useLanguage } from '@/hooks/use-language';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export function NavUser() {
     const { auth } = usePage().props;
     const { state } = useSidebar();
     const isMobile = useIsMobile();
+    const { direction } = useLanguage();
 
     if (!auth.user) {
         return null;
@@ -45,7 +47,10 @@ export function NavUser() {
                             isMobile
                                 ? 'bottom'
                                 : state === 'collapsed'
-                                  ? 'left'
+                                  ? // Towards the content, away from the start-side sidebar (DS-18).
+                                    direction === 'rtl'
+                                      ? 'left'
+                                      : 'right'
                                   : 'bottom'
                         }
                     >

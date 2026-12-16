@@ -51,6 +51,8 @@ None. Reads `entries` and `photo_numbers` (schema.md).
 6. **Live updates** (TDR-018): the list refreshes on entries-channel events (entry becomes complete, marked printed or set back), through the T-007 hook.
 7. Tests: Pest for the list query (complete + not printed, chosen Cairo day by the last photo number's time — e.g. saved yesterday, completed today → today's list, oldest first by `entries.created_at` by default, newest first when chosen), day switching (sort kept), permissions; Vitest for the list; Playwright for: entry becomes ready → staff marks printed → it leaves the list → set back to not printed → it returns.
 
+**Added (2026-12-17, T-021):** the route `/entries/ready` (name `entries.ready`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
+
 ## Decisions taken while planning
 
 Open questions answered with the user on 2026-12-12 and recorded in the specs:

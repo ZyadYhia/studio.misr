@@ -46,6 +46,8 @@ None. Reads `print_events` only, not `activity_log` (schema.md `print_events`).
 7. **Live updates** (TDR-018): when a print event happens, an open report refreshes.
 8. Tests: Pest for single day and range (Cairo boundaries, including a day crossing UTC midnight), totals, per-user counts with reprints, shared account, names on / off, names order (newest first by default, oldest first when chosen), permissions; Vitest for the period picker and the tables; Playwright for: staff marks entries printed → owner's report shows the new counts.
 
+**Added (2026-12-17, T-021):** the route `/reports/printing` (name `reports.printing`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
+
 ## Decisions taken while planning
 
 None. Every rule in this task comes from the referenced specs.

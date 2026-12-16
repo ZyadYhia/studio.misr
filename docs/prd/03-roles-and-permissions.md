@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12; D3-44 added 2026-12-15; D3-36 changed and D3-45 added 2026-12-16 |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 | Related | 00, 01, 02 |
 
 ## 1. Decided
@@ -50,7 +50,7 @@
 | D3-38 | **Which roles can be edited:** the super admin can change the permissions of the **studio owner** and **staff** roles and of any role created later. The **"عميل"** role stays fixed to the customer form (D3-8), and the **super admin** role is never edited. Decided with the user on 2026-12-12 (T-017). |
 | D3-39 | **Giving a user a role:** a role is chosen on the accounts screen when an account is created or edited. Only the **super admin** can give an account a role created later or change an existing account's role; the studio owner keeps creating staff, owner and "عميل" accounts as in D3-11, D3-14, D3-35. Decided with the user on 2026-12-12 (T-017). |
 | D3-40 | **Renaming and removing roles:** a role created later can be **renamed**, and **removed only when no account has it**. The built-in roles (super admin, studio owner, staff, "عميل") can't be renamed or removed. Decided with the user on 2026-12-12 (T-017). |
-| D3-41 | **Page after login:** **staff** land on "waiting for photo number"; the **studio owner** and the **super admin** land on the printing report; **"عميل"** lands on the customer form (D3-8). A user with a **role created later** (D3-37) lands on the **first screen in the menu order that their permissions allow**. Decided with the user on 2026-12-12 (T-021). |
+| D3-41 | **Page after login:** **staff** land on "waiting for photo number"; the **studio owner** and the **super admin** land on the printing report; **"عميل"** lands on the customer form (D3-8). A user with a **role created later** (D3-37) lands on the **first screen in the menu order that their permissions allow**. Decided with the user on 2026-12-12 (T-021). **Added (2026-12-17, T-021):** a built-in role that no longer has the permission for its page also lands on its first allowed menu screen; a user whose permissions open **no** menu screen sees the "not allowed" (403) page without a way back. `/` sends every logged-in user to their landing page (TDR-010, design-system.md DS-25). |
 | D3-42 | **Failed-backup notice:** a soft red **banner at the top of every page** for users with the **"See backup status"** permission (studio owner and super admin), while the last backup failed or its upload is still waiting (TDR-016). Decided with the user on 2026-12-12 (T-026). |
 | D3-43 | **New permission "See backup status"** (table below): studio owner and super admin. Decided with the user on 2026-12-12 (T-026). |
 | D3-44 | **Session length for a role created later** (D3-37): its sessions **never expire**, like staff. Only the **super admin** and **studio owner** have the 30-minute rule (D3-18, D3-19). Decided with the user on 2026-12-15 (T-006). |

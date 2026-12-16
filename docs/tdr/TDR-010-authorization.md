@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 |
+| Date | 2026-12-09 (updated 2026-12-17: two role-name exceptions, T-021) |
 
 ## Context
 
@@ -13,10 +13,12 @@ Roles: super admin, studio owner, staff, "عميل" (tablet). The super admin ca
 
 - **Package: `spatie/laravel-permission`**, latest compatible version (TDR-001). Roles and permissions live in the database.
 - **Super admin passes every permission check automatically** (a global "allow all" check for the super admin role before any other check).
-- Code checks **permissions**, not role names, so new roles can be added later without code changes.
+- Code checks **permissions**, not role names, so new roles can be added later without code changes. The only exceptions are listed under Consequences: the super admin bypass, the fixed "عميل" role kept on the customer form, and the built-in roles' landing page (T-021).
 
 ## Consequences
 
 - Things nobody may do, even the super admin (e.g. deleting entries, PRD 00 D12), must be enforced by **not having that feature at all** (no route, no button), not by a permission, because the super admin bypasses permission checks.
 - The permission table in PRD 03 becomes the seed data for roles and permissions.
 - **In code (T-004, 2026-12-13):** role and permission names are the enums `App\Enums\Role` (`super_admin`, `studio_owner`, `staff`, `client`) and `App\Enums\Permission` (one case per row of PRD 03's table, e.g. `settings.manage`). `Permission::forRole()` is the seed data, written by `RolesAndPermissionsSeeder`. The super admin role is also given every permission, so it passes `hasPermissionTo()` checks too, not only `can()`.
+- **Second role-name exception (T-021, 2026-12-17, decided with the user):** the fixed built-in **"عميل"** role (`Role::Client`) is checked by name to keep that account on the customer form only (PRD 01 D1-23, PRD 03 D3-8): it gets no navigation and every other URL redirects to the form. The role never changes (D3-38), so this does not block adding roles later. All other checks stay permission checks.
+- **Third role-name exception (T-021, 2026-12-17, decided with the user):** the **landing page after login** (PRD 03 D3-41) is a fixed map for the four built-in roles: staff → "waiting for photo number", studio owner and super admin → printing report, "عميل" → customer form. Any other role, or a built-in role that no longer has the permission for its mapped screen, lands on the first screen in the menu order it may open (design-system.md DS-25). It only picks a page; access is still checked by permission.

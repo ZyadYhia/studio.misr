@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.1 — logo received and brand colours taken from it (2026-12-12); a high-resolution logo file is still wanted (§6) |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 
 ## 1. Tools (decided)
 
@@ -56,6 +56,7 @@ The design system is **only** expressed through these two tools, in their own co
 | DS-22 | **Information banner (added 2026-12-16, PRD 01 D1-32):** the "برجاء التأكد من صحة البيانات المدخلة" banner above the customer-data forms is shadcn/ui's **Alert** in its default (neutral) variant with lucide-react's `Info` icon, **bold** text (`font-bold`), full form width, logical classes only. It is not a status colour (DS-13) and never uses the warning (amber) or destructive (red) styles. On the tablet it follows the tablet sizes (DS-11). |
 | DS-23 | **Data confirmation modal (added 2026-12-16, PRD 01 D1-33 – D1-35):** shadcn/ui's **AlertDialog**. Content: one label / value line per filled field (empty ones hidden); with a different caption per photo, one block per photo titled with the photo's number in order (1, 2, …). Buttons: **"تأكيد"** as the primary (solid red) action and **"رجوع للتعديل"** as the secondary (outline) action; on the tablet both follow DS-11 sizes. It shows plain text only, no caption-on-photo rendering, so no caption font is needed (DS-4 stays removed). |
 | DS-24 | **Sort dropdown (added 2026-12-16, PRD 02 D2-45):** shadcn/ui's **Select** placed with the filters of each list / report, with the two choices "الأحدث أولاً" / "الأقدم أولاً" (lucide-react `ArrowDownUp` icon in the trigger). Same control on every screen that has it. |
+| DS-25 | **Sidebar items, groups and labels (added 2026-12-17, T-021, decided with the user):** two groups, in this order. **«العمل اليومي» / "Daily work":** «إدخال بيانات عميل» / "Customer entry", «في انتظار رقم الصورة» / "Waiting for photo number", «جاهز للطباعة» / "Ready for printing", «البحث» / "Search". **«الإدارة» / "Management":** «تقرير الطباعة» / "Printing report", «سجل النشاط» / "Activity history", «الإعدادات» / "Settings", «الحسابات» / "Accounts", «الأدوار والصلاحيات» / "Roles & permissions". A group with no item the user may open is not shown. The menu order (D3-41) is this order. Labels live in the Laravel lang files (TDR-013). Screens not built yet show their title and «هذه الشاشة قيد التنفيذ» / "This screen is not ready yet." A refused URL shows a 403 page inside the app shell: «غير مسموح» / "Not allowed", «ليس لديك صلاحية لفتح هذه الصفحة» / "You don't have permission to open this page." and a button back to the user's landing page; a user whose permissions open no menu screen gets the same page without that button (empty sidebar, user menu kept). **Screen-reader text (added 2026-12-17):** the sidebar's name and the mobile sheet title «القائمة» / "Menu"; the collapse button «إظهار أو إخفاء القائمة» / "Toggle menu"; the mobile sheet has no description. **Icons (lucide-react, DS-12):** ClipboardPen, Hourglass, Printer, Search, ChartColumn, History, Settings, Users, ShieldCheck, in the item order above. |
 | DS-4 | ~~Caption preview font~~ **Removed (2026-12-11):** there is no caption preview (PRD 01 D1-7), so no caption font is needed. |
 
 ## 3. Screens and devices it must serve

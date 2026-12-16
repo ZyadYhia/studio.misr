@@ -55,6 +55,8 @@ None. Writes `users` (schema.md `users`) and role assignments in `model_has_role
 9. Every action logged through `ActivityLogService` (D3-24); every change broadcast to the accounts channel (T-007) so open accounts screens update live (TDR-018).
 10. Tests: Pest for each permission rule (who can create / disable / reset what), validation, activity rows, broadcasts; Playwright for creating a staff account and logging in with it.
 
+**Added (2026-12-17, T-021):** the route `/accounts` (name `accounts.index`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
+
 ## Decisions taken while planning
 
 None. Every rule in this task comes from the referenced specs.

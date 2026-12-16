@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 (updated 2026-12-15: build step, plural mapping, tablet switch, T-005) |
+| Date | 2026-12-09 (updated 2026-12-15: build step, plural mapping, tablet switch, T-005; 2026-12-17: tablet layout choice, navigation texts, T-021) |
 
 ## Context
 
@@ -30,7 +30,7 @@ The UI is Arabic by default; each user picks Arabic or English (PRD 00 D21). The
 
 ### The "عميل" tablet's language switch (added 2026-12-15, T-005, decided with the user)
 
-The temporary language switch (PRD 01 D1-24) belongs to the **tablet layout**, which only the "عميل" customer form uses (D1-23): it changes the language and direction on screen without saving to `users.locale`, and gives the form a way to go back to Arabic, which the form calls after Save or Cancel (T-010). The PC layout's switch saves to `users.locale`. No role name is checked (TDR-010).
+The temporary language switch (PRD 01 D1-24) belongs to the **tablet layout**, which only the "عميل" customer form uses (D1-23): it changes the language and direction on screen without saving to `users.locale`, and gives the form a way to go back to Arabic, which the form calls after Save or Cancel (T-010). The PC layout's switch saves to `users.locale`. ~~No role name is checked (TDR-010).~~ **Changed (2026-12-17, T-021):** the page uses the tablet layout when the server marks the user as the "عميل" account (`navigation.tablet`), which checks the fixed "عميل" role by name, one of the exceptions in TDR-010. The sidebar, placeholder-screen and 403 texts are in `lang/{ar,en}/navigation.php` (design-system.md DS-25).
 
 ## Consequences
 

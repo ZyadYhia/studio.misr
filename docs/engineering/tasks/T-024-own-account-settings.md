@@ -29,11 +29,12 @@ Every user except "عميل" has an account-settings screen for their own accoun
 In:
 - The own account-settings screen: name, username, and (owner / super admin) login method + new PIN or password.
 - Activity log and live updates for every change.
+- **Added (2026-12-17, moved from T-021):** the link to this screen in the PC user menu (T-021's shell).
 
 Out:
 - Changing other people's accounts, resetting their PINs / passwords (T-008).
 - The login screen itself and the super admin reset command (T-006).
-- The user-menu link to this screen (T-021).
+- ~~The user-menu link to this screen (T-021).~~ Moved into this task (2026-12-17).
 
 ### Data changes
 

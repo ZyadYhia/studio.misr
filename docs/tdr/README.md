@@ -19,7 +19,7 @@ Business rules live in `docs/prd/`.
 | [TDR-007](TDR-007-host-runtime.md) | Host runtime: Windows + WSL2 + Docker Desktop + Laravel Sail | Accepted, some items decided on site |
 | [TDR-008](TDR-008-network.md) | Network: HTTPS (mkcert + Nginx container), `studio.lan`, static IP | Accepted, router name support decided on site |
 | [TDR-009](TDR-009-authentication.md) | Authentication: Fortify login/logout only, 4-digit PIN, resets, 5 tries → 3-min lock | Accepted |
-| [TDR-010](TDR-010-authorization.md) | Authorization: spatie/laravel-permission, super admin bypass | Accepted |
+| [TDR-010](TDR-010-authorization.md) | Authorization: spatie/laravel-permission, super admin bypass; role-name exceptions for "عميل" and the landing page | Accepted |
 | [TDR-011](TDR-011-activity-log.md) | Activity log: spatie/laravel-activitylog, keep forever | Accepted |
 | [TDR-012](TDR-012-monitoring.md) | Monitoring: no Telescope for now, possible future feature | Accepted (deferred) |
 | [TDR-013](TDR-013-localization.md) | Localization: i18next, Laravel PHP lang files (Laravel syntax) compiled at build time | Accepted |

@@ -53,6 +53,8 @@ None. Reads `entries` and `photo_numbers` (index on `number`) (schema.md).
 11. **Live updates** (TDR-018): open results refresh when an entry in them changes (photo number added, status changed, edited).
 12. Tests: Pest for contains matching across prefixes, each filter alone and combined, date-only search, range search, each quick pick ("آخر 24 ساعة" = today + yesterday, "آخر 7 أيام" = today + the 7 days before), "عرض الأقدم" hidden while a date is chosen, Cairo-day "today" boundaries, "show older", newest-first default and oldest-first when chosen, print-status filter, no-results response, "عميل" refused, copy causing no write; Vitest for the copy buttons and the search form; Playwright for: search "45" → result → copy name → paste matches → status unchanged.
 
+**Added (2026-12-17, T-021):** the route `/search` (name `search.index`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
+
 ## Decisions taken while planning
 
 Open questions answered with the user on 2026-12-16 and recorded in the specs:
