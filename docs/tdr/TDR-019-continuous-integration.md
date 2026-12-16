@@ -4,6 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-13 (template sections changed 2026-12-13, T-028) |
+| Last updated | 2026-12-16 (Reverb in the E2E job, T-007) |
 
 ## Context
 
@@ -25,7 +26,7 @@ Decided with Zyad on 2026-12-13 (T-027, T-028).
   | `Tests` | Pest (`php artisan test`) and Vitest (`npm run test`) |
   | `E2E` | Production build (`npm run build`), then Playwright (`npm run test:e2e`) |
 
-- **E2E server in CI:** the app is served with **`php artisan serve` on `http://localhost:8000`** with a SQLite database that is migrated and seeded (`DatabaseSeeder`; the job sets CI-only test values for the first-account `.env` keys, TDR-009, added 2026-12-15, T-006), and Playwright points to it through `E2E_BASE_URL`. `localhost` is a secure context, so the clipboard tests work without HTTPS (TDR-014).
+- **E2E server in CI:** the app is served with **`php artisan serve` on `http://localhost:8000`** with a SQLite database that is migrated and seeded (`DatabaseSeeder`; the job sets CI-only test values for the first-account `.env` keys, TDR-009, added 2026-12-15, T-006), and Playwright points to it through `E2E_BASE_URL`. `localhost` is a secure context, so the clipboard tests work without HTTPS (TDR-014). **Added (2026-12-16, T-007, decided with the user):** the job also starts **Reverb** (`php artisan reverb:start`) next to `artisan serve`, with CI-only `REVERB_*` test values; Echo connects over plain `ws://localhost:8080` there, because CI serves plain http on localhost (TDR-018).
 - **On an E2E failure**, the Playwright HTML report and traces are uploaded as an artifact of the run (GitHub's default retention).
 - **`composer ci:check` is removed**: CI calls the individual scripts per job. `composer check` stays as the single local command that runs everything.
 - **Failing checks block merging:** branch protection on `main` requires the four checks (`Backend lint`, `Frontend lint`, `Tests`, `E2E`) to pass before a PR can be merged. Branch protection is a GitHub repository setting, applied by the repository admin.

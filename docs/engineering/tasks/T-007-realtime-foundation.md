@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | In progress |
 | Type | Feature — foundation |
 | Depends on | T-004, T-006 |
 | Related | — |
@@ -52,13 +52,22 @@ None.
 6. **Frontend**: a reusable React hook (TypeScript, strict) that subscribes a page to a channel/event and reloads that page's Inertia props (partial reload) when an event arrives.
 7. Tests:
    - Pest: channel authorisation per permission; "عميل" denied everywhere; broadcasting after commit only; a failing broadcast doesn't fail the save and is logged.
-   - Playwright: two browser sessions — a change in one updates the other without reload (using the prefixes list from T-004's reference slice).
+   - ~~Playwright: two browser sessions — a change in one updates the other without reload (using the prefixes list from T-004's reference slice).~~ **Changed (2026-12-16):** Playwright: Echo connects (over `wss://` on Herd) and the prefixes page is authorised on the private `settings` channel; the server refuses a channel the user has no permission for (staff on `roles`). "عميل" being refused on every channel is proven in Pest, since the "عميل" login details are install-specific `.env` values. The two-session test moves to T-009 (see below).
 
 ## Decisions taken while planning
 
 Open questions answered with the user on 2026-12-12 and recorded in the specs:
 
 - **Channel list** (open question 1, option A): one private channel per data area — `entries`, `accounts`, `settings`, `backup-status`, `history`, `roles` — each authorised by the permission that views that data. Recorded in TDR-018 (channel table).
+
+**Decided while building (2026-12-16, with the user):**
+
+- **Shared broadcast mechanism** (step 5): it already exists from T-004 — `RunsInTransactions::broadcastAfterCommit()` (after commit, errors reported to the log) with its tests in `tests/Feature/Architecture/TransactionPatternTest.php`. T-007 reuses it and does not add a second one.
+- **Two-browser Playwright test** (step 7): the prefixes list has no change to broadcast until T-009. T-007's Playwright test checks that Echo connects and the prefixes page is authorised on the private `settings` channel (and "عميل" is refused); the "change in one browser, update in the other" test moves to T-009 step 7.
+- **CI** (step 7): the E2E job starts Reverb next to `artisan serve`; Echo uses `ws://localhost:8080` there (TDR-019).
+- **Development** (step 2): `php artisan reverb:start --hostname=studio-misr.test` with Herd's certificate (TDR-018).
+- **Frontend packages** (step 6): `laravel-echo`, `pusher-js` and `@laravel/echo-react`; the app's hook `useLiveReload` wraps `useEcho` (TDR-018).
+- **Failing seeder test outside this task** (verify): `FirstAccountsSeederTest` "does not create the test owner in production" also fails on `main` (the seeder asks for confirmation in production). It is fixed separately, not in T-007, and does not hold T-007 open.
 
 ## Open questions (answer before starting)
 

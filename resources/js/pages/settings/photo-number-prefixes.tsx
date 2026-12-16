@@ -1,5 +1,6 @@
 import { Head } from '@inertiajs/react';
 import Heading from '@/components/heading';
+import { useLiveReload } from '@/hooks/use-live-reload';
 import { index as photoNumberPrefixes } from '@/routes/photo-number-prefixes';
 
 type Props = {
@@ -8,6 +9,10 @@ type Props = {
 
 // Reference slice for the layers (T-004). The full settings screen is T-009.
 export default function PhotoNumberPrefixes({ prefixes }: Props) {
+    // Joins the private settings channel (TDR-018, T-007). T-009 adds the
+    // prefix change events that reload the list.
+    useLiveReload('settings', [], ['prefixes']);
+
     return (
         <>
             <Head title="Photo number prefixes" />

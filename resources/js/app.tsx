@@ -6,6 +6,14 @@ import SettingsLayout from '@/layouts/settings/layout';
 import '@/lib/i18n';
 import { followServerPreferences } from '@/lib/server-preferences';
 import { initializeTheme } from '@/lib/theme';
+import { configureEcho } from '@laravel/echo-react';
+
+// Live updates (TDR-018): Echo connects to Reverb with the VITE_REVERB_* keys
+// from .env (wss:// on Herd, ws:// on localhost in CI). Pages subscribe with
+// the useLiveReload hook.
+configureEcho({
+    broadcaster: 'reverb',
+});
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 

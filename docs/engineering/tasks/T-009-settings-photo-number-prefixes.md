@@ -45,11 +45,13 @@ None. Writes `photo_number_prefixes`; `photo_numbers` is never touched (schema.m
 4b. **Who and limits** (D2-38, D2-39): only owner and super admin. **At least one prefix must always exist**: deleting the last prefix is refused (server-side, in the service, with a clear message). The default may be deleted while others exist; then there is no default until a new one is marked, and the dropdown opens with nothing selected.
 5. Validation in Form Requests: required and unique only; **no character or format restrictions** (D2-40).
 6. Every change logged through `ActivityLogService` ("settings changed", D3-24) and broadcast on the settings channel (T-007) so open screens (settings, and later the photo-number dropdowns) update live.
-7. Tests: Pest for add / change / remove / default rules, permission checks, activity rows, broadcast, and that old photo numbers are unchanged after a prefix change or removal; Playwright for managing prefixes.
+7. Tests: Pest for add / change / remove / default rules, permission checks, activity rows, broadcast, and that old photo numbers are unchanged after a prefix change or removal; Playwright for managing prefixes, **and the two-browser live-update test moved here from T-007: a prefix change in one browser session appears in a second session without a reload.**
 
 ## Decisions taken while planning
 
 None. Every rule in this task comes from the referenced specs.
+
+**Moved here while building T-007 (2026-12-16, with the user):** T-007's two-browser Playwright test needs a change to broadcast, and the prefixes list has none until this task adds them. T-007 tests that Echo connects and the prefixes page joins the private `settings` channel; this task adds the end-to-end "change in one browser, update in the other" test (step 7).
 
 ## Open questions (answer before starting)
 
@@ -60,5 +62,5 @@ None.
 - [ ] Owner / super admin can add, change, remove prefixes and set the default; staff cannot — tested.
 - [ ] At least one prefix always exists (deleting the last one is refused); at most one default; deleting the default leaves no default until a new one is marked — tested.
 - [ ] Changing or removing a prefix never changes saved photo numbers — tested.
-- [ ] Changes are logged and update open screens live.
+- [ ] Changes are logged and update open screens live — tested with two browser sessions (moved from T-007).
 - [ ] Definition of Done (tasks/README.md) met.

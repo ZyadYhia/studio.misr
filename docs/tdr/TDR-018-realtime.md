@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-11 |
-| Last updated | 2026-12-12 (channel list, T-007) |
+| Last updated | 2026-12-16 (packages and development setup, T-007) |
 
 ## Context
 
@@ -25,6 +25,8 @@ Customers save their data on the tablet while staff work on the PCs. A new entry
   | `history` | new activity log rows | View edit history |
   | `roles` | roles and their permissions | Create roles and permissions |
 - **Broadcast immediately, no queue worker** (events are sent during the request, e.g. `ShouldBroadcastNow`). The load is small, so a queue worker isn't needed now; one can be added later without changing the events' content.
+- **Packages (decided with the user on 2026-12-16, T-007):** `laravel/reverb` on the backend; `laravel-echo` with `pusher-js` (the client protocol Echo uses to talk to Reverb) and **`@laravel/echo-react`** (Laravel's official React hooks for Echo) on the frontend. The app's own hook, `useLiveReload`, wraps `@laravel/echo-react`'s `useEcho`, which joins the channel when a page mounts and leaves it when the page unmounts.
+- **Development (decided with the user on 2026-12-16, T-007):** Reverb runs next to the Herd site with `php artisan reverb:start --hostname=studio-misr.test`, which serves `wss://` with Herd's own certificate for the site (no Herd Pro service needed). Echo's host, port and scheme come from the `VITE_REVERB_*` keys in `.env`.
 
 ## Consequences
 
