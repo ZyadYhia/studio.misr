@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-11 |
-| Last updated | 2026-12-12 (channel list, T-007) |
+| Last updated | 2026-12-16 (grooming T-007: event content, channel permissions, frontend hook, idle sessions) |
 
 ## Context
 
@@ -18,19 +18,23 @@ Customers save their data on the tablet while staff work on the PCs. A new entry
 - **Channels (decided with the user on 2026-12-12, T-007): one private channel per data area**, each authorised by the permission that views that data, never by role name. The "عميل" account is authorised on none.
   | Channel | Carries | Authorised by (PRD 03 permission) |
   |---|---|---|
-  | `entries` | entry created / edited, photo numbers, print status, print events (waiting list, ready list, search, printing report) | any of: Add photo number, Search and copy, Mark printed / set back to not printed, View printing report |
-  | `accounts` | accounts created / changed / disabled / re-enabled, own name / username changes | Create / disable / re-enable staff accounts |
+  | `entries` | entry created / edited, photo numbers, print status, print events (waiting list, ready list, search, printing report) | any of: Add photo number, Search and copy, Mark printed / set back to not printed, View printing report. **Added (2026-12-16, T-007):** Correct photo number (within 10 min, own entry), Correct photo number (any time), Edit entry data (within 10 min of saving), Edit entry data (any time) |
+  | `accounts` | accounts created / changed / disabled / re-enabled, own name / username changes | Create / disable / re-enable staff accounts. **Added (2026-12-16, T-007):** Create studio owner accounts, Create "عميل" accounts, Disable / re-enable studio owner accounts, Give an account a later-created role / change an account's role |
   | `settings` | photo number prefixes (settings screen and the prefix dropdowns) | Manage system settings, or Add photo number |
   | `backup-status` | the last backup result (failed-backup notice) | See backup status |
   | `history` | new activity log rows | View edit history |
-  | `roles` | roles and their permissions | Create roles and permissions |
+  | `roles` | roles and their permissions | Create roles and permissions. **Added (2026-12-16, T-007):** Give an account a later-created role / change an account's role |
+- **Who a channel is open to (decided with the user on 2026-12-16, T-007):** every permission whose screen shows that channel's data authorises it, so a role created later (PRD 03 D3-37) gets the updates for every screen it can open. "Enter customer data" alone authorises nothing (the "عميل" account).
+- **What an event carries (decided with the user on 2026-12-16, T-007):** **no customer data** — only the kind of change and the IDs of the records changed. The page then fetches its data with an Inertia partial reload, which goes through the normal login, session and permission checks. Channel authorisation is checked only when a page subscribes, so an expired session or a disabled account on a page that is still open receives no customer data this way.
+- **Frontend (decided with the user on 2026-12-16, T-007):** Laravel's official **`@laravel/echo-react`** package (its `useEcho` hook, latest compatible version, TDR-001), wrapped in **one project hook** that subscribes a page to a channel / event and runs the partial reload. Pages use the project hook, not `useEcho` directly.
+- **Live updates are not "use" for the 30-minute rule (decided with the user on 2026-12-16, T-007; PRD 03 D3-45):** a partial reload started by a live update is marked as such; the idle-session check still runs on it (an expired session is still logged out), but it does not refresh the last-activity time.
 - **Broadcast immediately, no queue worker** (events are sent during the request, e.g. `ShouldBroadcastNow`). The load is small, so a queue worker isn't needed now; one can be added later without changing the events' content.
 
 ## Consequences
 
 - **One more long-running process on the host:** Reverb runs as its own container in the Sail/Docker setup (TDR-007), started and restarted like the others.
 - **Secure WebSockets:** the app is served over HTTPS (TDR-008), so Echo connects over `wss://`. The Nginx container must also proxy the WebSocket connection to Reverb, using the same mkcert certificate.
-- **Private channels:** broadcasts carry customer data (names, mobiles), so channels are private and authorised by permission. The "عميل" tablet account must not receive staff lists.
+- **Private channels:** ~~broadcasts carry customer data (names, mobiles), so channels are private and authorised by permission.~~ **Changed (2026-12-16, T-007):** events carry no customer data (see Decision); channels are still private and authorised by permission, because even the kind of change and the IDs are internal. The "عميل" tablet account must not receive staff lists.
 - **Broadcasting without a queue:** an immediate broadcast throws an error if Reverb is unreachable. Broadcasts must therefore be sent **after the database transaction commits** and **any broadcast error must be caught and logged**, so the save always succeeds; that update is simply not pushed, and the list catches up on the next update or page load.
 - Works fully on the studio LAN; no internet needed.
 

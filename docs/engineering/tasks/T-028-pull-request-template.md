@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Type | Feature — foundation |
 | Depends on | T-002 |
 | Related | T-027 (CI checks the template's checklist refers to) |

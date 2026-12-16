@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12; D3-44 added 2026-12-15; D3-36 changed 2026-12-16 |
+| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12; D3-44 added 2026-12-15; D3-36 changed and D3-45 added 2026-12-16 |
 | Last updated | 2026-12-16 |
 | Related | 00, 01, 02 |
 
@@ -54,6 +54,7 @@
 | D3-42 | **Failed-backup notice:** a soft red **banner at the top of every page** for users with the **"See backup status"** permission (studio owner and super admin), while the last backup failed or its upload is still waiting (TDR-016). Decided with the user on 2026-12-12 (T-026). |
 | D3-43 | **New permission "See backup status"** (table below): studio owner and super admin. Decided with the user on 2026-12-12 (T-026). |
 | D3-44 | **Session length for a role created later** (D3-37): its sessions **never expire**, like staff. Only the **super admin** and **studio owner** have the 30-minute rule (D3-18, D3-19). Decided with the user on 2026-12-15 (T-006). |
+| D3-45 | **Live updates don't count as use (added 2026-12-16):** for the 30-minute rule (D3-19), only what the user does counts. A screen that refreshes itself because of a live update (TDR-018) does **not** keep the session alive: a super admin or studio owner who leaves a screen open without touching it is still logged out after 30 minutes. Decided with the user on 2026-12-16 (T-007). |
 
 ## 2. Permission table
 
