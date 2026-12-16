@@ -4,7 +4,7 @@
 |---|---|
 | Status | v1.0 — business only, all questions settled (2026-12-09) |
 | Owner | Zyad |
-| Last updated | 2026-12-10 |
+| Last updated | 2026-12-16 |
 
 > This PRD set covers business rules only. Technical decisions (stack, database, hosting, network, security mechanics) live in `docs/tdr/`.
 >
@@ -41,7 +41,7 @@ An internal system for one studio where:
 | D13 | Customer QR-code self-entry from their own phone: future, not in the first version. |
 | D14 | **Success means:** staff find a customer's data within seconds by searching, and always know what is printed and what is not yet, with a filter for printed / not printed. |
 | D15 | **Not in the first version:** storing the photos themselves in the system, automatically putting the text into Photoshop, exporting customer mobile numbers. |
-| D16 | **Owner report in the first version.** The studio owner sees how many photos were printed: in total, and per staff member who printed them (main view). Optionally, the owner can also see the customer names that were printed on the photos. The owner picks the period: a single day (today, yesterday, any day) or a range (e.g. last 7 days). Only the studio owner (and the super admin, who can do everything the owner can) sees the report; staff do not. Every printing counts, including reprints after an entry was set back to "not printed". |
+| D16 | **Owner report in the first version.** The studio owner sees how many photos were printed: in total, and per staff member who printed them (main view). Optionally, the owner can also see the customer names that were printed on the photos. The owner picks the period: a single day (today, yesterday, any day) or a range (e.g. last 7 days). Only the studio owner (and the super admin, who can do everything the owner can) sees the report; staff do not. Every printing counts, including reprints after an entry was set back to "not printed". **Added (2026-12-16):** the customer names list has the **sort dropdown** ("الأحدث أولاً" / "الأقدم أولاً"), newest first by default, ordered by the time the entry's data was entered (PRD 02 D2-45). |
 | D17 | **Future plan, in order:** (1) customer QR-code self-entry from their own phone, (2) automatic deletion of customer data after a set period (e.g. one or two months). |
 | D18 | A photo always belongs to one customer only (no group photos). One customer can have more than one photo. |
 | D19 | People who come together (friends, siblings) each get their own photo and their own entry, with their own fields (mobile, name, extra info 1, extra info 2). |

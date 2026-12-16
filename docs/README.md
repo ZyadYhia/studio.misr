@@ -59,6 +59,17 @@ The app works on the studio network without internet; internet is only used for 
 | No specific caption font; the current font is confirmed | design-system.md |
 | Logo colours (red and white, more white) → app primary colour switched from blue to red | design-system DS-5, DS-16, §5; T-005 |
 
+## Requirement changes (2026-12-16)
+
+| Change | Where it is recorded |
+|---|---|
+| "برجاء التأكد من صحة البيانات المدخلة" information banner (bold) above every customer-data form: tablet, staff PC, edit screen | PRD 01 D1-32, D1-36, D1-37; design-system DS-22; T-010, T-014 |
+| "حفظ" opens a confirmation modal with a text summary (name, mobile, extra info 1 and 2; empty fields hidden; one block per photo) and the buttons "تأكيد" / "رجوع للتعديل"; saving happens on "تأكيد". Not a caption preview (that stays removed) | PRD 01 D1-21, D1-33 – D1-36; design-system DS-23; T-010, T-014 |
+| Sort dropdown "الأحدث أولاً" / "الأقدم أولاً" by entry time on the waiting list, ready-for-printing list (default oldest first), search, report customer names and activity history (by action time); default newest first | PRD 02 D2-12, D2-18, D2-20, D2-45; PRD 00 D16; PRD 03 D3-36; design-system DS-24; T-011, T-012, T-013, T-015, T-016 |
+| Search date filter: single day or range, quick picks today / yesterday / last 24 hours (= today + yesterday) / last 7 days | PRD 02 D2-28, D2-46, D2-47; T-013 |
+| After saving without a photo number the message is now "شكرًا لك، اتفضل للمصور" (with a photo number: thank-you, unchanged) | PRD 01 D1-20; T-010 |
+| "آخر 7 أيام" = today + the 7 days before; "عرض الأقدم" disappears while a date is chosen; the sort choice returns to the default when a screen is opened again | PRD 02 D2-27, D2-45 – D2-47; T-013 |
+
 ## Documentation
 
 **Product (business rules only)** — `docs/prd/`

@@ -6,7 +6,7 @@
 | Type | Feature |
 | Depends on | T-004, T-006, T-007 |
 | Related | T-004 (`ActivityLogService`), T-006, T-008 – T-014, T-018, T-024, T-025 (write the log rows) |
-| References | PRD 02 D2-36; PRD 03 D3-12, D3-23, D3-24, D3-36 and the permission table ("View edit history"); architecture.md §4 "Activity history", §5 (activity log, time); schema.md `activity_log`; TDR-010, TDR-011, TDR-013, TDR-018 |
+| References | PRD 02 D2-36; PRD 02 D2-45; PRD 03 D3-12, D3-23, D3-24, D3-36 and the permission table ("View edit history"); architecture.md §4 "Activity history", §5 (activity log, time); schema.md `activity_log`; TDR-010, TDR-011, TDR-013, TDR-018 |
 
 ## WHAT — the problem
 
@@ -50,7 +50,7 @@ None. Reads `activity_log` (schema.md).
    - the subject (e.g. the entry and its photo number(s)) when there is one,
    - **old and new values** for changes, field by field.
 4. **Readable actions** (TDR-013): log rows store a stable action key; the screen shows its translation from the Laravel lang files (`lang/ar/activity.php`, `lang/en/activity.php`). Field names in old / new values are translated the same way. Caption values (names, extra info) are shown as stored, not translated.
-5. **Order, filters and paging** (D3-36): newest first; **50 rows per page** with next / previous. Filters: **user**, **action type**, **date or date range** (Cairo days, converted to UTC for the query), **photo number** (rows whose subject is an entry with a photo number containing what was typed). Filters combine and are kept while paging.
+5. **Order, filters and paging** (D3-36): newest first by default; **added 2026-12-16 (D2-45):** a sort dropdown (DS-24) "الأحدث أولاً" / "الأقدم أولاً" by when the action happened (`activity_log.created_at`), kept with the filters while paging, newest first again when the screen is opened; **50 rows per page** with next / previous. Filters: **user**, **action type**, **date or date range** (Cairo days, converted to UTC for the query), **photo number** (rows whose subject is an entry with a photo number containing what was typed). Filters combine and are kept while paging.
 5b. **History of one entry** (D3-36): a "history" link on each entry in search results (T-013) and on the edit screen (T-014), shown only to users with "View edit history", opens this screen filtered to that entry.
 6. **Layers** (architecture.md §6): Form Request → controller → `ActivityHistoryServiceContract` → service → `ActivityLogRepositoryContract` → repository (the only reader of `activity_log`); rows go to the page as output DTOs with generated TypeScript types. `ActivityLogService` stays the only writer (T-004).
 7. **Live updates** (TDR-018): when a new log row is committed, an open history screen refreshes (partial Inertia reload through the T-007 hook). Broadcasting follows the shared after-commit, catch-and-log mechanism.
@@ -79,6 +79,12 @@ None. All answered on 2026-12-12 (see above).
 - [ ] Actions and field names are translated in Arabic and English; RTL / LTR correct.
 - [ ] No way to edit or delete a log row exists.
 - [ ] The screen updates live on new actions — tested.
-- [ ] Newest first, 50 rows per page; filters by user, action type, date / range and photo number work alone and combined — tested.
+- [ ] Sort dropdown switches newest / oldest first, kept while paging — tested.
+- [ ] Newest first by default, 50 rows per page; filters by user, action type, date / range and photo number work alone and combined — tested.
 - [ ] The per-entry "history" link shows only that entry's rows and only to users with the permission — tested.
 - [ ] Definition of Done (tasks/README.md) met.
+
+## Change log
+
+- **2026-12-16** — Added the sort dropdown, newest first by default, by when the action happened (step 5). Specs: PRD 02 D2-45; PRD 03 D3-36; design-system.md DS-24.
+
