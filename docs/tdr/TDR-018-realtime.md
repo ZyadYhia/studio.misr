@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-11 |
-| Last updated | 2026-12-17 (connection indicator, T-031) |
+| Last updated | 2026-12-17 (connection indicator, T-031; packages and development setup 2026-12-16, T-007) |
 
 ## Context
 
@@ -30,6 +30,8 @@ Customers save their data on the tablet while staff work on the PCs. A new entry
 - **Live updates are not "use" for the 30-minute rule (decided with the user on 2026-12-16, T-007; PRD 03 D3-45):** a partial reload started by a live update is marked as such; the idle-session check still runs on it (an expired session is still logged out), but it does not refresh the last-activity time.
 - **Connection shown to the user (added 2026-12-17, decided with the user, T-031):** the PC app-shell header shows whether the Echo connection is up (connected / not connected, reconnecting), as set in design-system.md DS-27. The «عميل» tablet doesn't show it.
 - **Broadcast immediately, no queue worker** (events are sent during the request, e.g. `ShouldBroadcastNow`). The load is small, so a queue worker isn't needed now; one can be added later without changing the events' content.
+- **Packages (decided with the user on 2026-12-16, T-007):** `laravel/reverb` on the backend; `laravel-echo` with `pusher-js` (the client protocol Echo uses to talk to Reverb) and **`@laravel/echo-react`** (Laravel's official React hooks for Echo) on the frontend. The app's own hook, `useLiveReload`, wraps `@laravel/echo-react`'s `useEcho`, which joins the channel when a page mounts and leaves it when the page unmounts.
+- **Development (decided with the user on 2026-12-16, T-007):** Reverb runs next to the Herd site with `php artisan reverb:start --hostname=studio-misr.test`, which serves `wss://` with Herd's own certificate for the site (no Herd Pro service needed). Echo's host, port and scheme come from the `VITE_REVERB_*` keys in `.env`.
 
 ## Consequences
 

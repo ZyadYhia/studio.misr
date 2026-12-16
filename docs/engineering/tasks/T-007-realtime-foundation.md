@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | In progress |
 | Type | Feature — foundation |
 | Depends on | T-004, T-006 |
 | Related | T-004 (`RunsInTransactions::broadcastAfterCommit`), T-009 (first live-update Playwright test) |
@@ -58,7 +58,7 @@ None.
 7. Tests:
    - Pest: channel authorisation per permission for every row of TDR-018's table (including a role created later holding only one of the added permissions); "عميل" denied everywhere; after-commit and failure handling with the Reverb broadcaster configured (reusing the T-004 tests); a live-update reload doesn't refresh `last_activity_at` and an expired session is still logged out on it.
    - Vitest: the hook subscribes to the channel / event, runs a partial reload with the right props and the live-update marker, and unsubscribes on unmount.
-   - Playwright: on a logged-in page Echo connects to Reverb (connection state reaches "connected"), in dev (`wss://`) and in CI (`ws://`). ~~Two browser sessions — a change in one updates the other without reload (using the prefixes list from T-004's reference slice).~~ Moved to T-009 (2026-12-16).
+   - Playwright: on a logged-in page Echo connects to Reverb (connection state reaches "connected"), in dev (`wss://`) and in CI (`ws://`). ~~Two browser sessions — a change in one updates the other without reload (using the prefixes list from T-004's reference slice).~~ Moved to T-009 (2026-12-16). **Built (2026-12-16):** the Playwright test also checks that the prefixes page is authorised on the private `settings` channel and that the server refuses a channel the user has no permission for (staff on `roles`); "عميل" being refused on every channel is proven in Pest, since the "عميل" login details are install-specific `.env` values.
 
 ## Decisions taken while planning
 
@@ -75,6 +75,15 @@ Decided with the user on 2026-12-16 while grooming:
 Open questions answered with the user on 2026-12-12 and recorded in the specs:
 
 - **Channel list** (open question 1, option A): one private channel per data area — `entries`, `accounts`, `settings`, `backup-status`, `history`, `roles` — each authorised by the permission that views that data. Recorded in TDR-018 (channel table).
+
+**Decided while building (2026-12-16, with the user):**
+
+- **Shared broadcast mechanism** (step 5): it already exists from T-004 — `RunsInTransactions::broadcastAfterCommit()` (after commit, errors reported to the log) with its tests in `tests/Feature/Architecture/TransactionPatternTest.php`. T-007 reuses it and does not add a second one.
+- **Two-browser Playwright test** (step 7): the prefixes list has no change to broadcast until T-009. T-007's Playwright test checks that Echo connects and the prefixes page is authorised on the private `settings` channel (and "عميل" is refused); the "change in one browser, update in the other" test moves to T-009 step 7.
+- **CI** (step 7): the E2E job starts Reverb next to `artisan serve`; Echo uses `ws://localhost:8080` there (TDR-019).
+- **Development** (step 2): `php artisan reverb:start --hostname=studio-misr.test` with Herd's certificate (TDR-018).
+- **Frontend packages** (step 6): `laravel-echo`, `pusher-js` and `@laravel/echo-react`; the app's hook `useLiveReload` wraps `useEcho` (TDR-018).
+- **Failing seeder test outside this task** (verify): `FirstAccountsSeederTest` "does not create the test owner in production" also fails on `main` (the seeder asks for confirmation in production). It is fixed separately, not in T-007, and does not hold T-007 open.
 
 ## Open questions (answer before starting)
 

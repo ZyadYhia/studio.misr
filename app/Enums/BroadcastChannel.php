@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Enums;
+
+/**
+ * The private live-update channels, one per data area (TDR-018 channel
+ * table). Each channel is authorised by the permission(s) that view its data,
+ * never by role name (TDR-010); "عميل" has none of them, so it joins none.
+ *
+ * Events broadcast on `new PrivateChannel(BroadcastChannel::X->value)`, and
+ * pages subscribe with the `useLiveReload` hook (T-007).
+ */
+enum BroadcastChannel: string
+{
+    case Entries = 'entries';
+    case Accounts = 'accounts';
+    case Settings = 'settings';
+    case BackupStatus = 'backup-status';
+    case History = 'history';
+    case Roles = 'roles';
+
+    /**
+     * A user may join the channel when they have any one of these.
+     *
+     * @return non-empty-list<Permission>
+     */
+    public function permissions(): array
+    {
+        return match ($this) {
+            self::Entries => [
+                Permission::AddPhotoNumber,
+                Permission::SearchAndCopy,
+                Permission::MarkPrinted,
+                Permission::ViewPrintingReport,
+            ],
+            self::Accounts => [Permission::ManageStaffAccounts],
+            self::Settings => [Permission::ManageSettings, Permission::AddPhotoNumber],
+            self::BackupStatus => [Permission::SeeBackupStatus],
+            self::History => [Permission::ViewActivityHistory],
+            self::Roles => [Permission::ManageRoles],
+        };
+    }
+}

@@ -18,7 +18,11 @@ composer setup
 
 This installs PHP and npm packages, creates `.env`, generates the app key, runs the migrations and builds the frontend. `npm install` also installs the **Husky** pre-commit hook.
 
-The app runs on Herd at `https://studio-misr.test` (`herd link studio-misr && herd secure studio-misr`). For end-to-end tests, install Playwright's browser once:
+The app runs on Herd at `https://studio-misr.test` (`herd link studio-misr && herd secure studio-misr`).
+
+Live updates (TDR-018) need **Reverb**. Run `php artisan reverb:install` once to fill in the `REVERB_*` keys in `.env`, then keep `php artisan reverb:start` running next to the app while you work: it serves `wss://studio-misr.test:8080` with Herd's certificate. Without it the app works, but screens don't update live.
+
+For end-to-end tests, install Playwright's browser once:
 
 ```bash
 npx playwright install chromium

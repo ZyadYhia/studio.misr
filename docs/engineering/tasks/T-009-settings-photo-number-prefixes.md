@@ -52,6 +52,8 @@ None. Writes `photo_number_prefixes`; `photo_numbers` is never touched (schema.m
 
 None. Every rule in this task comes from the referenced specs.
 
+**Moved here while building T-007 (2026-12-16, with the user):** T-007's two-browser Playwright test needs a change to broadcast, and the prefixes list has none until this task adds them. T-007 tests that Echo connects and the prefixes page joins the private `settings` channel; this task adds the end-to-end "change in one browser, update in the other" test (step 7).
+
 ## Open questions (answer before starting)
 
 None.
