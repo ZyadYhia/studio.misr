@@ -352,5 +352,5 @@ it('keeps the Google credentials out of git', function () {
     expect($example)->toContain("GOOGLE_DRIVE_CLIENT_ID=\n")
         ->and($example)->toContain("GOOGLE_DRIVE_CLIENT_SECRET=\n")
         ->and($example)->toContain("GOOGLE_DRIVE_REFRESH_TOKEN=\n")
-        ->and(config('filesystems.disks.google.clientSecret'))->toBeNull();
+        ->and(array_map('trim', file(base_path('.gitignore')) ?: []))->toContain('.env');
 });
