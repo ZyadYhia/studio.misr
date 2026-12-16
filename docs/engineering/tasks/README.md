@@ -21,6 +21,8 @@ A task never introduces a feature, screen, table, column, package or rule that i
 
 **Grooming a task before building it** (or when it may be stale): use the `groom-task` skill (`.claude/skills/groom-task/SKILL.md`). It checks the task against the current specs, its dependencies and the code that exists now, asks the user about anything stale or unclear, and records the answers in the specs and in the task's "Grooming log".
 
+**Manual tests (added 2026-12-16):** a check that only the user can do by hand doesn't keep a task open: it gets a testing plan in `docs/action-to-be-taken/` and a line in [T-029](T-029-manual-testing-by-the-user.md) (TDR-014).
+
 **Building a task:** use the `implement-task` skill (`.claude/skills/implement-task/SKILL.md`). A task is **ready to build** when its status is **To do**, it has no open questions, and every task in its **Depends on** is **Done**. The work happens on a branch named `task-TXXX`, with the task **In progress**; it becomes **Done** only after `composer check`, `npm run build` and `npm run test:e2e` all pass. Any drift between the task, the specs and the code is asked, never assumed, and decisions taken while building are recorded in the specs and in the task.
 
 ## Index
@@ -44,7 +46,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-015](T-015-owner-printing-report.md) | Owner printing report | T-025 | To do |
 | [T-016](T-016-activity-history.md) | Activity history screen (owner, super admin) | T-004, T-006, T-007 | To do |
 | [T-017](T-017-roles-and-permissions-management.md) | Roles and permissions management (super admin) | T-004, T-006, T-007, T-008 | To do |
-| [T-018](T-018-daily-backups.md) | Daily backups to Google Drive, 30 days kept, upload retry, restore procedure | T-003, T-004 | To do |
+| [T-018](T-018-daily-backups.md) | Daily backups to Google Drive, 30 days kept, upload retry, restore procedure | T-003, T-004 | Done |
 | [T-019](T-019-studio-host-setup.md) | Studio host setup: Sail, Nginx + mkcert, Reverb, scheduler, LAN | T-001, T-006, T-007, T-018 | To do |
 | [T-020](T-020-deployment-and-maintenance-message.md) | Updates on the studio host and the maintenance message | T-018, T-019 | To do |
 | [T-021](T-021-navigation-and-home-page.md) | App navigation and home page per role | T-005, T-006 | To do |
@@ -55,6 +57,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-026](T-026-failed-backup-notice.md) | Failed-backup notice for owner and super admin | T-007, T-018, T-021 | To do |
 | [T-027](T-027-ci-checks-on-pull-requests.md) | CI on every PR: separate Backend lint, Frontend lint, Tests and E2E (Playwright) checks, required to merge | T-002 | Done |
 | [T-028](T-028-pull-request-template.md) | Pull request description template: summary, task, type, changes, how to test, specs, checklist, screenshots, reviewer notes | T-002 | Done |
+| [T-029](T-029-manual-testing-by-the-user.md) | Manual tests the user must do by hand (testing plans in `docs/action-to-be-taken/`), starting with the T-018 backup and restore tests | T-018 | To do |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

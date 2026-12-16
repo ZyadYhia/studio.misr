@@ -16,6 +16,7 @@ All tools at their latest compatible versions (TDR-001).
   - **PHP** (`.php`): **Pint**.
   - **TypeScript / React** (`.ts`, `.tsx`): **Oxlint** and **Oxfmt**.
   - It runs on the **staged files only** (through **lint-staged**, the usual companion of Husky), so commits stay fast.
+  - **Added (2026-12-16, T-018):** Oxlint and Oxfmt run with `--no-error-on-unmatched-pattern`, so a commit whose only staged `.ts` file is one they ignore (the generated `resources/js/types/generated.d.ts`) is not refused; every other staged file is still checked.
   - If any check fails, the commit is stopped.
 
 ## Consequences

@@ -171,11 +171,12 @@ app/
   Http/Requests/        validation (form requests)
   Models/
   Providers/            ServiceLayerServiceProvider.php (contract → service / repository bindings)
+  Backup/               classes that extend spatie/laravel-backup, e.g. KeepRecentBackups (30-day cleanup that keeps copies not yet uploaded); added 2026-12-16, T-018
 ```
 
 ## 7. Background work
 
-- **Scheduler:** Laravel's scheduler runs in **its own container** on the host (not a Windows scheduled task). Runs the daily backup at 14:00 Cairo time, with a catch-up run when the PC was off at that time (TDR-016). Restarted by every update (TDR-017 step 8).
+- **Scheduler:** Laravel's scheduler runs in **its own container** on the host (not a Windows scheduled task). Runs the daily backup at 14:00 Cairo time, with a catch-up run when the PC was off at that time (TDR-016). Restarted by every update (TDR-017 step 8). **Added (2026-12-16, T-018):** it runs `php artisan backup:database --scheduled` every minute; the command makes the backup only when it is due (14:00, catch-up, or the hourly retry after a failure).
 - **Real-time:** every change anywhere in the system fires a broadcast event after its transaction commits; Reverb pushes it to every screen showing that data, for users allowed to see it (TDR-018). Events are broadcast immediately during the request. **Added (2026-12-16, T-007):** events carry no customer data, only the kind of change and record IDs; the page refetches with an Inertia partial reload through one project hook built on `@laravel/echo-react`, and that reload doesn't count as activity for the 30-minute session rule (PRD 03 D3-45).
 - **No queue worker** in the first version; can be added later if needed.
 
