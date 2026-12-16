@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-09 |
-| Last updated | 2026-12-12 (time, Google Drive connection, notice; T-018, T-026) |
+| Last updated | 2026-12-16 (copy method, local copies, retries, no e-mails, command; T-018) |
 
 ## Context
 
@@ -19,6 +19,11 @@ All data lives in one SQLite file on the host (TDR-006, TDR-007). Nothing is eve
 - **Tool: `spatie/laravel-backup`**, latest compatible version (TDR-001), with a Google Drive storage adapter. It schedules the backup and removes copies older than 30 days.
 - **Google Drive connection (decided with the user on 2026-12-12, T-018):** a Flysystem Google Drive adapter (`masbug/flysystem-google-drive-ext`, latest compatible version, TDR-001) using an **OAuth client (client id + secret) and a refresh token** of the owner's Google account, all in `.env`, never in git.
 - **No encryption** of the backup file.
+- **How the copy is made (decided with the user on 2026-12-16, T-018):** the app makes a snapshot of the database with SQLite's **`VACUUM INTO`** into a temporary `.sqlite` file, and `spatie/laravel-backup` zips that file (the package's own SQLite dump, `sqlite3 .dump`, is not used: it writes SQL text and needs the `sqlite3` program). A restore is therefore replacing the database file with the one in the zip.
+- **Local copies (decided with the user on 2026-12-16, T-018):** every backup is first saved on the host in `storage/app/private/backups` (the `backups` disk), then uploaded to Google Drive. Local copies follow the same rule as Google Drive, **the last 30 days**, except that a copy not yet uploaded is never deleted until it is uploaded.
+- **Retries (decided with the user on 2026-12-16, T-018):** the scheduler checks every minute whether a backup is due. When a backup or an upload fails, it is tried again **every hour** until it succeeds (a waiting upload is retried at any hour, not only after 14:00).
+- **No e-mails (decided with the user on 2026-12-16, T-018):** the package's e-mail notifications are turned off; a failed backup is shown only by the in-app notice (T-026) and the activity history (TDR-011).
+- **One command (decided with the user on 2026-12-16, T-018):** `php artisan backup:database` makes a backup now (used before every update, TDR-017 step 1); `php artisan backup:database --scheduled` (run by the scheduler every minute) only makes it when it is due under the rules above.
 - **If the upload fails** (e.g. no internet): the backup is **kept locally on the host** and uploaded on the next run, so no day is lost. A **notice is shown inside the system** to the super admin and studio owner that a backup failed: a soft red banner at the top of every page, for users with the "See backup status" permission (PRD 03 D3-42, D3-43; T-026).
 
 ## Consequences / notes

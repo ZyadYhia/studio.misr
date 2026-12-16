@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | In progress |
 | Type | Feature |
 | Depends on | T-003, T-004 |
 | Related | T-019 (scheduler container, restore on the host), T-020 (calls the backup before an update), T-026 (failed-backup notice, reads the result written here) |
@@ -64,18 +64,30 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 - **Backup time** (open question 1): daily at **14:00 Cairo time**; if the PC was off then, the backup runs as soon as the scheduler is running again and no backup exists for that Cairo day. Recorded in TDR-016.
 - **Google Drive adapter** (open question 2): `masbug/flysystem-google-drive-ext` (latest compatible) with the owner's OAuth client id / secret and refresh token in `.env`. Recorded in TDR-016.
 
+Decided while building:
+
+- **Decided while building (2026-12-16, with the user):** the copy is made with **`VACUUM INTO`** into a temporary file that the package zips; the package's `sqlite3 .dump` is not used (step 2, step 9). Recorded in TDR-016.
+- **Decided while building (2026-12-16, with the user):** local copies are kept in `storage/app/private/backups` (`backups` disk) for **the last 30 days**, like Google Drive; a copy not yet uploaded is kept until it is uploaded (steps 3, 4). Recorded in TDR-016.
+- **Decided while building (2026-12-16, with the user):** the scheduler checks every minute; a failed backup or upload is retried **every hour** until it succeeds (step 5). Recorded in TDR-016 and architecture.md §7.
+- **Decided while building (2026-12-16, with the user):** the package's e-mail notifications are turned off. Recorded in TDR-016.
+- **Decided while building (2026-12-16, with the user):** the command is `php artisan backup:database`; with `--scheduled` it runs only when due (step 6). Recorded in TDR-016 and architecture.md §7.
+- **Decided while building (2026-12-16, with the user):** activity actions `backup.failed` (no copy made) and `backup.upload_failed` (local copy made, upload failed) (step 8). Recorded in TDR-011.
+- **Decided while building (2026-12-16, with the user):** no real Google Drive upload is tried in this task; Pest tests use a fake disk. The first real upload is checked when the owner's credentials are set (T-019).
+- **Decided while building (2026-12-16, with the user):** the restore procedure is tested in development by the user, following the written steps.
+- **Decided while building (2026-12-16, with the user):** classes that extend spatie/laravel-backup (the 30-day cleanup strategy `KeepRecentBackups`) live in a new `app/Backup/` folder, not in `app/Services/` (whose classes must all be services). Recorded in architecture.md §6.
+
 ## Open questions (answer before starting)
 
 None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 
-- [ ] A daily backup of the SQLite database, made with SQLite's backup method, reaches the owner's Google Drive — tested.
-- [ ] Only the last 30 days are kept on Google Drive — tested.
-- [ ] When the upload fails, the local copy is kept and uploaded on the next run — tested.
-- [ ] `system_status.last_backup` records every result (status, time, pending upload, error) — tested.
-- [ ] A failed backup is in the activity log.
-- [ ] One backup command exists for the schedule and the update flow.
+- [x] A daily backup of the SQLite database, made with SQLite's backup method, reaches the owner's Google Drive — tested (`tests/Feature/Backup/BackupTest.php`, with a fake Google Drive disk; the first real upload is checked in T-019, decided 2026-12-16).
+- [x] Only the last 30 days are kept on Google Drive — tested (also locally; a copy not yet uploaded is kept).
+- [x] When the upload fails, the local copy is kept and uploaded on the next run — tested.
+- [x] `system_status.last_backup` records every result (status, time, pending upload, error) — tested.
+- [x] A failed backup is in the activity log (`backup.failed`, `backup.upload_failed`) — tested.
+- [x] One backup command exists for the schedule and the update flow (`backup:database`, `--scheduled`) — tested.
 - [ ] The restore procedure is documented and was tested once in development.
-- [ ] No Google credentials in git.
+- [x] No Google credentials in git (only empty keys in `.env.example`) — tested.
 - [ ] Definition of Done (tasks/README.md) met.
