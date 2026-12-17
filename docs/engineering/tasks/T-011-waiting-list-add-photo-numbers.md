@@ -7,6 +7,7 @@
 | Depends on | T-007, T-009, T-010 |
 | Related | T-010 (photo numbers on the staff form), T-014 (correcting a photo number) |
 | References | PRD 00 D3, D7, D12; PRD 02 D2-1 – D2-3, D2-12 – D2-16, D2-45, D2-19, D2-22 – D2-24, D2-26, D2-39; PRD 03 permission table ("Add photo number"), D3-24; architecture.md §4 "Waiting for photo number", §5, §6; design-system.md DS-24; schema.md `entries`, `photo_numbers`, `photo_number_prefixes`; TDR-006, TDR-011, TDR-018 |
+| Design | [Waiting for photo number](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Waiting) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

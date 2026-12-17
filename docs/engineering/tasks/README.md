@@ -23,6 +23,8 @@ A task never introduces a feature, screen, table, column, package or rule that i
 
 **Manual tests (added 2026-12-16):** a check that only the user can do by hand doesn't keep a task open: it gets a testing plan in `docs/action-to-be-taken/` and a line in [T-029](T-029-manual-testing-by-the-user.md) (TDR-014).
 
+**Screen designs (added 2026-12-17):** every task with a screen has a **Design** row linking its artboard in the [screen designs canvas](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV). The design comes first (design-system.md DS-26): build the screen to match it; a built screen that doesn't match gets a new task.
+
 **Building a task:** use the `implement-task` skill (`.claude/skills/implement-task/SKILL.md`). A task is **ready to build** when its status is **To do**, it has no open questions, and every task in its **Depends on** is **Done**. The work happens on a branch named `task-TXXX`, with the task **In progress**; it becomes **Done** only after `composer check`, `npm run build` and `npm run test:e2e` all pass. Any drift between the task, the specs and the code is asked, never assumed, and decisions taken while building are recorded in the specs and in the task.
 
 ## Index

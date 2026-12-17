@@ -7,6 +7,7 @@
 | Depends on | T-011, T-012, T-013, T-025 |
 | Related | T-010 (validation rules reused), T-016 (shows the edit history) |
 | References | PRD 00 D9, D10, D12; PRD 01 D1-8, D1-10 – D1-15, D1-32 – D1-37; PRD 02 D2-4, D2-10, D2-15, D2-16, D2-23, D2-24, D2-35 – D2-37, D2-43, D2-44; PRD 03 D3-4 – D3-7, D3-24, permission table (edit / correct rows); architecture.md §5 (time windows, optimistic locking), §6; design-system.md DS-22, DS-23; schema.md `entries.version`, `entries.created_at`, `photo_numbers.assigned_by`, `photo_numbers.created_at`; TDR-010, TDR-011, TDR-018 |
+| Design | [Edit entry](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-EditEntry) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

@@ -7,6 +7,7 @@
 | Depends on | T-004, T-006, T-007, T-008 |
 | Related | T-008 (assigning a role to an account), T-021 (menu by permission) |
 | References | PRD 00 D8; PRD 03 D3-1, D3-2, D3-9, D3-24, D3-37 – D3-41 and the permission table ("Create roles and permissions", "Delete entries"); architecture.md §4 "Roles & permissions", §6; schema.md spatie tables; TDR-010, TDR-011, TDR-018 |
+| Design | [Roles & permissions](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Roles) · [Accounts (role choice)](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Accounts) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

@@ -7,6 +7,7 @@
 | Depends on | T-006, T-007 |
 | Related | T-024 (own account settings), T-017 (roles; assigning a new role) |
 | References | PRD 03 D3-11, D3-13 – D3-15, D3-21, D3-26, D3-28, D3-31 – D3-35 and the permission table; schema.md `users`; TDR-010, TDR-011, TDR-018; architecture.md §4 "Accounts", §5, §6 |
+| Design | [Accounts](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Accounts) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

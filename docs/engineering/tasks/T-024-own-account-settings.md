@@ -7,6 +7,7 @@
 | Depends on | T-006, T-007 |
 | Related | T-008 (accounts screen: the owner / super admin change other people's accounts), T-021 (user menu links here) |
 | References | PRD 03 D3-18, D3-29, D3-30, D3-33 and the permission table ("Change own login method and PIN / password", "Edit own name and username"); schema.md `users`; architecture.md §5, §6; TDR-009, TDR-010, TDR-011, TDR-018 |
+| Design | [My account settings](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-MyAccount) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

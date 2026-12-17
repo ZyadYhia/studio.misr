@@ -7,6 +7,7 @@
 | Depends on | T-018, T-019 |
 | Related | T-019 (first install) |
 | References | TDR-017 (whole, incl. step 8 and the message text, 2026-12-12); TDR-016 (backup before update, restore); TDR-013 (translations built on update); TDR-014 (Playwright against Sail before a release); TDR-018 (Reverb process); architecture.md §4 "Maintenance", §6 (TypeScript types regenerated), §8; design-system.md §4 – §5 |
+| Design | [Maintenance message](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Maintenance) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

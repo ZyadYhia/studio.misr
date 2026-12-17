@@ -7,6 +7,7 @@
 | Depends on | T-025 |
 | Related | T-012 (ready list) |
 | References | PRD 00 D9, D16; PRD 02 D2-33, D2-34, D2-45; PRD 03 D3-13, permission table ("View printing report"); architecture.md §4 "Printing report", §5 (time); schema.md `print_events`, `entries.created_at`; design-system.md DS-24; TDR-010, TDR-018 |
+| Design | [Printing report](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Report) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

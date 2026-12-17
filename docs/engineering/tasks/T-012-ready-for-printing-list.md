@@ -7,6 +7,7 @@
 | Depends on | T-011, T-025 |
 | Related | T-013 (search, the other place the print-status action appears) |
 | References | PRD 00 D14; PRD 02 D2-15, D2-18, D2-41, D2-42, D2-45; PRD 03 permission table ("Mark printed / set back to not printed"); architecture.md §4 "Ready for printing", §5 (time), §6; schema.md `entries`, `photo_numbers`; design-system.md §5 status colours, DS-24; TDR-018 |
+| Design | [Ready for printing](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Ready) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 
