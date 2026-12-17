@@ -46,7 +46,7 @@ None. Writes `entries` and, on the staff form, `photo_numbers` (schema.md).
 2. **Fields** (D1-2, D1-4, D1-16): mobile (optional), name (required), "معلومة إضافية 1", "معلومة إضافية 2" (optional, placeholder "إضافة معلومة إضافية", no examples). No photo number on the tablet (D1-3).
 3. **Validation** — in Form Requests, mirrored in the UI for instant messages:
    - Name: Arabic letters and spaces only; no tashkeel, "ـ", dots, dashes or other marks; no min / max length; no counter (D1-6, D1-11).
-   - Extra info: Arabic letters, spaces, English digits, `/`, `\`, `-` (D1-12, D1-15).
+   - Extra info: ~~Arabic letters, spaces, English digits, `/`, `\`, `-` (D1-12, D1-15).~~ **Changed (2026-12-17):** Arabic letters, English letters (A–Z, a–z), spaces, English digits, and `/` `\` `-` `:` `.` `،` `,` `(` `)` `_` (D1-12, D1-15). English letters are saved exactly as typed (no case change), e.g. "KG2". The name keeps its Arabic-only rule (D1-11).
    - Mobile (if entered): exactly 11 digits starting 010, 011, 012 or 015 (D1-13).
    - Arabic digits (٠–٩) are **rejected with a message** asking for English digits, never converted silently (D1-10, D1-14).
 4. **Number of photos** (D1-25, D1-29): chosen on the form (customer on the tablet, reception on the PC); starts at 1, no maximum.
@@ -71,6 +71,7 @@ None. Writes `entries` and, on the staff form, `photo_numbers` (schema.md).
 
 Open question answered with the user on 2026-12-16 and recorded in the specs:
 
+- **English letters in extra info** (decided with the user on 2026-12-17): customers write values like "KG2", so extra info accepts English letters, kept as typed, plus the symbols `:` `.` `،` `,` `(` `)` `_` on top of `/` `\` `-`. The name stays Arabic only. This task was still To do, so the change is made here rather than in a new task. Recorded in PRD 01 D1-5, D1-15, D1-24, D1-37, PRD 00 D5 and architecture.md §5.
 - **Post-save message** (open question 1): still two messages. Without a photo number a thank-you is added: "شكرًا لك، اتفضل للمصور"; with a photo number the simple thank-you stays. Recorded in PRD 01 D1-20.
 
 ## Open questions (answer before starting)
@@ -81,6 +82,7 @@ None. Answered on 2026-12-16 (see above).
 
 - [ ] "عميل" can open only the entry form; staff / owner / super admin get the staff version — tested.
 - [ ] Every validation rule from PRD 01 is enforced on the server and shown instantly in the UI — tested.
+- [ ] Extra info accepts English letters and the symbols of D1-15 (e.g. "KG2", "KG.2 (أ)", "10:30") and keeps their case; it still rejects Arabic digits and any other symbol; the name still rejects English letters — tested (Pest and Vitest).
 - [ ] Same caption → one entry with `photos_expected` = N; different caption → N entries in one transaction with mobile pre-fill — tested.
 - [ ] Staff form can add photo numbers with the prefix dropdown (default selected); duplicate-today warning shown, save still allowed — tested.
 - [ ] The check banner is shown above the form in the page's language, bold, information style — tested.
@@ -93,3 +95,4 @@ None. Answered on 2026-12-16 (see above).
 
 - **2026-12-16** — Added the "برجاء التأكد من صحة البيانات المدخلة" information banner above the form (steps 7b) and a confirmation modal before saving with a text summary of name, mobile, extra info 1 and 2, empty fields hidden, one block per photo, buttons "تأكيد" / "رجوع للتعديل" (step 7c). Saving now happens on "تأكيد", not on "حفظ" (step 8, PRD 01 D1-21). Open question 1 added about the post-save message. Specs: PRD 01 D1-21, D1-32 – D1-37; design-system.md DS-22, DS-23.
 - **2026-12-16** — Open question 1 answered: without a photo number the message is now "شكرًا لك، اتفضل للمصور"; with a photo number it stays a simple thank-you (step 8). Specs: PRD 01 D1-20.
+- **2026-12-17** — Extra info now accepts English letters (kept as typed) and the symbols `:` `.` `،` `,` `(` `)` `_` besides `/` `\` `-` (step 3, new acceptance criterion). The name stays Arabic only. Specs: PRD 01 D1-5, D1-15, D1-24, D1-37; PRD 00 D5; architecture.md §5. Designs updated to match.
