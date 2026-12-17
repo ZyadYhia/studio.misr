@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-11 |
-| Last updated | 2026-12-16 (grooming T-007: event content, channel permissions, frontend hook, idle sessions) |
+| Last updated | 2026-12-17 (connection indicator, T-031) |
 
 ## Context
 
