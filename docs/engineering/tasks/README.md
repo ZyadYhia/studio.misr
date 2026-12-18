@@ -27,6 +27,10 @@ A task never introduces a feature, screen, table, column, package or rule that i
 
 **Building a task:** use the `implement-task` skill (`.claude/skills/implement-task/SKILL.md`). A task is **ready to build** when its status is **To do**, it has no open questions, and every task in its **Depends on** is **Done**. The work happens on a branch named `task-TXXX`, with the task **In progress**; it becomes **Done** only after `composer check`, `npm run build` and `npm run test:e2e` all pass. Any drift between the task, the specs and the code is asked, never assumed, and decisions taken while building are recorded in the specs and in the task.
 
+**Reviewing a task:** use the `review-task` skill (`.claude/skills/review-task/SKILL.md`) after `implement-task` and before committing. It reviews the local, unpushed work against the task, the PRDs, the TDRs, the engineering docs and the screen designs, runs the checks, and reports findings as **Major** (must be fixed before committing), **Minor** (a light bug that can be fixed in a later PR) and **Nit** (a suggestion: code quality, architecture, design system). It changes nothing unless the user asks; the work is ready to commit only with 0 Major findings.
+
+**Finalizing a task:** use the `finalize-task` skill (`.claude/skills/finalize-task/SKILL.md`) after `implement-task`. It checks `gh` is signed in, commits the work on the `task-TXXX` branch, pushes it, opens a pull request from the template and turns on Auto-fix: every CI failure and review comment is fixed with a new commit on the same branch. When every CI check is green, a reviewer has approved and the account may merge, it squash-merges the PR into `main` and tells the user.
+
 ## Index
 
 | # | Task | Depends on | Status |
