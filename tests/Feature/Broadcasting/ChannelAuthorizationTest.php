@@ -3,6 +3,7 @@
 use App\Enums\BroadcastChannel;
 use App\Enums\Permission;
 use App\Enums\Role;
+use App\Enums\Screen;
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Broadcast;
@@ -47,6 +48,8 @@ function joinChannel(BroadcastChannel $channel): TestResponse
 
 /**
  * Who may join each channel (TDR-018 table × PRD 03 permission table).
+ * The "عميل" account is left out: it never reaches the channel check (see
+ * the test below).
  *
  * @return array<string, array{Role, BroadcastChannel, bool}>
  */
@@ -62,12 +65,15 @@ function channelAccessTable(): array
             BroadcastChannel::History,
         ],
         Role::Staff->value => [BroadcastChannel::Entries, BroadcastChannel::Settings],
-        Role::Client->value => [],
     ];
 
     $cases = [];
 
     foreach (Role::cases() as $role) {
+        if ($role === Role::Client) {
+            continue;
+        }
+
         foreach (BroadcastChannel::cases() as $channel) {
             $cases["{$role->value} on {$channel->value}"] = [
                 $role,
@@ -88,11 +94,15 @@ it('authorises each built-in role only on the channels its permissions allow', f
     $allowed ? $response->assertOk()->assertJsonStructure(['auth']) : $response->assertForbidden();
 })->with(channelAccessTable());
 
+// The tablet lock (KeepTabletOnCustomerForm, T-021) sends the "عميل" account
+// back to the customer form from every other route, the channel auth endpoint
+// included, so it is refused before any channel is checked and never gets an
+// auth signature.
 it('refuses the "عميل" account on every channel', function () {
     actingAs(User::factory()->create()->assignRole(Role::Client));
 
     foreach (BroadcastChannel::cases() as $channel) {
-        joinChannel($channel)->assertForbidden();
+        joinChannel($channel)->assertRedirect(route(Screen::CustomerEntry->value));
     }
 });
 
