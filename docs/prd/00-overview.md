@@ -4,7 +4,7 @@
 |---|---|
 | Status | v1.0 — business only, all questions settled (2026-12-09) |
 | Owner | Zyad |
-| Last updated | 2026-12-16 |
+| Last updated | 2026-12-17 |
 
 > This PRD set covers business rules only. Technical decisions (stack, database, hosting, network, security mechanics) live in `docs/tdr/`.
 >
@@ -30,7 +30,7 @@ An internal system for one studio where:
 | D2 | Data can be entered by the customer on a tablet inside the studio, or by a staff member on a studio PC. |
 | D3 | The customer does not enter the photo number. A staff member adds it after the photo is taken (or types it in the same form when entering data for a customer who was already photographed, PRD 01 D1-17). |
 | D4 | Customer fields: mobile number (optional), name, two extra-info fields. |
-| D5 | Caption text is Arabic (extra info may also contain English digits and the date symbols "/", "\\", "-"; PRD 01 D1-12, D1-15). The system screens can be in Arabic and English. |
+| D5 | Caption text is Arabic (~~extra info may also contain English digits and the date symbols "/", "\\", "-"; PRD 01 D1-12, D1-15~~ **Changed (2026-12-17):** extra info may also contain English letters, English digits and the symbols "/", "\\", "-", ":", ".", "،", ",", "(", ")", "_"; PRD 01 D1-12, D1-15, T-010). The system screens can be in Arabic and English. |
 | D6 | Photo size is the standard 4x6. |
 | D7 | Camera photo numbers reset over time, so the same number can appear on different days. Each entry keeps its date. Staff search by photo number; name, customer mobile and date are optional extra search filters (PRD 02). |
 | D8 | User roles: Super admin (Zyad), Studio owner, Staff, and a **Client (عميل)** user used on the tablet with access to the customer form only. Roles must be built so permissions can grow later. |

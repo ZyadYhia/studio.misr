@@ -6,7 +6,8 @@
 | Type | Feature |
 | Depends on | T-005, T-006, T-007, T-009 |
 | Related | T-005 (tablet language and sizes), T-014 (editing a saved entry) |
-| References | PRD 01 D1-1 – D1-37; PRD 00 D3, D18 – D20; PRD 02 D2-3, D2-14, D2-16, D2-22 – D2-24, D2-26; PRD 03 D3-8, D3-23 – D3-24; schema.md `entries`, `photo_numbers`; design-system.md DS-11, DS-22, DS-23; TDR-006, TDR-011, TDR-013, TDR-018; architecture.md §4 "Customer entry", §5, §6 |
+| References | PRD 01 D1-1 – D1-37; PRD 00 D3, D18 – D20; PRD 02 D2-3, D2-14, D2-16, D2-22 – D2-24, D2-26; PRD 03 D3-8, D3-23 – D3-24; schema.md `entries`, `photo_numbers`; design-system.md DS-11, DS-22, DS-23; TDR-006, TDR-011, TDR-013, TDR-018; architecture.md §4 "Customer entry", §5, §6; design-system.md DS-30 (photo number field) |
+| Design | [Customer form — tablet](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Tablet) · [Customer entry — staff PC](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-EntryForm) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 
@@ -45,14 +46,14 @@ None. Writes `entries` and, on the staff form, `photo_numbers` (schema.md).
 2. **Fields** (D1-2, D1-4, D1-16): mobile (optional), name (required), "معلومة إضافية 1", "معلومة إضافية 2" (optional, placeholder "إضافة معلومة إضافية", no examples). No photo number on the tablet (D1-3).
 3. **Validation** — in Form Requests, mirrored in the UI for instant messages:
    - Name: Arabic letters and spaces only; no tashkeel, "ـ", dots, dashes or other marks; no min / max length; no counter (D1-6, D1-11).
-   - Extra info: Arabic letters, spaces, English digits, `/`, `\`, `-` (D1-12, D1-15).
+   - Extra info: ~~Arabic letters, spaces, English digits, `/`, `\`, `-` (D1-12, D1-15).~~ **Changed (2026-12-17):** Arabic letters, English letters (A–Z, a–z), spaces, English digits, and `/` `\` `-` `:` `.` `،` `,` `(` `)` `_` (D1-12, D1-15). English letters are saved exactly as typed (no case change), e.g. "KG2". The name keeps its Arabic-only rule (D1-11).
    - Mobile (if entered): exactly 11 digits starting 010, 011, 012 or 015 (D1-13).
    - Arabic digits (٠–٩) are **rejected with a message** asking for English digits, never converted silently (D1-10, D1-14).
 4. **Number of photos** (D1-25, D1-29): chosen on the form (customer on the tablet, reception on the PC); starts at 1, no maximum.
 5. **Same or different caption** (D1-9, D1-26, D1-27, D1-28, PRD 00 D20):
    - Same caption: one set of fields → one `entries` row with `photos_expected` = number of photos.
    - Different caption: one set of fields per photo → one `entries` row per photo (`photos_expected = 1`), all saved in **one transaction**; the mobile typed for photo 1 is pre-filled for the next photos and can be changed per photo.
-6. **Staff PC only — photo numbers in the same form** (D1-17, D2-14, D2-22, D2-23, D2-26): for a customer already photographed, staff can add photo number(s): prefix dropdown (opens on the default) + number part typed exactly as entered (D2-16). Saved to `photo_numbers` with `prefix`, `number`, `full_number`, `assigned_by`.
+6. **Staff PC only — photo numbers in the same form** (D1-17, D2-14, D2-22, D2-23, D2-26): for a customer already photographed, staff can add photo number(s): prefix dropdown (joined prefix + number field, design-system.md DS-30) (opens on the default) + number part typed exactly as entered (D2-16). Saved to `photo_numbers` with `prefix`, `number`, `full_number`, `assigned_by`.
 7. **Duplicate photo number today** (D2-3): if a photo number entered was already used today (Cairo day), show a warning; saving is still allowed.
 7b. **Check banner** (D1-32, D1-37, DS-22) — **added 2026-12-16:** above the form, always shown, an information banner (shadcn/ui Alert, default variant, `Info` icon, bold text) with "برجاء التأكد من صحة البيانات المدخلة" / "Please make sure the data you entered is correct.", from the Laravel lang files in the page's language (TDR-013).
 7c. **Confirmation modal** (D1-33 – D1-35, D1-37, DS-23) — **added 2026-12-16:** "حفظ" no longer saves directly; it opens an AlertDialog with a text summary: name, mobile, "معلومة إضافية 1", "معلومة إضافية 2"; empty optional fields are not shown; nothing else (number of photos, photo numbers) is shown. With a different caption per photo, one block per photo (1, 2, …). Buttons: **"تأكيد"** ("Confirm") sends the save request; **"رجوع للتعديل"** ("Back to edit") closes the modal, keeps what was typed and saves nothing. The modal is the same component T-014 reuses on the edit screen.
@@ -70,6 +71,7 @@ None. Writes `entries` and, on the staff form, `photo_numbers` (schema.md).
 
 Open question answered with the user on 2026-12-16 and recorded in the specs:
 
+- **English letters in extra info** (decided with the user on 2026-12-17): customers write values like "KG2", so extra info accepts English letters, kept as typed, plus the symbols `:` `.` `،` `,` `(` `)` `_` on top of `/` `\` `-`. The name stays Arabic only. This task was still To do, so the change is made here rather than in a new task. Recorded in PRD 01 D1-5, D1-15, D1-24, D1-37, PRD 00 D5 and architecture.md §5.
 - **Post-save message** (open question 1): still two messages. Without a photo number a thank-you is added: "شكرًا لك، اتفضل للمصور"; with a photo number the simple thank-you stays. Recorded in PRD 01 D1-20.
 
 ## Open questions (answer before starting)
@@ -80,6 +82,7 @@ None. Answered on 2026-12-16 (see above).
 
 - [ ] "عميل" can open only the entry form; staff / owner / super admin get the staff version — tested.
 - [ ] Every validation rule from PRD 01 is enforced on the server and shown instantly in the UI — tested.
+- [ ] Extra info accepts English letters and the symbols of D1-15 (e.g. "KG2", "KG.2 (أ)", "10:30") and keeps their case; it still rejects Arabic digits and any other symbol; the name still rejects English letters — tested (Pest and Vitest).
 - [ ] Same caption → one entry with `photos_expected` = N; different caption → N entries in one transaction with mobile pre-fill — tested.
 - [ ] Staff form can add photo numbers with the prefix dropdown (default selected); duplicate-today warning shown, save still allowed — tested.
 - [ ] The check banner is shown above the form in the page's language, bold, information style — tested.
@@ -92,3 +95,4 @@ None. Answered on 2026-12-16 (see above).
 
 - **2026-12-16** — Added the "برجاء التأكد من صحة البيانات المدخلة" information banner above the form (steps 7b) and a confirmation modal before saving with a text summary of name, mobile, extra info 1 and 2, empty fields hidden, one block per photo, buttons "تأكيد" / "رجوع للتعديل" (step 7c). Saving now happens on "تأكيد", not on "حفظ" (step 8, PRD 01 D1-21). Open question 1 added about the post-save message. Specs: PRD 01 D1-21, D1-32 – D1-37; design-system.md DS-22, DS-23.
 - **2026-12-16** — Open question 1 answered: without a photo number the message is now "شكرًا لك، اتفضل للمصور"; with a photo number it stays a simple thank-you (step 8). Specs: PRD 01 D1-20.
+- **2026-12-17** — Extra info now accepts English letters (kept as typed) and the symbols `:` `.` `،` `,` `(` `)` `_` besides `/` `\` `-` (step 3, new acceptance criterion). The name stays Arabic only. Specs: PRD 01 D1-5, D1-15, D1-24, D1-37; PRD 00 D5; architecture.md §5. Designs updated to match.

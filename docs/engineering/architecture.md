@@ -109,7 +109,7 @@ Until its feature task is built, a placeholder route checks its permission with 
 
 - **No deletion** of entries: no route, no button (TDR-010 consequence).
 - **Time windows:** staff edit within 10 minutes of saving; staff photo-number correction within 10 minutes of adding it. Checked on the server with the server clock.
-- **Validation:** Arabic-only name; extra info rules; Egyptian mobile 010/011/012/015, 11 digits; English digits only (PRD 01).
+- **Validation:** Arabic-only name; extra info rules (Arabic and English letters, English digits, a few symbols: PRD 01 D1-15, changed 2026-12-17 in T-010); Egyptian mobile 010/011/012/015, 11 digits; English digits only (PRD 01).
 - **Every action is logged** (TDR-011).
 - **Permissions are checked on every request**, the UI only hides what the user can't do.
 - **Activity history has its own service:** `ActivityLogService` (with its contract `ActivityLogServiceContract`) is the only place that writes to the activity log (on top of spatie/laravel-activitylog, TDR-011). Other services call it through the contract after each operation, **inside the same transaction**, so the change and its log row are saved together or not at all. Actions that don't go through a business service (log in / log out, failed backup) call it from listeners on those events.

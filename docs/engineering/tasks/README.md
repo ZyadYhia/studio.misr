@@ -23,7 +23,13 @@ A task never introduces a feature, screen, table, column, package or rule that i
 
 **Manual tests (added 2026-12-16):** a check that only the user can do by hand doesn't keep a task open: it gets a testing plan in `docs/action-to-be-taken/` and a line in [T-029](T-029-manual-testing-by-the-user.md) (TDR-014).
 
+**Screen designs (added 2026-12-17):** every task with a screen has a **Design** row linking its artboard in the [screen designs canvas](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV). The design comes first (design-system.md DS-26): build the screen to match it; a built screen that doesn't match gets a new task.
+
 **Building a task:** use the `implement-task` skill (`.claude/skills/implement-task/SKILL.md`). A task is **ready to build** when its status is **To do**, it has no open questions, and every task in its **Depends on** is **Done**. The work happens on a branch named `task-TXXX`, with the task **In progress**; it becomes **Done** only after `composer check`, `npm run build` and `npm run test:e2e` all pass. Any drift between the task, the specs and the code is asked, never assumed, and decisions taken while building are recorded in the specs and in the task.
+
+**Reviewing a task:** use the `review-task` skill (`.claude/skills/review-task/SKILL.md`) after `implement-task` and before committing. It reviews the local, unpushed work against the task, the PRDs, the TDRs, the engineering docs and the screen designs, runs the checks, and reports findings as **Major** (must be fixed before committing), **Minor** (a light bug that can be fixed in a later PR) and **Nit** (a suggestion: code quality, architecture, design system). It changes nothing unless the user asks; the work is ready to commit only with 0 Major findings.
+
+**Finalizing a task:** use the `finalize-task` skill (`.claude/skills/finalize-task/SKILL.md`) after `implement-task`. It checks `gh` is signed in, commits the work on the `task-TXXX` branch, pushes it, opens a pull request from the template and turns on Auto-fix: every CI failure and review comment is fixed with a new commit on the same branch. When every CI check is green, a reviewer has approved and the account may merge, it squash-merges the PR into `main` and tells the user.
 
 ## Index
 
@@ -58,6 +64,8 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-027](T-027-ci-checks-on-pull-requests.md) | CI on every PR: separate Backend lint, Frontend lint, Tests and E2E (Playwright) checks, required to merge | T-002 | Done |
 | [T-028](T-028-pull-request-template.md) | Pull request description template: summary, task, type, changes, how to test, specs, checklist, screenshots, reviewer notes | T-002 | Done |
 | [T-029](T-029-manual-testing-by-the-user.md) | Manual tests the user must do by hand (testing plans in `docs/action-to-be-taken/`), starting with the T-018 backup and restore tests | T-018 | To do |
+| [T-030](T-030-login-screen-design.md) | Login screen matches its design: card with brand bar on the muted background; wrong-details and locked errors as Alerts above the form (DS-28) | — | To do |
+| [T-031](T-031-app-shell-and-403-design.md) | App shell and 403 match their design: flat sidebar with active marker, header brand line, live-connection indicator, segmented language/theme controls, centred 403 (DS-27, DS-29) | T-007 | To do |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

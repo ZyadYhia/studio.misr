@@ -7,6 +7,7 @@
 | Depends on | T-004 (reference slice), T-007 |
 | Related | T-004 (reference slice), T-007 (live-update test moved here), T-010 and T-011 (use the prefixes) |
 | References | PRD 00 D22; PRD 02 D2-16, D2-19, D2-22 – D2-24, D2-26, D2-38 – D2-40; PRD 03 permission table ("Manage system settings"); schema.md `photo_number_prefixes`, `photo_numbers`; TDR-006, TDR-011, TDR-018; architecture.md §4 "Settings", §5, §6 |
+| Design | [Settings — photo number prefixes](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Settings) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

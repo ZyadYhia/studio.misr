@@ -7,6 +7,7 @@
 | Depends on | T-004, T-006, T-007 |
 | Related | T-004 (`ActivityLogService`), T-006, T-008 – T-014, T-018, T-024, T-025 (write the log rows) |
 | References | PRD 02 D2-36; PRD 02 D2-45; PRD 03 D3-12, D3-23, D3-24, D3-36 and the permission table ("View edit history"); architecture.md §4 "Activity history", §5 (activity log, time); schema.md `activity_log`; TDR-010, TDR-011, TDR-013, TDR-018 |
+| Design | [Activity history](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Activity) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 

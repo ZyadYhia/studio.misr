@@ -6,7 +6,8 @@
 | Type | Feature |
 | Depends on | T-011, T-012, T-013, T-025 |
 | Related | T-010 (validation rules reused), T-016 (shows the edit history) |
-| References | PRD 00 D9, D10, D12; PRD 01 D1-8, D1-10 – D1-15, D1-32 – D1-37; PRD 02 D2-4, D2-10, D2-15, D2-16, D2-23, D2-24, D2-35 – D2-37, D2-43, D2-44; PRD 03 D3-4 – D3-7, D3-24, permission table (edit / correct rows); architecture.md §5 (time windows, optimistic locking), §6; design-system.md DS-22, DS-23; schema.md `entries.version`, `entries.created_at`, `photo_numbers.assigned_by`, `photo_numbers.created_at`; TDR-010, TDR-011, TDR-018 |
+| References | PRD 00 D9, D10, D12; PRD 01 D1-8, D1-10 – D1-15, D1-32 – D1-37; PRD 02 D2-4, D2-10, D2-15, D2-16, D2-23, D2-24, D2-35 – D2-37, D2-43, D2-44; PRD 03 D3-4 – D3-7, D3-24, permission table (edit / correct rows); architecture.md §5 (time windows, optimistic locking), §6; design-system.md DS-22, DS-23; schema.md `entries.version`, `entries.created_at`, `photo_numbers.assigned_by`, `photo_numbers.created_at`; TDR-010, TDR-011, TDR-018; design-system.md DS-30 (photo number field) |
+| Design | [Edit entry](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-EditEntry) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 
@@ -46,7 +47,7 @@ None. Writes `entries` (including `version`), `photo_numbers` and, for print-sta
 4. **Owner / super admin edits** (D2-35): name, extra info 1 and 2, mobile, photo number(s), number of photos and print status, at any time. A print-status change goes through T-025's service so it still writes a `print_events` row.
 4b. **Number of photos** (D2-44): editable by staff within the 10-minute window (step 2) and by owner / super admin at any time. It can't be set lower than the number of photo numbers already added (refused in the service with a clear message). Raising it on an entry that had all its photo numbers sends it back to the "waiting for photo number" list (D2-15) and out of "ready for printing".
 4c. **No removal** (D2-43): there is no route or button to remove a photo number from an entry, for anyone; a wrong one is only corrected.
-5. **Validation:** the same rules as entry (PRD 01 D1-10 – D1-15), shared with T-010's Form Requests, not copied. A corrected photo number uses the prefix dropdown + number part, saved as typed (D2-16, D2-23); the new `full_number` is written at save time.
+5. **Validation:** the same rules as entry (PRD 01 D1-10 – D1-15), shared with T-010's Form Requests, not copied. A corrected photo number uses the prefix dropdown (joined prefix + number field, design-system.md DS-30) + number part, saved as typed (D2-16, D2-23); the new `full_number` is written at save time.
 5b. **Check banner and confirmation modal** (PRD 01 D1-32 – D1-37, DS-22, DS-23) — **added 2026-12-16:** the edit screen shows the same information banner above the form, and "حفظ" opens the same confirmation modal as T-010 (reused component, not copied): name, mobile, extra info 1 and 2, empty ones hidden. "تأكيد" sends the save; "رجوع للتعديل" closes it and keeps the changes unsaved on screen.
 6. **Optimistic locking** (D2-37, architecture.md §5): every save sends the `version` it started from. If someone saved in between, the save is refused, the user sees the warning that the entry was just changed by someone else, and the screen reloads the latest data. `version` +1 on success.
 7. **Layers:** Form Request → controller → `EntryService` / `PhotoNumberService` (contracts) → repositories, in one transaction with the activity row.

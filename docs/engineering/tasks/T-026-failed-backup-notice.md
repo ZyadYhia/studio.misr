@@ -7,6 +7,7 @@
 | Depends on | T-007, T-018, T-021 |
 | Related | — |
 | References | TDR-016 ("a notice is shown inside the system to the super admin and studio owner that a backup failed"); TDR-018 (live notice); architecture.md §4 "Backups"; schema.md `system_status`; design-system.md DS-13, §5 "Failed backup"; PRD 03 D3-42, D3-43 and the permission table ("See backup status") |
+| Design | [Failed-backup banner](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-SystemPages) · [Banner in the shell (preview: "Show failed-backup notice")](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
 
 ## WHAT — the problem
 
