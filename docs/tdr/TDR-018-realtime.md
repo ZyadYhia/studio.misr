@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-11 |
-| Last updated | 2026-12-17 (connection indicator, T-031; packages and development setup 2026-12-16, T-007) |
+| Last updated | 2026-12-18 (base event and live-update marker, T-007) |
 
 ## Context
 
@@ -27,7 +27,8 @@ Customers save their data on the tablet while staff work on the PCs. A new entry
 - **Who a channel is open to (decided with the user on 2026-12-16, T-007):** every permission whose screen shows that channel's data authorises it, so a role created later (PRD 03 D3-37) gets the updates for every screen it can open. "Enter customer data" alone authorises nothing (the "عميل" account).
 - **What an event carries (decided with the user on 2026-12-16, T-007):** **no customer data** — only the kind of change and the IDs of the records changed. The page then fetches its data with an Inertia partial reload, which goes through the normal login, session and permission checks. Channel authorisation is checked only when a page subscribes, so an expired session or a disabled account on a page that is still open receives no customer data this way.
 - **Frontend (decided with the user on 2026-12-16, T-007):** Laravel's official **`@laravel/echo-react`** package (its `useEcho` hook, latest compatible version, TDR-001), wrapped in **one project hook** that subscribes a page to a channel / event and runs the partial reload. Pages use the project hook, not `useEcho` directly.
-- **Live updates are not "use" for the 30-minute rule (decided with the user on 2026-12-16, T-007; PRD 03 D3-45):** a partial reload started by a live update is marked as such; the idle-session check still runs on it (an expired session is still logged out), but it does not refresh the last-activity time.
+- **Live updates are not "use" for the 30-minute rule (decided with the user on 2026-12-16, T-007; PRD 03 D3-45):** a partial reload started by a live update is marked as such; the idle-session check still runs on it (an expired session is still logged out), but it does not refresh the last-activity time. **How it is marked (decided with the user on 2026-12-18, T-007):** the project hook sends the request header **`X-Live-Update: 1`** on its partial reloads; `ExpireIdleSessions` reads it.
+- **Base event (decided with the user on 2026-12-18, T-007):** every live-update event extends the abstract **`App\Events\LiveUpdate`**: it is broadcast immediately (`ShouldBroadcastNow`) on one private data-area channel, and its payload is **only the IDs** of the records changed (`{ ids: [...] }`). The kind of change is the event's name (`broadcastAs()`), set by each feature task.
 - **Connection shown to the user (added 2026-12-17, decided with the user, T-031):** the PC app-shell header shows whether the Echo connection is up (connected / not connected, reconnecting), as set in design-system.md DS-27. The «عميل» tablet doesn't show it.
 - **Broadcast immediately, no queue worker** (events are sent during the request, e.g. `ShouldBroadcastNow`). The load is small, so a queue worker isn't needed now; one can be added later without changing the events' content.
 - **Packages (decided with the user on 2026-12-16, T-007):** `laravel/reverb` on the backend; `laravel-echo` with `pusher-js` (the client protocol Echo uses to talk to Reverb) and **`@laravel/echo-react`** (Laravel's official React hooks for Echo) on the frontend. The app's own hook, `useLiveReload`, wraps `@laravel/echo-react`'s `useEcho`, which joins the channel when a page mounts and leaves it when the page unmounts.

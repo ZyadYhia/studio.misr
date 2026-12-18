@@ -117,6 +117,70 @@ it('authorises by permission, not role name, for a role created later', function
     joinChannel(BroadcastChannel::History)->assertForbidden();
 });
 
+/**
+ * One case per row and permission of TDR-018's channel table.
+ *
+ * @return array<string, array{BroadcastChannel, Permission}>
+ */
+function channelPermissionTable(): array
+{
+    $cases = [];
+
+    foreach (BroadcastChannel::cases() as $channel) {
+        foreach ($channel->permissions() as $permission) {
+            $cases["{$permission->value} on {$channel->value}"] = [$channel, $permission];
+        }
+    }
+
+    return $cases;
+}
+
+it('authorises a later-created role holding any single permission of a channel', function (BroadcastChannel $channel, Permission $permission) {
+    $role = RoleModel::create(['name' => 'only_'.$permission->value])
+        ->givePermissionTo($permission->value);
+
+    actingAs(User::factory()->create()->assignRole($role));
+
+    joinChannel($channel)->assertOk()->assertJsonStructure(['auth']);
+})->with(channelPermissionTable());
+
+it('opens each channel to exactly the permissions in TDR-018\'s table', function () {
+    $table = array_map(
+        fn (BroadcastChannel $channel): array => array_map(
+            fn (Permission $permission): string => $permission->value,
+            $channel->permissions(),
+        ),
+        array_combine(
+            array_map(fn (BroadcastChannel $channel): string => $channel->value, BroadcastChannel::cases()),
+            BroadcastChannel::cases(),
+        ),
+    );
+
+    expect($table)->toEqual([
+        'entries' => [
+            'photo_numbers.add',
+            'entries.search',
+            'entries.mark_printed',
+            'reports.printing.view',
+            'photo_numbers.correct_own_recent',
+            'photo_numbers.correct_any',
+            'entries.edit_recent',
+            'entries.edit_any',
+        ],
+        'accounts' => [
+            'accounts.staff.manage',
+            'accounts.owner.create',
+            'accounts.client.create',
+            'accounts.owner.status',
+            'roles.assign',
+        ],
+        'settings' => ['settings.manage', 'photo_numbers.add'],
+        'backup-status' => ['backups.status'],
+        'history' => ['activity_log.view'],
+        'roles' => ['roles.manage', 'roles.assign'],
+    ]);
+});
+
 it('refuses guests', function () {
     joinChannel(BroadcastChannel::Entries)->assertForbidden();
 });

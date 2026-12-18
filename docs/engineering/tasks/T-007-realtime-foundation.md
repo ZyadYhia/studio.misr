@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | In progress |
+| Status | Done |
 | Type | Feature — foundation |
 | Depends on | T-004, T-006 |
 | Related | T-004 (`RunsInTransactions::broadcastAfterCommit`), T-009 (first live-update Playwright test) |
@@ -83,6 +83,12 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 - **CI** (step 7): the E2E job starts Reverb next to `artisan serve`; Echo uses `ws://localhost:8080` there (TDR-019).
 - **Development** (step 2): `php artisan reverb:start --hostname=studio-misr.test` with Herd's certificate (TDR-018).
 - **Frontend packages** (step 6): `laravel-echo`, `pusher-js` and `@laravel/echo-react`; the app's hook `useLiveReload` wraps `useEcho` (TDR-018).
+**Decided while building (2026-12-18, with the user), after rebasing on main's grooming:**
+
+- **Live-update marker** (step 5c): the hook sends the header `X-Live-Update: 1` on its partial reloads; `ExpireIdleSessions` still logs out an expired session on them but doesn't refresh `last_activity_at`. Recorded in TDR-018.
+- **Base event** (step 5b): abstract `App\Events\LiveUpdate` (`ShouldBroadcastNow`, one private `BroadcastChannel`, payload only `{ ids }`); feature tasks extend it and name the change with `broadcastAs()`. Recorded in TDR-018.
+- **Reverb in `composer dev`** (step 6b): nothing to add. `laravel/reverb` registers `php artisan reverb:start` in `php artisan dev` itself, and it takes `REVERB_HOST` (`studio-misr.test`) as its hostname, so it serves `wss://` with Herd's certificate.
+- **"عميل" on `/broadcasting/auth`** (step 7): main's T-021 `KeepTabletOnCustomerForm` redirects the "عميل" account to the customer form from every other route, so it is refused with that redirect before any channel is checked. The Pest test expects the redirect.
 - **Failing seeder test outside this task** (verify): `FirstAccountsSeederTest` "does not create the test owner in production" also fails on `main` (the seeder asks for confirmation in production). It is fixed separately, not in T-007, and does not hold T-007 open.
 
 ## Open questions (answer before starting)
@@ -91,15 +97,15 @@ None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 
-- [ ] Reverb runs in development; Echo connects over `wss://`.
-- [ ] All channels are private and authorised by every permission in TDR-018's table; "عميل" receives nothing — tested.
-- [ ] Broadcasts happen only after commit; a Reverb failure is caught, logged, and the save still succeeds — tested (T-004 mechanism, checked with the Reverb broadcaster).
-- [ ] Events carry no customer data; pages refetch through a partial reload — documented and tested.
-- [ ] A live-update reload doesn't keep an owner / super admin session alive; an expired session is still logged out — tested.
-- [ ] Reverb runs in `composer dev` and in the CI E2E job; Echo connects there — tested (Playwright).
-- [ ] No queue worker is needed for broadcasting.
-- [ ] One shared backend mechanism (T-004's) and one frontend hook on `@laravel/echo-react` exist; documented in code for the next tasks.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Reverb runs in development; Echo connects over `wss://`.
+- [x] All channels are private and authorised by every permission in TDR-018's table; "عميل" receives nothing — tested.
+- [x] Broadcasts happen only after commit; a Reverb failure is caught, logged, and the save still succeeds — tested (T-004 mechanism, checked with the Reverb broadcaster).
+- [x] Events carry no customer data; pages refetch through a partial reload — documented and tested.
+- [x] A live-update reload doesn't keep an owner / super admin session alive; an expired session is still logged out — tested.
+- [x] Reverb runs in `composer dev` and in the CI E2E job; Echo connects there — tested (Playwright). Development: `php artisan dev` lists `reverb:start`, and Playwright joined `private-settings` over `wss://` (2026-12-18). CI: proven by the PR's required `E2E` check, which must pass before merging (marked Done with the user on 2026-12-18).
+- [x] No queue worker is needed for broadcasting.
+- [x] One shared backend mechanism (T-004's) and one frontend hook on `@laravel/echo-react` exist; documented in code for the next tasks.
+- [x] Definition of Done (tasks/README.md) met.
 
 ## Grooming log
 

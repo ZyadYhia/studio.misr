@@ -21,10 +21,12 @@ test.beforeEach(async ({ page }) => {
     });
 });
 
+/** Logs in and waits for the role's landing page (T-021). */
 async function logIn(
     page: Page,
     username: string,
     secret: string,
+    landing: RegExp,
 ): Promise<void> {
     await page.goto('/login');
     await page.waitForLoadState('networkidle');
@@ -32,7 +34,7 @@ async function logIn(
     await page.locator('#username').fill(username);
     await page.locator('#password').fill(secret);
     await page.locator('[data-test="login-button"]').click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(page).toHaveURL(landing);
 }
 
 /** Resolves with the URL of the Reverb socket once it joins `channel`. */
@@ -61,7 +63,7 @@ test('the prefixes page joins the private settings channel over a secure socket'
     page,
     baseURL,
 }) => {
-    await logIn(page, 'test', 'password');
+    await logIn(page, 'test', 'password', /\/reports\/printing$/);
 
     const joined = joinedChannel(page, 'private-settings');
     await page.goto('/settings/photo-number-prefixes');
@@ -75,7 +77,7 @@ test('the prefixes page joins the private settings channel over a secure socket'
 test('the server refuses a channel the user has no permission for', async ({
     page,
 }) => {
-    await logIn(page, 'test-staff', '1234');
+    await logIn(page, 'test-staff', '1234', /\/entries\/waiting$/);
 
     // The same request Echo sends to join a private channel, with the
     // session's CSRF token.

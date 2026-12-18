@@ -20,7 +20,10 @@ enum BroadcastChannel: string
     case Roles = 'roles';
 
     /**
-     * A user may join the channel when they have any one of these.
+     * A user may join the channel when they have any one of these: every
+     * permission whose screen shows the channel's data, so a role created
+     * later gets the updates for every screen it can open (TDR-018, widened
+     * 2026-12-16).
      *
      * @return non-empty-list<Permission>
      */
@@ -32,12 +35,22 @@ enum BroadcastChannel: string
                 Permission::SearchAndCopy,
                 Permission::MarkPrinted,
                 Permission::ViewPrintingReport,
+                Permission::CorrectOwnRecentPhotoNumber,
+                Permission::CorrectAnyPhotoNumber,
+                Permission::EditRecentEntry,
+                Permission::EditAnyEntry,
             ],
-            self::Accounts => [Permission::ManageStaffAccounts],
+            self::Accounts => [
+                Permission::ManageStaffAccounts,
+                Permission::CreateOwnerAccounts,
+                Permission::CreateClientAccounts,
+                Permission::ManageOwnerAccountStatus,
+                Permission::AssignRoles,
+            ],
             self::Settings => [Permission::ManageSettings, Permission::AddPhotoNumber],
             self::BackupStatus => [Permission::SeeBackupStatus],
             self::History => [Permission::ViewActivityHistory],
-            self::Roles => [Permission::ManageRoles],
+            self::Roles => [Permission::ManageRoles, Permission::AssignRoles],
         };
     }
 }

@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { useLiveReload } from '../use-live-reload';
+import { LIVE_UPDATE_HEADER, useLiveReload } from '../use-live-reload';
 
 const { useEcho, reload } = vi.hoisted(() => ({
     useEcho: vi.fn(),
@@ -30,6 +30,10 @@ describe('useLiveReload', () => {
         );
     });
 
+    it('marks its reloads as live updates for the session rule', () => {
+        expect(LIVE_UPDATE_HEADER).toBe('X-Live-Update');
+    });
+
     it('reloads only the listed props when an event arrives', () => {
         renderHook(() =>
             useLiveReload('entries', ['.entry.created'], ['waiting', 'count']),
@@ -40,6 +44,7 @@ describe('useLiveReload', () => {
 
         expect(reload).toHaveBeenCalledExactlyOnceWith({
             only: ['waiting', 'count'],
+            headers: { 'X-Live-Update': '1' },
         });
     });
 });
