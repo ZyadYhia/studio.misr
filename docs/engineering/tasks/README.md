@@ -66,7 +66,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-029](T-029-manual-testing-by-the-user.md) | Manual tests the user must do by hand (testing plans in `docs/action-to-be-taken/`), starting with the T-018 backup and restore tests | T-018 | To do |
 | [T-030](T-030-login-screen-design.md) | Login screen matches its design: card with brand bar on the muted background; wrong-details and locked errors as Alerts above the form (DS-28) | — | Merged into T-032 (2026-12-19) |
 | [T-031](T-031-app-shell-and-403-design.md) | App shell and 403 match their design: flat sidebar with active marker, header brand line, live-connection indicator, segmented language/theme controls, centred 403 (DS-27, DS-29) | T-007 | Merged into T-032 (2026-12-19) |
-| [T-032](T-032-align-built-screens-with-designs.md) | Built screens match their designs: Arabic sidebar on the right, login card and Alerts, flat sidebar, header with live indicator, segmented controls, one-letter avatar with role, centred 403, tablet header, app name «Misr Studio» (DS-9, DS-18, DS-27 – DS-29, DS-31; replaces T-030, T-031) | T-005, T-006, T-007, T-021 | To do |
+| [T-032](T-032-align-built-screens-with-designs.md) | Built screens match their designs: Arabic sidebar on the right, login card and Alerts, flat sidebar, header with live indicator, segmented controls, one-letter avatar with role, centred 403, tablet header, app name «Misr Studio» (DS-9, DS-18, DS-27 – DS-29, DS-31; replaces T-030, T-031) | T-005, T-006, T-007, T-021 | Done |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

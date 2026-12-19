@@ -36,12 +36,12 @@ export function NavUser() {
                             className="group text-sidebar-accent-foreground data-[state=open]:bg-sidebar-accent"
                             data-test="sidebar-menu-button"
                         >
-                            <UserInfo user={auth.user} />
+                            <UserInfo user={auth.user} role={auth.role} />
                             <ChevronsUpDown className="ms-auto size-4" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-72 rounded-lg"
+                        className="w-(--radix-dropdown-menu-trigger-width) min-w-80 rounded-lg"
                         align="end"
                         side={
                             isMobile

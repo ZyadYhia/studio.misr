@@ -1,6 +1,9 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vite-plus/test';
+
+// The app's test hooks are `data-test` attributes, shared with Playwright.
+configure({ testIdAttribute: 'data-test' });
 
 afterEach(() => {
     cleanup();

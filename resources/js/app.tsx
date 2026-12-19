@@ -20,7 +20,8 @@ if (liveUpdatesConfigured()) {
     });
 }
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+// APP_NAME in .env, «Misr Studio» (T-032).
+const appName = import.meta.env.VITE_APP_NAME || 'Misr Studio';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

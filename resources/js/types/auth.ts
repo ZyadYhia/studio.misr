@@ -13,4 +13,10 @@ export type User = {
 
 export type Auth = {
     user: User;
+    /**
+     * The account's one role (PRD 03 D3-39, D3-46): a built-in role's key
+     * (App.Enums.Role) or the saved name of a role made later; null for
+     * guests or an account with no role.
+     */
+    role: string | null;
 };

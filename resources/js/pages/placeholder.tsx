@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import Heading from '@/components/heading';
+import { usePageTitleBreadcrumb } from '@/hooks/use-page-title-breadcrumb';
 import type { Screen } from '@/lib/navigation';
 import { menuItemOf } from '@/lib/navigation';
 
@@ -16,6 +17,8 @@ export default function Placeholder({ screen }: Props) {
     const { t } = useTranslation();
     const item = menuItemOf(screen);
     const title = item ? t(`navigation.screens.${item.label}`) : '';
+
+    usePageTitleBreadcrumb(title);
 
     return (
         <>

@@ -1,8 +1,10 @@
 import { Link, usePage } from '@inertiajs/react';
+import { XIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AppLogo from '@/components/app-logo';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { Button } from '@/components/ui/button';
 import {
     Sidebar,
     SidebarContent,
@@ -11,35 +13,51 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    useSidebar,
 } from '@/components/ui/sidebar';
-import { useLanguage } from '@/hooks/use-language';
 import { menuFor } from '@/lib/navigation';
 import { home } from '@/routes';
 
 /**
- * The PC sidebar: on the start side (right in Arabic), collapsible to icons
- * (design-system.md DS-18), with only the screens the user may open (DS-25).
+ * The PC sidebar: flat, on the start side (right in Arabic), collapsible to
+ * icons (design-system.md DS-18, DS-29), with only the screens the user may
+ * open (DS-25). `side="left"` is the start side: the sidebar places it with
+ * logical classes, so it lands on the right in Arabic. At phone width it is
+ * a sheet with the app name and a close button (DS-29).
  */
 export function AppSidebar() {
     const { t } = useTranslation();
     const { navigation } = usePage().props;
-    const { direction } = useLanguage();
+    const { isMobile, setOpenMobile } = useSidebar();
 
     return (
         <Sidebar
             collapsible="icon"
-            variant="inset"
-            side={direction === 'rtl' ? 'right' : 'left'}
+            variant="sidebar"
+            side="left"
             aria-label={t('navigation.label')}
+            data-test="app-sidebar"
         >
             <SidebarHeader>
                 <SidebarMenu>
-                    <SidebarMenuItem>
+                    <SidebarMenuItem className="flex items-center gap-1">
                         <SidebarMenuButton size="lg" asChild>
                             <Link href={home()} prefetch>
-                                <AppLogo />
+                                <AppLogo subtitle={!isMobile} />
                             </Link>
                         </SidebarMenuButton>
+                        {isMobile && (
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="size-8 shrink-0"
+                                onClick={() => setOpenMobile(false)}
+                                aria-label={t('navigation.close')}
+                                data-test="sidebar-close"
+                            >
+                                <XIcon />
+                            </Button>
+                        )}
                     </SidebarMenuItem>
                 </SidebarMenu>
             </SidebarHeader>

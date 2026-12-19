@@ -134,6 +134,13 @@ describe('NavMain', () => {
 
         expect(waiting).toHaveAttribute('href', '/entries/waiting');
         expect(waiting).toHaveAttribute('data-active', 'true');
+        // The 3 px brand marker on the start side and the primary icon (DS-29).
+        expect(waiting).toHaveClass(
+            'data-[active=true]:before:start-0',
+            'data-[active=true]:before:w-[3px]',
+            'data-[active=true]:before:bg-brand',
+            'data-[active=true]:[&>svg]:text-primary',
+        );
     });
 
     it('names the collapse button in the user language', () => {

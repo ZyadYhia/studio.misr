@@ -41,13 +41,13 @@ export function UserMenuContent({ user }: Props) {
                     <span className="text-xs text-muted-foreground">
                         {t('preferences.language.label')}
                     </span>
-                    <LanguageSwitch />
+                    <LanguageSwitch full />
                 </div>
                 <div className="grid gap-1.5">
                     <span className="text-xs text-muted-foreground">
                         {t('preferences.theme.label')}
                     </span>
-                    <ThemeToggle />
+                    <ThemeToggle full />
                 </div>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

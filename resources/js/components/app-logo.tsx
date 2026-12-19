@@ -1,20 +1,23 @@
 import { usePage } from '@inertiajs/react';
+import { useTranslation } from 'react-i18next';
 
-import AppLogoIcon from '@/components/app-logo-icon';
-
-export default function AppLogo() {
+/**
+ * The app name «Misr Studio» and its subtitle in the sidebar header
+ * (design-system.md DS-29); the subtitle hides with the collapsed sidebar.
+ * The logo image goes before the name in T-022.
+ */
+export default function AppLogo({ subtitle = true }: { subtitle?: boolean }) {
+    const { t } = useTranslation();
     const { name } = usePage().props;
 
     return (
-        <>
-            <div className="flex aspect-square size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-                <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
-            </div>
-            <div className="ms-1 grid flex-1 text-start text-sm">
-                <span className="mb-0.5 truncate leading-tight font-semibold">
-                    {name}
+        <div className="grid flex-1 text-start leading-tight group-data-[collapsible=icon]:hidden">
+            <span className="truncate text-sm font-semibold">{name}</span>
+            {subtitle && (
+                <span className="truncate text-xs text-muted-foreground">
+                    {t('navigation.app_subtitle')}
                 </span>
-            </div>
-        </>
+            )}
+        </div>
     );
 }

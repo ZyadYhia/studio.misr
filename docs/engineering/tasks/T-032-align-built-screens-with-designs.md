@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug — built screens differ from their designs |
 | Depends on | T-005, T-006, T-007, T-021 |
 | Related | T-030 and T-031 (merged into this task on 2026-12-19); T-022 (logo, stays separate); T-024 («حسابي» in the user menu, stays there); T-026 (failed-backup banner, stays there) |
@@ -90,6 +90,10 @@ None.
 - The tablet's theme control shows the option matching the current look as chosen while the account follows the device — decided with the user on 2026-12-19; recorded in design-system.md DS-9.
 - The role under the name: built-in roles by their translated label (texts from the Main artboard), a role made later by its saved name — decided with the user on 2026-12-19; recorded in PRD 03 D3-46.
 - Everything decided for T-030 and T-031 on 2026-12-17 (DS-27, DS-28, DS-29) carries over unchanged.
+- **Decided while building (2026-12-19, with the user):** the phone menu sheet gets the designed header (logo place, «Misr Studio», close button) and a footer that looks like the design (avatar, name, role) but keeps opening the user menu, so language and theme stay reachable on a phone — recorded in design-system.md DS-29.
+- **Decided while building (2026-12-19, with the user):** every page shows its title in the header breadcrumb (placeholder screens their menu title, 403 «غير مسموح» / "Not allowed") — recorded in design-system.md DS-29.
+- **Decided while building (2026-12-19, with the user):** the English login and 403 texts follow the design's wording ("Pick your name, then type your PIN or password", "Pick your name", "Type the username", "Pick from the list", "The login details are not correct", "This account is locked for a while after wrong attempts. Try again in :minutes minutes.", "Back to my home page"); the Arabic texts already matched. This changes step 9's "texts unchanged" for the English 403 button only.
+- **Decided while building (2026-12-19, with the user):** the footer shows the account's one role (D3-39), nothing when it has none — recorded in PRD 03 D3-46.
 
 ## Open questions (answer before starting)
 
@@ -97,14 +101,14 @@ None.
 
 ## Acceptance criteria
 
-- [ ] In Arabic the sidebar is on the right and the content fills the rest of the width; in English it is on the left — PC, collapsed and phone sheet — tested.
-- [ ] The login screen matches the Login artboard and every state on the T006 board (normal, typing the username, wrong details, locked, dark, English, phone width) — checked with screenshots.
-- [ ] Wrong details show a destructive Alert above the form; the 3-minute lock shows the locked-account Alert — tested.
-- [ ] Sidebar, header, footer (one-letter avatar, role under the name) and user menu match the Main artboard and every state on the T021 board — checked in light / dark, RTL / LTR, expanded / collapsed / phone width.
-- [ ] Live indicator shows connected / not connected with the DS-27 colours and texts, hidden at phone width, absent on the tablet — tested.
-- [ ] Language and theme are segmented controls in the user menu; the tablet header matches the Tablet artboard with the two-option icon theme control — tested.
-- [ ] The 403 page matches the SystemPages artboard, with and without the way back — tested.
-- [ ] Every state on the T005 board matches (user menu open, tablet header, dark, English, phone width) — checked with screenshots.
-- [ ] The tab title reads «<page> - Misr Studio»; nothing shows «Laravel» or «${APP_NAME}».
-- [ ] T-005, T-006 and T-021 behaviour unchanged; their tests pass (the lock test now reads the `locked` key).
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] In Arabic the sidebar is on the right and the content fills the rest of the width; in English it is on the left — PC, collapsed and phone sheet — tested.
+- [x] The login screen matches the Login artboard and every state on the T006 board (normal, typing the username, wrong details, locked, dark, English, phone width) — checked with screenshots.
+- [x] Wrong details show a destructive Alert above the form; the 3-minute lock shows the locked-account Alert — tested.
+- [x] Sidebar, header, footer (one-letter avatar, role under the name) and user menu match the Main artboard and every state on the T021 board — checked in light / dark, RTL / LTR, expanded / collapsed / phone width.
+- [x] Live indicator shows connected / not connected with the DS-27 colours and texts, hidden at phone width, absent on the tablet — tested.
+- [x] Language and theme are segmented controls in the user menu; the tablet header matches the Tablet artboard with the two-option icon theme control — tested.
+- [x] The 403 page matches the SystemPages artboard, with and without the way back — tested.
+- [x] Every state on the T005 board matches (user menu open, tablet header, dark, English, phone width) — checked with screenshots.
+- [x] The tab title reads «<page> - Misr Studio»; nothing shows «Laravel» or «${APP_NAME}».
+- [x] T-005, T-006 and T-021 behaviour unchanged; their tests pass (the lock test now reads the `locked` key).
+- [x] Definition of Done (tasks/README.md) met.

@@ -1,34 +1,28 @@
-import { Link } from '@inertiajs/react';
-import AppLogoIcon from '@/components/app-logo-icon';
-import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
+/**
+ * The login screen's frame (design-system.md DS-28): a card, at most 420 px
+ * wide, centred on the muted background, with a 4 px brand bar across its
+ * top. The logo goes above the title in T-022.
+ */
 export default function AuthSimpleLayout({
     children,
     title,
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        <Link
-                            href={home()}
-                            className="flex flex-col items-center gap-2 font-medium"
-                        >
-                            <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
-                            </div>
-                            <span className="sr-only">{title}</span>
-                        </Link>
-
-                        <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-center text-sm text-muted-foreground">
-                                {description}
-                            </p>
-                        </div>
+        <div className="flex min-h-svh items-center justify-center bg-muted p-6">
+            <div
+                className="w-full max-w-[420px] overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm"
+                data-test="auth-card"
+            >
+                <div aria-hidden="true" className="h-1 bg-brand" />
+                <div className="flex flex-col gap-6 px-7 py-8">
+                    <div className="flex flex-col items-center gap-1 text-center">
+                        <h1 className="text-[22px] font-semibold">{title}</h1>
+                        <p className="text-sm text-muted-foreground">
+                            {description}
+                        </p>
                     </div>
                     {children}
                 </div>

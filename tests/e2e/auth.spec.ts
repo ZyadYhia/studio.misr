@@ -80,7 +80,13 @@ test('a wrong PIN is refused', async ({ page }) => {
     await typeUsername(page, 'test-staff');
     await submitRefused(page, '0000');
 
-    await expect(page.getByText('بيانات الدخول غير صحيحة')).toBeVisible();
+    // An Alert in the destructive style, above the form (DS-28).
+    const alert = page.locator('[data-test="login-failed"]');
+
+    await expect(alert).toHaveText('بيانات الدخول غير صحيحة');
+    expect((await alert.boundingBox())?.y ?? 0).toBeLessThan(
+        (await page.locator('#username').boundingBox())?.y ?? 0,
+    );
     await expect(page).toHaveURL(/\/login$/);
 
     // A right PIN resets the count again.
@@ -92,9 +98,11 @@ test('5 wrong PINs lock the account for 3 minutes', async ({ page }) => {
     // Up to 6 logins, each checked against a hash on the server.
     test.setTimeout(90_000);
 
-    const locked = page.getByText(
-        /تم إيقاف الحساب مؤقتًا بسبب محاولات خاطئة\. حاول مرة أخرى بعد \d دقائق\./,
-    );
+    // The locked-account Alert (DS-28, DS-13), sent under its own key.
+    const locked = page.locator('[data-test="login-locked"]', {
+        hasText:
+            /تم إيقاف الحساب مؤقتًا بسبب محاولات خاطئة\. حاول مرة أخرى بعد \d دقائق\./,
+    });
 
     await openLogin(page);
     await typeUsername(page, 'test-lock');
