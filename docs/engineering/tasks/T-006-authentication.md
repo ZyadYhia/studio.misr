@@ -7,7 +7,7 @@
 | Depends on | T-004, T-005 |
 | Related | T-008 (accounts screen), T-024 (own account settings: login method) |
 | References | PRD 03 D3-16 – D3-22, D3-25 – D3-29, D3-35; TDR-009; TDR-005 (Fortify / Wayfinder); TDR-011; schema.md `users`; architecture.md §5, §6 |
-| Design | [Login](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Login) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Login](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Login) — screen designs canvas, added 2026-12-17. **Every state:** [T-006 · T-030 · تسجيل الدخول](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T006) — screens by task (each state, dark, English, phone width). **In the workflow:** [الدخول والإطار العام وصفحات النظام](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-System) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 

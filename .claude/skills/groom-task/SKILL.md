@@ -1,6 +1,6 @@
 ---
 name: groom-task
-description: Groom an existing planned task (T-XXX in docs/engineering/tasks/) from a product and a technical perspective before it is built, or when it may have gone stale. Use when the user asks to groom, refine, re-check, review, refresh or validate a task, asks whether a task is still valid or ready to start, or says "/groom-task T-XXX". It runs after plan-task. It checks the task against the current specs (PRDs, TDRs, architecture.md, schema.md, design-system.md), against the tasks it depends on, and against the code that exists now, and shows what the task would change in the current codebase. When anything is stale, conflicting or unclear, it asks the user instead of assuming, then records the answers in the specs and the task.
+description: Groom an existing planned task (T-XXX in docs/engineering/tasks/) from a product and a technical perspective before it is built, or when it may have gone stale. Use when the user asks to groom, refine, re-check, review, refresh or validate a task, asks whether a task is still valid or ready to start, or says "/groom-task T-XXX". It runs after plan-task. It checks the task against the current specs (PRDs, TDRs, architecture.md, schema.md, design-system.md) and its designs in the three design canvases (screen designs, screens by task, screens by workflow), against the tasks it depends on, and against the code that exists now, and shows what the task would change in the current codebase. When anything is stale, conflicting or unclear, it asks the user instead of assuming, then records the answers in the specs and the task.
 ---
 
 # Groom a task
@@ -88,6 +88,14 @@ Read the PRDs (`docs/prd/`) and `docs/README.md` for the task's area, then check
    boundaries (Cairo time), Arabic / English and RTL / LTR. Each one the specs leave open is a question.
 5. **Acceptance criteria** cover every rule in scope, each is testable, and each names how it is
    tested.
+6. **Design.** If the task touches a screen or anything a user sees, its **Design** row links all
+   three design canvases (design-system.md DS-31: screen designs, screens by task, screens by
+   workflow — no other artifact counts). Read the linked boards and check that every state on the
+   task's board is in the scope and the acceptance criteria, and that the task and the PRDs say the
+   same as the design. A missing link to one canvas is added (ask if you can't find the board). A
+   missing design, or one that doesn't cover the task, follows `plan-task` step 5b: propose making it,
+   and the task is `To do — design awaiting approval` until the user approves it. A design that
+   disagrees with the task or a PRD is a question, never settled by you (DS-26).
 
 ### 4. Technical review against the current codebase
 

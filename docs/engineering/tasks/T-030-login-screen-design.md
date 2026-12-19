@@ -7,7 +7,7 @@
 | Depends on | — (T-006 is Done) |
 | Related | T-006 (built the login screen), T-022 (puts the logo on it) |
 | References | design-system.md DS-13, DS-26, DS-28, §5; PRD 03 D3-16, D3-20, D3-27; TDR-004, TDR-009, TDR-013, TDR-014; architecture.md §6 |
-| Design | [Login](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Login) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Login](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Login) — screen designs canvas, added 2026-12-17. **Every state:** [T-006 · T-030 · تسجيل الدخول](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T006) — screens by task (each state, dark, English, phone width). **In the workflow:** [الدخول والإطار العام وصفحات النظام](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-System) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 

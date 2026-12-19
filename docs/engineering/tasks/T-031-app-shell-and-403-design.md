@@ -7,7 +7,7 @@
 | Depends on | T-007 (the live-connection indicator reads the real-time connection) |
 | Related | T-021 (built the shell and the 403 page), T-022 (logo in the sidebar header), T-026 (failed-backup banner in the shell), T-005 (theme toggle and language switch) |
 | References | design-system.md DS-9, DS-18, DS-21, DS-25, DS-26, DS-27, DS-29, §5; PRD 03 D3-41; TDR-004, TDR-013, TDR-014, TDR-018; architecture.md §4 "Navigation", §6 |
-| Design | [Full prototype: shell, sidebar, user menu, header](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) · [Not allowed (403)](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-SystemPages) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Full prototype: shell, sidebar, user menu, header](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) · [Not allowed (403)](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-SystemPages) — screen designs canvas, added 2026-12-17. **Every state:** [T-021 · T-031 · التنقل والإطار العام](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T021) — screens by task (each state, dark, English, phone width). **In the workflow:** [الدخول والإطار العام وصفحات النظام](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-System) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 

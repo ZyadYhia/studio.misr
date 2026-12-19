@@ -7,7 +7,7 @@
 | Depends on | T-004 (reference slice), T-007 |
 | Related | T-004 (reference slice), T-007 (live-update test moved here), T-010 and T-011 (use the prefixes) |
 | References | PRD 00 D22; PRD 02 D2-16, D2-19, D2-22 – D2-24, D2-26, D2-38 – D2-40; PRD 03 permission table ("Manage system settings"); schema.md `photo_number_prefixes`, `photo_numbers`; TDR-006, TDR-011, TDR-018; architecture.md §4 "Settings", §5, §6 |
-| Design | [Settings — photo number prefixes](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Settings) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Settings — photo number prefixes](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Settings) — screen designs canvas, added 2026-12-17. **Every state:** [T-009 · الإعدادات: بادئات رقم الصورة](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T009) — screens by task (each state, dark, English, phone width). **In the workflow:** [الحسابات والصلاحيات والإعدادات](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Admin) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 

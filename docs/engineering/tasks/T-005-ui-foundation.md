@@ -7,6 +7,7 @@
 | Depends on | T-001 (and T-003 for the `users.theme` / `users.locale` columns) |
 | Related | T-010 (tablet language behaviour), T-022 (final brand red) |
 | References | design-system.md (all sections), TDR-004, TDR-013; architecture.md §2 (UI, Translations), §5 (Locale) |
+| Design | Theme and language controls in the [full prototype](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) — screen designs canvas (clickable), linked 2026-12-19. **Every state:** [T-005 · المظهر واللغة](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T005) — screens by task (each state, dark, English, phone width). **In the workflow:** [الدخول والإطار العام وصفحات النظام](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-System) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 

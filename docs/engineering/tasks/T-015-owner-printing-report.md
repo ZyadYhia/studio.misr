@@ -7,7 +7,7 @@
 | Depends on | T-025 |
 | Related | T-012 (ready list) |
 | References | PRD 00 D9, D16; PRD 02 D2-33, D2-34, D2-45; PRD 03 D3-13, permission table ("View printing report"); architecture.md §4 "Printing report", §5 (time); schema.md `print_events`, `entries.created_at`; design-system.md DS-24; TDR-010, TDR-018 |
-| Design | [Printing report](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Report) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Printing report](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Report) — screen designs canvas, added 2026-12-17. **Every state:** [T-015 · تقرير الطباعة](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T015) — screens by task (each state, dark, English, phone width). **In the workflow:** [التقرير وسجل النشاط](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Reports) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 
