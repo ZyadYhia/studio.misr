@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Actions\Fortify\AttemptToAuthenticate;
 use App\Contracts\Services\AuthenticationServiceContract;
 use App\Exceptions\AccountLockedException;
 use App\Http\Requests\Auth\LoginRequest;
@@ -10,7 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
-use Laravel\Fortify\Actions\AttemptToAuthenticate;
 use Laravel\Fortify\Actions\CanonicalizeUsername;
 use Laravel\Fortify\Actions\PrepareAuthenticatedSession;
 use Laravel\Fortify\Fortify;
@@ -48,7 +48,8 @@ class FortifyServiceProvider extends ServiceProvider
 
     private function configureAuthentication(): void
     {
-        // Fortify's own pipeline without its login throttle (TDR-009).
+        // Fortify's own pipeline without its login throttle (TDR-009); wrong
+        // details come back under their own key (DS-28).
         Fortify::authenticateThrough(fn () => [
             CanonicalizeUsername::class,
             AttemptToAuthenticate::class,
@@ -63,8 +64,10 @@ class FortifyServiceProvider extends ServiceProvider
             try {
                 return $this->app->make(AuthenticationServiceContract::class)->authenticate($request->toData());
             } catch (AccountLockedException $exception) {
+                // Its own key, so the login page shows it as the locked-account
+                // Alert, apart from wrong details (design-system.md DS-28).
                 throw ValidationException::withMessages([
-                    Fortify::username() => [__('auth.locked', ['minutes' => $exception->minutesLeft])],
+                    'locked' => [__('auth.locked', ['minutes' => $exception->minutesLeft])],
                 ]);
             }
         });

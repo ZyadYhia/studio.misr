@@ -1,7 +1,7 @@
 import { Slot } from "@radix-ui/react-slot"
 import type { VariantProps} from "class-variance-authority";
 import { cva } from "class-variance-authority"
-import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react"
+import { MenuIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react"
 import * as React from "react"
 import { useTranslation } from "react-i18next"
 
@@ -262,14 +262,21 @@ function SidebarTrigger({
       data-slot="sidebar-trigger"
       variant="ghost"
       size="icon"
-      className={cn("h-7 w-7", className)}
+      className={cn("size-8", className)}
       onClick={(event) => {
         onClick?.(event)
         toggleSidebar()
       }}
       {...props}
     >
-      {isMobile || state === "collapsed" ? <PanelLeftOpenIcon /> : <PanelLeftCloseIcon />}
+      {/* The menu icon at phone width; the panel icon, mirrored in RTL, on PC (DS-29). */}
+      {isMobile ? (
+        <MenuIcon />
+      ) : state === "collapsed" ? (
+        <PanelLeftOpenIcon className="rtl:-scale-x-100" />
+      ) : (
+        <PanelLeftCloseIcon className="rtl:-scale-x-100" />
+      )}
       <span className="sr-only">{t("navigation.toggle")}</span>
     </Button>
   )

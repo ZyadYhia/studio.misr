@@ -98,7 +98,7 @@ describe('logging in', function () {
     it('checks only the account\'s own method: a password account refuses its old PIN', function () {
         User::factory()->withPassword()->create(['username' => 'boss'])->assignRole(Role::StudioOwner);
 
-        logIn('boss', '1234')->assertSessionHasErrors(['username' => 'بيانات الدخول غير صحيحة']);
+        logIn('boss', '1234')->assertSessionHasErrors(['failed' => 'بيانات الدخول غير صحيحة']);
 
         assertGuest();
     });
@@ -114,7 +114,7 @@ describe('logging in', function () {
     it('refuses a wrong PIN with the generic message', function () {
         User::factory()->create(['username' => 'mona'])->assignRole(Role::Staff);
 
-        logIn('mona', '0000')->assertSessionHasErrors(['username' => 'بيانات الدخول غير صحيحة']);
+        logIn('mona', '0000')->assertSessionHasErrors(['failed' => 'بيانات الدخول غير صحيحة']);
 
         assertGuest();
     });
@@ -122,14 +122,14 @@ describe('logging in', function () {
     it('refuses a disabled account with the same message and counts nothing', function () {
         $user = User::factory()->inactive()->create(['username' => 'sara'])->assignRole(Role::Staff);
 
-        logIn('sara', '1234')->assertSessionHasErrors(['username' => 'بيانات الدخول غير صحيحة']);
+        logIn('sara', '1234')->assertSessionHasErrors(['failed' => 'بيانات الدخول غير صحيحة']);
 
         assertGuest();
         expect($user->refresh()->failed_login_attempts)->toBe(0);
     });
 
     it('refuses an unknown username with the same message', function () {
-        logIn('nobody', '1234')->assertSessionHasErrors(['username' => 'بيانات الدخول غير صحيحة']);
+        logIn('nobody', '1234')->assertSessionHasErrors(['failed' => 'بيانات الدخول غير صحيحة']);
 
         assertGuest();
     });
@@ -169,7 +169,7 @@ describe('the wrong-try lock', function () {
         }
 
         logIn('mona', '0000')->assertSessionHasErrors([
-            'username' => 'تم إيقاف الحساب مؤقتًا بسبب محاولات خاطئة. حاول مرة أخرى بعد 3 دقائق.',
+            'locked' => 'تم إيقاف الحساب مؤقتًا بسبب محاولات خاطئة. حاول مرة أخرى بعد 3 دقائق.',
         ]);
 
         expect(mona()->failed_login_attempts)->toBe(5)
@@ -181,7 +181,7 @@ describe('the wrong-try lock', function () {
         travel(1)->minutes();
 
         logIn('mona', '1234')->assertSessionHasErrors([
-            'username' => 'تم إيقاف الحساب مؤقتًا بسبب محاولات خاطئة. حاول مرة أخرى بعد 2 دقائق.',
+            'locked' => 'تم إيقاف الحساب مؤقتًا بسبب محاولات خاطئة. حاول مرة أخرى بعد 2 دقائق.',
         ]);
 
         assertGuest();
@@ -203,7 +203,7 @@ describe('the wrong-try lock', function () {
         lockMona();
         travel(3)->minutes();
 
-        logIn('mona', '0000')->assertSessionHasErrors(['username' => 'بيانات الدخول غير صحيحة']);
+        logIn('mona', '0000')->assertSessionHasErrors(['failed' => 'بيانات الدخول غير صحيحة']);
 
         expect(mona()->failed_login_attempts)->toBe(1)
             ->and(mona()->locked_until)->toBeNull();
@@ -228,7 +228,7 @@ describe('the wrong-try lock', function () {
 
     it('has no per-minute throttle in front of the lock', function () {
         foreach (range(1, 4) as $try) {
-            logIn('mona', '0000')->assertSessionHasErrors(['username' => 'بيانات الدخول غير صحيحة']);
+            logIn('mona', '0000')->assertSessionHasErrors(['failed' => 'بيانات الدخول غير صحيحة']);
         }
 
         logIn('mona', '0000')->assertStatus(302);

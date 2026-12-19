@@ -17,7 +17,10 @@ const patch = vi.hoisted(() =>
     >(),
 );
 
-vi.mock('@inertiajs/react', () => ({ router: { patch } }));
+vi.mock('@inertiajs/react', () => ({
+    router: { patch },
+    usePage: () => ({ props: { name: 'Misr Studio' } }),
+}));
 
 const html = document.documentElement;
 
@@ -90,5 +93,41 @@ describe('TabletLayout', () => {
             { theme: 'dark' },
             expect.anything(),
         );
+    });
+
+    it('shows the app name and, on the header, light and dark as icons only (DS-9)', () => {
+        render(<TabletLayout>form</TabletLayout>);
+
+        expect(screen.getByTestId('tablet-header')).toHaveTextContent(
+            'Misr Studio',
+        );
+        expect(screen.getByTestId('tablet-header')).toHaveClass(
+            'before:bg-brand',
+        );
+        expect(
+            screen.getAllByRole('radio', { name: /فاتح|داكن/ }),
+        ).toHaveLength(2);
+        expect(
+            screen.queryByRole('radio', { name: 'حسب الجهاز' }),
+        ).not.toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: 'داكن' })).toHaveTextContent(
+            '',
+        );
+    });
+
+    it('shows the look on screen as chosen while the account follows the device', () => {
+        render(<TabletLayout>form</TabletLayout>);
+
+        expect(screen.getByRole('radio', { name: 'فاتح' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        );
+        expect(patch).not.toHaveBeenCalled();
+    });
+
+    it('has no live-connection indicator (DS-27)', () => {
+        render(<TabletLayout>form</TabletLayout>);
+
+        expect(screen.queryByTestId('live-indicator')).not.toBeInTheDocument();
     });
 });

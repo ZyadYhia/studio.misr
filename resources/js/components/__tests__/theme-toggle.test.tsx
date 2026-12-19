@@ -92,6 +92,51 @@ describe('ThemeToggle', () => {
         expect(html).not.toHaveClass('dark');
     });
 
+    it('is a segmented control: a muted track, the chosen option raised', () => {
+        render(<ThemeToggle full />);
+
+        const group = screen.getByRole('radiogroup', { name: 'Appearance' });
+
+        expect(group).toHaveClass('bg-muted', 'w-full');
+        expect(screen.getByRole('radio', { name: 'Device' })).toHaveClass(
+            'data-[state=on]:bg-background',
+            'data-[state=on]:shadow-sm',
+        );
+        expect(screen.getByTestId('theme-device')).toHaveAttribute(
+            'data-state',
+            'on',
+        );
+    });
+
+    it('offers light and dark as icons only on the tablet (DS-9)', () => {
+        render(<ThemeToggle iconOnly />);
+
+        expect(screen.getAllByRole('radio')).toHaveLength(2);
+        expect(screen.getByRole('radio', { name: 'Light' })).toHaveTextContent(
+            '',
+        );
+        expect(screen.queryByRole('radio', { name: 'Device' })).toBeNull();
+    });
+
+    it('shows the look on screen as chosen on the tablet, and saves it when pressed', () => {
+        setDevicePrefersDark(true);
+        render(<ThemeToggle iconOnly />);
+
+        expect(screen.getByRole('radio', { name: 'Dark' })).toHaveAttribute(
+            'aria-checked',
+            'true',
+        );
+        expect(patch).not.toHaveBeenCalled();
+
+        fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+
+        expect(patch).toHaveBeenCalledWith(
+            '/preferences/theme',
+            { theme: 'dark' },
+            expect.anything(),
+        );
+    });
+
     it('goes back to the previous theme when saving fails', () => {
         patch.mockImplementation((_url, _data, options) =>
             options?.onError?.(),

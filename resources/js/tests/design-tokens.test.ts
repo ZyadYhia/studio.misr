@@ -52,6 +52,8 @@ const tokens: [string, string, string][] = [
     ['status-locked-account-foreground', 'orange-800', 'orange-300'],
     ['status-failed-backup', 'red-100', 'red-950'],
     ['status-failed-backup-foreground', 'red-800', 'red-300'],
+    ['live-connected', 'green-600', 'green-600'],
+    ['live-disconnected', 'amber-500', 'amber-500'],
 ];
 
 describe('design tokens', () => {

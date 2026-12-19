@@ -35,6 +35,47 @@ async function logIn(
     await page.locator('[data-test="login-button"]').click();
 }
 
+/**
+ * The sidebar sits against the given edge of the window and the content
+ * fills the rest of the width, with no empty strip (DS-18, T-032).
+ */
+async function expectSidebarOn(
+    page: Page,
+    edge: 'left' | 'right',
+): Promise<void> {
+    const panel = page.locator(
+        '[data-slot="sidebar"] [data-sidebar="sidebar"]',
+    );
+    const content = page.locator('[data-slot="sidebar-inset"]');
+
+    await expect(panel).toBeVisible();
+
+    const width = page.viewportSize()?.width ?? 0;
+    const side = await panel.boundingBox();
+    const main = await content.boundingBox();
+
+    expect(side).not.toBeNull();
+    expect(main).not.toBeNull();
+
+    if (side === null || main === null) {
+        return;
+    }
+
+    // Within 1 px: the sidebar's border sits between it and the content.
+    const near = (a: number, b: number) =>
+        expect(Math.abs(Math.round(a) - Math.round(b))).toBeLessThanOrEqual(1);
+
+    if (edge === 'right') {
+        near(side.x + side.width, width);
+        near(main.x, 0);
+        near(main.x + main.width, side.x);
+    } else {
+        near(side.x, 0);
+        near(main.x, side.x + side.width);
+        near(main.x + main.width, width);
+    }
+}
+
 const menuItems = (page: Page) =>
     page.locator('[data-sidebar="sidebar"] [data-test^="nav-"] a');
 
@@ -125,9 +166,10 @@ test('the sidebar sits on the start side and collapses to icons', async ({
 
     const sidebar = page.locator('[data-slot="sidebar"][data-side]');
 
-    // Arabic: right to left, so the start side is the right.
+    // Arabic: right to left, so the start side is the right, and the content
+    // fills the rest of the width (DS-18).
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(sidebar).toHaveAttribute('data-side', 'right');
+    await expectSidebarOn(page, 'right');
 
     await page.locator('[data-sidebar="trigger"]').click();
     await expect(sidebar).toHaveAttribute('data-collapsible', 'icon');
@@ -182,12 +224,58 @@ test('in English the sidebar sits on the left', async ({ page }) => {
     await chooseLanguage('en');
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(
-        page.locator('[data-slot="sidebar"][data-side]'),
-    ).toHaveAttribute('data-side', 'left');
+    await expectSidebarOn(page, 'left');
     await expect(menuItems(page).first()).toHaveText('Customer entry');
 
     // Put the saved language back to Arabic.
     await chooseLanguage('ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+});
+
+test('at phone width the menu opens as a sheet from the start side', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await logIn(page, 'test-staff', '1234');
+    await expect(page).toHaveURL(/\/entries\/waiting$/);
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+    // The live indicator is hidden at phone width (DS-27).
+    await expect(page.locator('[data-test="live-indicator"]')).toBeHidden();
+
+    await page.locator('[data-sidebar="trigger"]').click();
+
+    const sheet = page.getByRole('dialog', { name: 'القائمة' });
+
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByText('Misr Studio')).toBeVisible();
+    // Let the slide-in finish, then check it sits on the right edge.
+    await page.waitForTimeout(600);
+
+    const box = await sheet.boundingBox();
+
+    expect(box).not.toBeNull();
+    expect(Math.round((box?.x ?? 0) + (box?.width ?? 0))).toBe(390);
+
+    await page.locator('[data-test="sidebar-close"]').click();
+    await expect(sheet).toBeHidden();
+});
+
+test('the header shows the live indicator once Reverb is up, and the page title', async ({
+    page,
+}) => {
+    await logIn(page, 'test-staff', '1234');
+    await expect(page).toHaveURL(/\/entries\/waiting$/);
+
+    const indicator = page.locator('[data-test="live-indicator"]');
+
+    await expect(indicator).toHaveAttribute('data-connected', 'true', {
+        timeout: 15_000,
+    });
+    await expect(indicator).toHaveText('متصل — التحديث مباشر');
+    await expect(page.locator('[data-test="app-header"]')).toContainText(
+        'في انتظار رقم الصورة',
+    );
+    await expect(page).toHaveTitle('في انتظار رقم الصورة - Misr Studio');
+    await expect(page.locator('body')).not.toContainText('Laravel');
 });

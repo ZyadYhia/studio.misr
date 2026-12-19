@@ -79,4 +79,19 @@ describe('LanguageSwitch', () => {
 
         expect(html).toHaveAttribute('dir', 'rtl');
     });
+
+    it('is a full-width segmented control in the user menu (DS-29)', () => {
+        render(<LanguageSwitch full />);
+
+        const group = screen.getByRole('radiogroup');
+
+        expect(group).toHaveClass('bg-muted', 'w-full', 'rounded-lg');
+        expect(screen.getByTestId('language-ar')).toHaveAttribute(
+            'data-state',
+            'on',
+        );
+        expect(screen.getByTestId('language-ar')).toHaveClass(
+            'data-[state=on]:bg-background',
+        );
+    });
 });

@@ -137,8 +137,27 @@ describe('menu', function () {
             ->assertInertia(fn (Assert $page) => $page->where('navigation.screens', screenNames([...$staffScreens, Screen::PrintingReport])));
     });
 
-    it('shares no navigation with guests', function () {
-        get(route('login'))->assertInertia(fn (Assert $page) => $page->where('navigation', null));
+    it('shares no navigation and no role with guests', function () {
+        get(route('login'))->assertInertia(fn (Assert $page) => $page
+            ->where('navigation', null)
+            ->where('auth.role', null));
+    });
+
+    it('shares the account\'s one role for the sidebar footer', function (Role $role) {
+        actingAs(navigationUser($role))->get(route(Screen::CustomerEntry->value))
+            ->assertInertia(fn (Assert $page) => $page->where('auth.role', $role->value));
+    })->with(Role::cases());
+
+    it('shares a role made later by its saved name, and none for an account with no role', function () {
+        navigationRole('الاستقبال', [Screen::Search->permission()]);
+
+        actingAs(navigationUser('الاستقبال'))->get(route(Screen::Search->value))
+            ->assertInertia(fn (Assert $page) => $page->where('auth.role', 'الاستقبال'));
+
+        actingAs(User::factory()->create())->get(route(Screen::Search->value))
+            ->assertForbidden()
+            ->assertInertia(fn (Assert $page) => $page->where('auth.role', null));
+
     });
 });
 

@@ -109,6 +109,10 @@
         --status-failed-backup-foreground
     );
 
+    /* Live-connection dot (DS-27): bg-live-connected, bg-live-disconnected. */
+    --color-live-connected: var(--live-connected);
+    --color-live-disconnected: var(--live-disconnected);
+
     /* Control height and base text, PC vs tablet (DS-11): h-control, text-control. */
     --spacing-control: var(--control-height);
     --text-control: var(--control-text);
@@ -165,6 +169,10 @@
     --status-failed-backup: var(--color-red-100);
     --status-failed-backup-foreground: var(--color-red-800);
 
+    /* Live-connection dot, the same in light and dark (DS-27). */
+    --live-connected: var(--color-green-600);
+    --live-disconnected: var(--color-amber-500);
+
     /* PC screens: 40 px controls, 16 px base text (DS-11). */
     --control-height: calc(var(--spacing) * 10);
     --control-text: var(--text-base);
@@ -219,6 +227,9 @@
     --status-locked-account-foreground: var(--color-orange-300);
     --status-failed-backup: var(--color-red-950);
     --status-failed-backup-foreground: var(--color-red-300);
+
+    --live-connected: var(--color-green-600);
+    --live-disconnected: var(--color-amber-500);
 }
 
 /* The tablet layout ("عميل" customer form): 52 px controls, 18 px base text (DS-11). */

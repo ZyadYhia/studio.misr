@@ -34,6 +34,9 @@ export function NavMain({ groups }: { groups: MenuGroup[] }) {
                                 asChild
                                 isActive={isCurrentUrl(item.href)}
                                 tooltip={{ children: label }}
+                                // Active: accent background, primary icon and a
+                                // 3 px brand marker on the start side (DS-29).
+                                className="relative data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:start-0 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-full data-[active=true]:before:bg-brand data-[active=true]:[&>svg]:text-primary"
                             >
                                 <Link
                                     href={item.href}

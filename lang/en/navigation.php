@@ -1,8 +1,10 @@
 <?php
 
-// The sidebar, the placeholder screens and the 403 page (design-system.md DS-25; TDR-013).
+// The sidebar, the header, the placeholder screens and the 403 page (design-system.md DS-25; TDR-013).
 return [
     'label' => 'Menu',
+    'app_subtitle' => 'Photo captions system',
+    'close' => 'Close',
     'toggle' => 'Toggle menu',
     'groups' => [
         'daily' => 'Daily work',
@@ -19,10 +21,15 @@ return [
         'accounts' => 'Accounts',
         'roles_and_permissions' => 'Roles & permissions',
     ],
+    // The live-connection indicator in the header (DS-27, TDR-018).
+    'live' => [
+        'connected' => 'Connected — live updates',
+        'disconnected' => 'Offline — reconnecting',
+    ],
     'placeholder' => 'This screen is not ready yet.',
     'forbidden' => [
         'title' => 'Not allowed',
         'message' => "You don't have permission to open this page.",
-        'back' => 'Back to home',
+        'back' => 'Back to my home page',
     ],
 ];

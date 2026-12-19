@@ -44,6 +44,10 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $user,
+                // The account's one role (PRD 03 D3-39), shown under the name
+                // in the sidebar footer (D3-46): a built-in role's key, which
+                // the page translates, or the saved name of a role made later.
+                'role' => $user instanceof User ? $user->getRoleNames()->first() : null,
             ],
             // The sidebar items, the landing page and whether this is the
             // "عميل" tablet account (PRD 03 D3-41, design-system.md DS-25).
