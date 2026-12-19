@@ -9,6 +9,7 @@ import { useLiveReload } from '../use-live-reload';
  * never connects here; only joining and leaving are watched.
  */
 
+vi.hoisted(() => vi.stubEnv('VITE_REVERB_APP_KEY', 'test-key'));
 vi.mock('@inertiajs/react', () => ({ router: { reload: vi.fn() } }));
 
 describe('useLiveReload on Echo', () => {

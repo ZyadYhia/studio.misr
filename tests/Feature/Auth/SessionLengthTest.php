@@ -10,6 +10,7 @@ use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertAuthenticatedAs;
 use function Pest\Laravel\assertGuest;
 use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 use function Pest\Laravel\seed;
 use function Pest\Laravel\travel;
 use function Pest\Laravel\withHeader;
@@ -66,6 +67,20 @@ it('does not count a live-update reload as use', function (Role $role) {
     travel(10)->minutes();
 
     withHeader('X-Live-Update', '1')->get(route('reports.printing'))->assertRedirect(route('login'));
+    assertGuest();
+})->with([Role::SuperAdmin, Role::StudioOwner]);
+
+it('does not count joining a live-update channel as use', function (Role $role) {
+    $user = User::factory()->create()->assignRole($role);
+
+    actingAs($user)->get(route('reports.printing'))->assertOk();
+
+    // Echo joins the channel again after a reconnect (PRD 03 D3-45).
+    travel(20)->minutes();
+    post('/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => 'private-settings']);
+    travel(10)->minutes();
+
+    get(route('reports.printing'))->assertRedirect(route('login'));
     assertGuest();
 })->with([Role::SuperAdmin, Role::StudioOwner]);
 

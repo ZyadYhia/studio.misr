@@ -79,7 +79,7 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 **Decided while building (2026-12-16, with the user):**
 
 - **Shared broadcast mechanism** (step 5): it already exists from T-004 — `RunsInTransactions::broadcastAfterCommit()` (after commit, errors reported to the log) with its tests in `tests/Feature/Architecture/TransactionPatternTest.php`. T-007 reuses it and does not add a second one.
-- **Two-browser Playwright test** (step 7): the prefixes list has no change to broadcast until T-009. T-007's Playwright test checks that Echo connects and the prefixes page is authorised on the private `settings` channel (and "عميل" is refused); the "change in one browser, update in the other" test moves to T-009 step 7.
+- **Two-browser Playwright test** (step 7): the prefixes list has no change to broadcast until T-009. T-007's Playwright test checks that Echo connects and the prefixes page is authorised on the private `settings` channel (that "عميل" is refused is proven in Pest, since the tablet login is install-specific); the "change in one browser, update in the other" test moves to T-009 step 7.
 - **CI** (step 7): the E2E job starts Reverb next to `artisan serve`; Echo uses `ws://localhost:8080` there (TDR-019).
 - **Development** (step 2): `php artisan reverb:start --hostname=studio-misr.test` with Herd's certificate (TDR-018).
 - **Frontend packages** (step 6): `laravel-echo`, `pusher-js` and `@laravel/echo-react`; the app's hook `useLiveReload` wraps `useEcho` (TDR-018).

@@ -1,11 +1,12 @@
 import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIVE_UPDATE_HEADER, useLiveReload } from '../use-live-reload';
+import { useLiveReload } from '../use-live-reload';
 
-const { useEcho, reload } = vi.hoisted(() => ({
-    useEcho: vi.fn(),
-    reload: vi.fn(),
-}));
+const { useEcho, reload } = vi.hoisted(() => {
+    vi.stubEnv('VITE_REVERB_APP_KEY', 'test-key');
+
+    return { useEcho: vi.fn(), reload: vi.fn() };
+});
 
 vi.mock('@laravel/echo-react', () => ({ useEcho }));
 vi.mock('@inertiajs/react', () => ({ router: { reload } }));
@@ -25,16 +26,12 @@ describe('useLiveReload', () => {
             'settings',
             ['.prefixes.changed'],
             expect.any(Function),
-            ['prefixes'],
+            ['settings', '.prefixes.changed', 'prefixes'],
             'private',
         );
     });
 
-    it('marks its reloads as live updates for the session rule', () => {
-        expect(LIVE_UPDATE_HEADER).toBe('X-Live-Update');
-    });
-
-    it('reloads only the listed props when an event arrives', () => {
+    it('reloads only the listed props, marked as a live update, when an event arrives', () => {
         renderHook(() =>
             useLiveReload('entries', ['.entry.created'], ['waiting', 'count']),
         );
@@ -46,5 +43,19 @@ describe('useLiveReload', () => {
             only: ['waiting', 'count'],
             headers: { 'X-Live-Update': '1' },
         });
+    });
+
+    it('does nothing when Reverb has no app key', async () => {
+        vi.stubEnv('VITE_REVERB_APP_KEY', '');
+        vi.resetModules();
+        const { useLiveReload: withoutKey } =
+            await import('../use-live-reload');
+
+        renderHook(() =>
+            withoutKey('settings', ['.prefixes.changed'], ['prefixes']),
+        );
+
+        expect(useEcho).not.toHaveBeenCalled();
+        vi.stubEnv('VITE_REVERB_APP_KEY', 'test-key');
     });
 });

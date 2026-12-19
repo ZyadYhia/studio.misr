@@ -9,6 +9,15 @@ import { useEcho } from '@laravel/echo-react';
 export const LIVE_UPDATE_HEADER = 'X-Live-Update';
 
 /**
+ * Whether live updates are set up: Reverb's app key is in .env (filled in by
+ * `php artisan reverb:install`). Without it the app runs without live updates;
+ * Echo isn't started, since pusher-js refuses an empty key.
+ */
+export function liveUpdatesConfigured(): boolean {
+    return Boolean(import.meta.env.VITE_REVERB_APP_KEY);
+}
+
+/**
  * Keeps a page's data live (TDR-018, T-007).
  *
  * Joins the private channel of a data area while the page is mounted and,
@@ -16,7 +25,8 @@ export const LIVE_UPDATE_HEADER = 'X-Live-Update';
  * (a partial reload), so the server stays the single source of the data and
  * permissions are checked again on every reload. The reload carries the
  * live-update marker, so a screen left open doesn't keep an idle session
- * alive. Events carry only record IDs (App\Events\LiveUpdate).
+ * alive. Events carry only record IDs (App\Events\LiveUpdate). Does nothing
+ * when live updates aren't set up (liveUpdatesConfigured).
  *
  * @param channel One of the six data-area channels; the server authorises it
  *                by permission ("عميل" joins none).
@@ -28,7 +38,15 @@ export const LIVE_UPDATE_HEADER = 'X-Live-Update';
  * @example
  *     useLiveReload('settings', ['.prefixes.changed'], ['prefixes']);
  */
-export function useLiveReload(
+export const useLiveReload: (
+    channel: App.Enums.BroadcastChannel,
+    events: string[],
+    only: string[],
+) => void =
+    // The key is fixed at build time, so a page always calls the same hook.
+    liveUpdatesConfigured() ? useLiveReloadOnEcho : () => {};
+
+function useLiveReloadOnEcho(
     channel: App.Enums.BroadcastChannel,
     events: string[],
     only: string[],
@@ -39,7 +57,7 @@ export function useLiveReload(
         () => {
             router.reload({ only, headers: { [LIVE_UPDATE_HEADER]: '1' } });
         },
-        [only.join(',')],
+        [channel, events.join(','), only.join(',')],
         'private',
     );
 }

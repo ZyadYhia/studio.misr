@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\Response;
  * A reload a live update started (the useLiveReload hook sends the
  * X-Live-Update header) is not use: an expired session is still logged out on
  * it, but it doesn't refresh the last-activity time (PRD 03 D3-45, TDR-018).
+ * Joining a live-update channel (POST /broadcasting/auth, sent again by Echo
+ * on every reconnect) is not use either.
  */
 class ExpireIdleSessions
 {
@@ -55,10 +57,15 @@ class ExpireIdleSessions
             return redirect()->route('login');
         }
 
-        if (! $request->hasHeader(self::LIVE_UPDATE_HEADER)) {
+        if (! $this->isLiveUpdate($request)) {
             $session->put(self::LAST_ACTIVITY_KEY, $now);
         }
 
         return $next($request);
+    }
+
+    private function isLiveUpdate(Request $request): bool
+    {
+        return $request->hasHeader(self::LIVE_UPDATE_HEADER) || $request->is('broadcasting/auth');
     }
 }
