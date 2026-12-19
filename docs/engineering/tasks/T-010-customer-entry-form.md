@@ -7,7 +7,7 @@
 | Depends on | T-005, T-006, T-007, T-009 |
 | Related | T-005 (tablet language and sizes), T-014 (editing a saved entry) |
 | References | PRD 01 D1-1 – D1-37; PRD 00 D3, D18 – D20; PRD 02 D2-3, D2-14, D2-16, D2-22 – D2-24, D2-26; PRD 03 D3-8, D3-23 – D3-24; schema.md `entries`, `photo_numbers`; design-system.md DS-11, DS-22, DS-23; TDR-006, TDR-011, TDR-013, TDR-018; architecture.md §4 "Customer entry", §5, §6; design-system.md DS-30 (photo number field) |
-| Design | [Customer form — tablet](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Tablet) · [Customer entry — staff PC](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-EntryForm) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Customer form — tablet](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Tablet) · [Customer entry — staff PC](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-EntryForm) — screen designs canvas, added 2026-12-17. **Every state:** [T-010 · إدخال بيانات العميل](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T010) — screens by task (each state, dark, English, phone width). **In the workflow:** [إدخال بيانات العميل](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Entry) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 

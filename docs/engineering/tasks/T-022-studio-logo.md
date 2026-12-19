@@ -7,7 +7,7 @@
 | Depends on | T-005, T-006, T-021 |
 | Related | — |
 | References | design-system.md DS-2, DS-5, DS-15, DS-16, DS-17, DS-19, DS-20, §5, §6 "Waiting on"; TDR-004; architecture.md §2 (UI) |
-| Design | [Logo in the sidebar](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) · [Logo on login](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Login) · [Logo on the tablet](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Tablet) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Logo in the sidebar](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) · [Logo on login](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Login) · [Logo on the tablet](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Tablet) — screen designs canvas, added 2026-12-17. **Every state:** [T-022 · اللوجو](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T022) — screens by task (each state, dark, English, phone width). **In the workflow:** [الدخول والإطار العام وصفحات النظام](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-System) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 

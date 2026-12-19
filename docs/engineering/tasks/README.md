@@ -23,7 +23,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 
 **Manual tests (added 2026-12-16):** a check that only the user can do by hand doesn't keep a task open: it gets a testing plan in `docs/action-to-be-taken/` and a line in [T-029](T-029-manual-testing-by-the-user.md) (TDR-014).
 
-**Screen designs (added 2026-12-17):** every task with a screen has a **Design** row linking its artboard in the [screen designs canvas](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV). The design comes first (design-system.md DS-26): build the screen to match it; a built screen that doesn't match gets a new task.
+**Screen designs (added 2026-12-17, three canvases since 2026-12-19):** every task with a screen has a **Design** row linking its artboards in the three design canvases (design-system.md DS-31): the [screen designs](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV) (clickable screen), the [screens by task](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc) (every state of that task) and the [screens by workflow](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv) (where it sits in the studio's work). No other artifact is a design reference. The design comes first (DS-26): build the screen to match it; a built screen that doesn't match gets a new task. A new task that changes a screen or a user-visible flow and has no design gets one first, and waits for the user's approval of it before it is ready (`plan-task`).
 
 **Building a task:** use the `implement-task` skill (`.claude/skills/implement-task/SKILL.md`). A task is **ready to build** when its status is **To do**, it has no open questions, and every task in its **Depends on** is **Done**. The work happens on a branch named `task-TXXX`, with the task **In progress**; it becomes **Done** only after `composer check`, `npm run build` and `npm run test:e2e` all pass. Any drift between the task, the specs and the code is asked, never assumed, and decisions taken while building are recorded in the specs and in the task.
 
@@ -64,8 +64,9 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-027](T-027-ci-checks-on-pull-requests.md) | CI on every PR: separate Backend lint, Frontend lint, Tests and E2E (Playwright) checks, required to merge | T-002 | Done |
 | [T-028](T-028-pull-request-template.md) | Pull request description template: summary, task, type, changes, how to test, specs, checklist, screenshots, reviewer notes | T-002 | Done |
 | [T-029](T-029-manual-testing-by-the-user.md) | Manual tests the user must do by hand (testing plans in `docs/action-to-be-taken/`), starting with the T-018 backup and restore tests | T-018 | To do |
-| [T-030](T-030-login-screen-design.md) | Login screen matches its design: card with brand bar on the muted background; wrong-details and locked errors as Alerts above the form (DS-28) | — | To do |
-| [T-031](T-031-app-shell-and-403-design.md) | App shell and 403 match their design: flat sidebar with active marker, header brand line, live-connection indicator, segmented language/theme controls, centred 403 (DS-27, DS-29) | T-007 | To do |
+| [T-030](T-030-login-screen-design.md) | Login screen matches its design: card with brand bar on the muted background; wrong-details and locked errors as Alerts above the form (DS-28) | — | Merged into T-032 (2026-12-19) |
+| [T-031](T-031-app-shell-and-403-design.md) | App shell and 403 match their design: flat sidebar with active marker, header brand line, live-connection indicator, segmented language/theme controls, centred 403 (DS-27, DS-29) | T-007 | Merged into T-032 (2026-12-19) |
+| [T-032](T-032-align-built-screens-with-designs.md) | Built screens match their designs: Arabic sidebar on the right, login card and Alerts, flat sidebar, header with live indicator, segmented controls, one-letter avatar with role, centred 403, tablet header, app name «Misr Studio» (DS-9, DS-18, DS-27 – DS-29, DS-31; replaces T-030, T-031) | T-005, T-006, T-007, T-021 | To do |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 
@@ -80,6 +81,7 @@ A task is done only when all of these are true:
 5. No fixed version numbers are introduced; every package is installed at its latest compatible version (TDR-001).
 6. Any new decision taken during the task is recorded in the PRD / TDR / engineering doc it belongs to.
 7. Nothing was built that isn't in the specs (no extra screens, tables, columns, packages or rules).
+8. **(Added 2026-12-19.)** Every screen the task touches matches its designs in the three design canvases (design-system.md DS-26, DS-31): each state on the task's board in *screens by task*, checked in the same role, language, theme and width, and the flow as the *screens by workflow* board shows it.
 
 ## Task template
 

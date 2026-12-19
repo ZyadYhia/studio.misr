@@ -68,6 +68,14 @@ Read in this order, and note the exact sections you rely on (they become the tas
 4. **TDRs (`docs/tdr/`, index in `docs/tdr/README.md`)** — technical decisions for anything the HOW
    uses (auth, permissions, real-time, testing, localization, …).
 5. **`docs/engineering/design-system.md`** — when the task has UI.
+6. **The three design canvases** (design-system.md DS-26, DS-31) — when the task touches a screen or
+   anything a user sees: *screen designs* (https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV, slug
+   `42fac718-c4d4-4d26-befc-1698a707c72a`), *screens by task*
+   (https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc, slug `95bb22f9-b816-44cc-b2bc-cb0fdf265b53`),
+   *screens by workflow* (https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv, slug
+   `245da990-353f-46b6-99be-600e12341367`). Read each one's `project/canvas.json` (`claude-artifacts`
+   `read_file`) for its boards, then the boards that match. No other artifact is a design reference.
+   Step 5b decides what to do with what you find.
 
 If the specs contradict the input, or each other, that is an open question — do not pick a side silently.
 
@@ -86,6 +94,44 @@ recommend and why (based on the specs and the codebase). Then ask the user with 
   YYYY-MM-DD"), and record it in the spec it belongs to in step 6.
 - Not answered, or the user wants to decide later → keep it in **Open questions** with the options and
   your recommendation. A task with open questions is not ready to start; say so in its status.
+
+### 5b. Link the design, or have one made and approved
+
+Decide whether the task needs a design. It does when it adds or changes a screen, a state, a visible
+text, a control, or a step of what the user does — and also when a backend change shows up for the
+user (a new error or warning, a permission that hides or shows something, a real-time update, a new
+step or order in the workflow), because the design is what explains those steps and the flow. A task
+with no visible effect (tooling, infrastructure, a background job nobody sees) needs none: its Design
+row says `— (no screen)`.
+
+When it needs one:
+
+1. **A design exists** (step 3 item 6) and covers what the task builds: link it in the task's
+   **Design** row — the screen artboard in *screen designs*, the task's board in *screens by task*
+   (`#artboard-TXXX`) and its stage in *screens by workflow* (`#artboard-Area-…`), in the format the
+   existing tasks use (e.g. T-013). If the design exists but differs from the input or a PRD, that is
+   an open question (DS-26), not something to pick.
+2. **No design, or it doesn't cover the task** (a missing screen, state or step): don't plan the screen
+   from words. Tell the user what is missing and propose making the design, with `AskUserQuestion`
+   ("Make the design for T-XXX now (Recommended)" / "Plan without a design for now — the task stays
+   blocked on it" / "This task has no visible change"). On a yes, make it before writing the task:
+   - read the Design type's instructions first (`read_file` with path `SKILL.md` on the canvas) and
+     follow them to change the canvases; the canvases may be shared, so pass the `shared_live` and
+     `artifact_title` their `get_artifact` / `list_files` answer asks for;
+   - in *screen designs*: add or change the screen artboard and the clickable prototype;
+   - in *screens by task*: add a board `TXXX.dc.html` with every state the task builds (empty, filled,
+     errors, dialogs, warnings, success) and the same screen in dark, English (LTR) and phone width,
+     like the existing boards;
+   - in *screens by workflow*: add the task to the board of its stage, so it shows where the user
+     comes from and goes next;
+   - build only from design-system.md tokens, shadcn/ui patterns and lucide-react icons, and from the
+     PRD rules; a rule nobody decided is an open question, not a design choice.
+3. **The user must approve it.** Send the user the links to the new or changed boards and ask them to
+   look at them. Until they say in this conversation that the design is approved, the task's status is
+   `To do — design awaiting approval` (in the file and the index), so `implement-task` won't start it.
+   Change requests are made in the canvases and shown again. When they approve, write in the Design row
+   `Approved by the user on YYYY-MM-DD.` and set the status to `To do` (or `To do — N open questions`).
+   Never treat silence, or your own judgement, as approval.
 
 ### 6. Update the specs (always, before writing the task)
 
@@ -147,11 +193,12 @@ removed), other tasks that may need changing, and which open questions remain.
 
 | | |
 |---|---|
-| Status | To do / To do — N open questions / Blocked — reason |
+| Status | To do / To do — N open questions / To do — design awaiting approval / Blocked — reason |
 | Type | Feature / Business case / Bug |
 | Depends on | T-YYY, … (or —) |
 | Related | Earlier tasks touching the same area (or —) |
 | References | architecture.md §…; schema.md `table.column`; PRD … D…; TDR-…; design-system.md … |
+| Design | [Screen](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-…) — screen designs canvas. **Every state:** [T-XXX · …](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-TXXX) — screens by task. **In the workflow:** [stage](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-…) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). Approved by the user on YYYY-MM-DD. (Or `— (no screen)`.) |
 
 ## WHAT — the problem
 
@@ -201,6 +248,8 @@ n. Tests: Pest / Vitest / Playwright, naming the cases (TDR-014).
 - [ ] Every added / changed / removed rule is written into its PRD, TDR or engineering doc, with the
       task ID and date; Last updated bumped; ERD images flagged or regenerated if schema.md changed.
 - [ ] No spec contradicts the task, and no other task quotes an out-of-date rule.
+- [ ] Design decided (step 5b): linked in all three canvases, or made and approved by the user (status
+      says `design awaiting approval` until then), or `— (no screen)` for a task nobody sees.
 - [ ] Each task solves exactly one problem.
 - [ ] WHAT, WHY, HOW all present and in order.
 - [ ] No statement without a source; every gap is an open question.

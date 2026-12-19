@@ -1,13 +1,28 @@
 # T-031 — App Shell and 403 Page Match Their Design
 
+> **⛔ Do not build this task.** All of its work was moved to [T-032](T-032-align-built-screens-with-designs.md) on 2026-12-19 (decided with the user), and nothing is left here to build. Build [T-032](T-032-align-built-screens-with-designs.md) instead. This file is kept only as the record of what was planned and decided on 2026-12-17; its steps and acceptance criteria below are **not** in scope here any more.
+>
+> | Here | Now in T-032 |
+> |---|---|
+> | 1. Tokens `--live-connected` / `--live-disconnected` | step 2 |
+> | 2. Sidebar: flat variant, header text, active marker | step 3 |
+> | 3. Header: brand line, breadcrumb, indicator | step 5 |
+> | 4. Live-connection indicator | step 6 |
+> | 5. Segmented controls (user menu and tablet header) | steps 7 and 8 |
+> | 6. 403 page | step 9 |
+> | 7. Keep T-021 behaviour and `data-test` hooks | step 13 |
+> | 8. Tests (Vitest, Playwright, screenshots) | step 14 |
+> | Acceptance criteria | acceptance criteria 4, 5, 6, 7 and 10 |
+
+
 | | |
 |---|---|
-| Status | To do |
+| Status | Merged into [T-032](T-032-align-built-screens-with-designs.md) (2026-12-19, decided with the user) — not built on its own; everything below is carried into T-032 |
 | Type | Feature |
 | Depends on | T-007 (the live-connection indicator reads the real-time connection) |
 | Related | T-021 (built the shell and the 403 page), T-022 (logo in the sidebar header), T-026 (failed-backup banner in the shell), T-005 (theme toggle and language switch) |
 | References | design-system.md DS-9, DS-18, DS-21, DS-25, DS-26, DS-27, DS-29, §5; PRD 03 D3-41; TDR-004, TDR-013, TDR-014, TDR-018; architecture.md §4 "Navigation", §6 |
-| Design | [Full prototype: shell, sidebar, user menu, header](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) · [Not allowed (403)](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-SystemPages) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Full prototype: shell, sidebar, user menu, header](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) · [Not allowed (403)](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-SystemPages) — screen designs canvas, added 2026-12-17. **Every state:** [T-021 · T-031 · التنقل والإطار العام](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T021) — screens by task (each state, dark, English, phone width). **In the workflow:** [الدخول والإطار العام وصفحات النظام](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-System) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 
@@ -24,7 +39,7 @@ The screen designs come first: a built screen that doesn't match its design gets
 
 ## HOW — how we will solve it
 
-### Scope
+### Scope (moved to T-032 — not built here)
 
 In:
 - Sidebar variant, sidebar header text, active-item marker (DS-29).
@@ -42,7 +57,7 @@ Out:
 
 None.
 
-### Steps
+### Steps (moved to T-032 — not built here)
 
 1. **Tokens** (design-system.md §5, DS-27): add `--live-connected` (green-600) and `--live-disconnected` (amber-500) in `:root` and `.dark` with their `@theme inline` entries (design-system.md §1 compatibility rules).
 2. **Sidebar** (DS-29, DS-18): switch to the flat sidebar variant with a border on its content side; header shows «Misr Studio» and the subtitle (hidden when collapsed), leaving the logo place for T-022; active item gets the `--sidebar-accent` background, `--primary` icon and a 3 px `--brand` marker on its start side; logical classes only.
@@ -64,11 +79,11 @@ None.
 
 None.
 
-## Acceptance criteria
+## Acceptance criteria (moved to T-032 — not built here)
 
-- [ ] Sidebar, header and user menu match the Main artboard in light / dark, RTL / LTR, expanded / collapsed / phone width.
-- [ ] Live indicator shows connected / not connected with the DS-27 colours and texts, hidden at phone width, absent on the tablet — tested.
-- [ ] Language switch and theme choice are segmented controls in the user menu and on the tablet header — tested.
-- [ ] 403 page matches the SystemPages artboard, with and without the way back — tested.
-- [ ] T-021's navigation behaviour and tests are unchanged and pass.
-- [ ] Definition of Done (tasks/README.md) met.
+- [ ] ~~moved to T-032~~ Sidebar, header and user menu match the Main artboard in light / dark, RTL / LTR, expanded / collapsed / phone width.
+- [ ] ~~moved to T-032~~ Live indicator shows connected / not connected with the DS-27 colours and texts, hidden at phone width, absent on the tablet — tested.
+- [ ] ~~moved to T-032~~ Language switch and theme choice are segmented controls in the user menu and on the tablet header — tested.
+- [ ] ~~moved to T-032~~ 403 page matches the SystemPages artboard, with and without the way back — tested.
+- [ ] ~~moved to T-032~~ T-021's navigation behaviour and tests are unchanged and pass.
+- [ ] ~~moved to T-032~~ Definition of Done (tasks/README.md) met.

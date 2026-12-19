@@ -7,7 +7,7 @@
 | Depends on | T-011, T-025 |
 | Related | T-012 (ready list), T-014 (editing from a result) |
 | References | PRD 00 D7, D14; PRD 02 D2-5 – D2-8, D2-11, D2-17, D2-20, D2-21, D2-25, D2-27 – D2-31, D2-45 – D2-47; PRD 03 permission table ("Search and copy", "See customer mobile"); architecture.md §4 "Search & copy", §5 (time); design-system.md DS-24; schema.md `entries`, `photo_numbers` (index on `number`); TDR-013, TDR-018 |
-| Design | [Search & copy](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Search) — screen designs canvas, added 2026-12-17. The design comes first (design-system.md DS-26). |
+| Design | [Search & copy](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Search) — screen designs canvas, added 2026-12-17. **Every state:** [T-013 · البحث والنسخ](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T013) — screens by task (each state, dark, English, phone width). **In the workflow:** [البحث والتعديل](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Search) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
 
