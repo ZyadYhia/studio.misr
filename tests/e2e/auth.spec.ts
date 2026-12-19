@@ -74,6 +74,28 @@ test('a typed username logs in too', async ({ page }) => {
     await expect(page).toHaveURL(/\/entries\/waiting$/);
 });
 
+test('the PIN or password never runs under the show/hide button in Arabic', async ({
+    page,
+}) => {
+    await openLogin(page);
+
+    const field = page.locator('#password');
+    const eye = field.locator('xpath=following-sibling::button');
+
+    await field.fill('password');
+
+    const fieldBox = await field.boundingBox();
+    const eyeBox = await eye.boundingBox();
+    const textStart = await field.evaluate((input) =>
+        parseFloat(getComputedStyle(input).paddingLeft),
+    );
+
+    // The field is LTR, so its text starts on the left, where the button sits
+    // in Arabic: the text starts after the button.
+    expect(eyeBox?.x).toBe(fieldBox?.x);
+    expect(textStart).toBeGreaterThanOrEqual(eyeBox?.width ?? 0);
+});
+
 test('a wrong PIN is refused', async ({ page }) => {
     await openLogin(page);
 

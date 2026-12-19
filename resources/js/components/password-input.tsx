@@ -2,6 +2,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import type { ComponentProps, Ref } from 'react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
+import { useLanguage } from '@/hooks/use-language';
 import { cn } from '@/lib/utils';
 
 export default function PasswordInput({
@@ -10,12 +11,17 @@ export default function PasswordInput({
     ...props
 }: Omit<ComponentProps<'input'>, 'type'> & { ref?: Ref<HTMLInputElement> }) {
     const [showPassword, setShowPassword] = useState(false);
+    const { direction } = useLanguage();
+    // The eye button sits on the page's end side. A field in the other
+    // direction (the login's `dir="ltr"` PIN or password in Arabic) has that
+    // side at its own start, so the room for the button goes there.
+    const eyeAtFieldStart = props.dir !== undefined && props.dir !== direction;
 
     return (
         <div className="relative">
             <Input
                 type={showPassword ? 'text' : 'password'}
-                className={cn('pe-10', className)}
+                className={cn(eyeAtFieldStart ? 'ps-10' : 'pe-10', className)}
                 ref={ref}
                 {...props}
             />
