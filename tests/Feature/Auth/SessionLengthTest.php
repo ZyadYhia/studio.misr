@@ -10,8 +10,10 @@ use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertAuthenticatedAs;
 use function Pest\Laravel\assertGuest;
 use function Pest\Laravel\get;
+use function Pest\Laravel\post;
 use function Pest\Laravel\seed;
 use function Pest\Laravel\travel;
+use function Pest\Laravel\withHeader;
 
 /*
  * Staff, "عميل" and roles created later never expire; the super admin and the
@@ -52,6 +54,34 @@ it('keeps the super admin and the studio owner in while they keep using the app'
     }
 
     assertAuthenticatedAs($user);
+})->with([Role::SuperAdmin, Role::StudioOwner]);
+
+it('does not count a live-update reload as use', function (Role $role) {
+    $user = User::factory()->create()->assignRole($role);
+
+    actingAs($user)->get(route('reports.printing'))->assertOk();
+
+    // A screen left open, reloading itself on live updates (PRD 03 D3-45).
+    travel(20)->minutes();
+    withHeader('X-Live-Update', '1')->get(route('reports.printing'))->assertOk();
+    travel(10)->minutes();
+
+    withHeader('X-Live-Update', '1')->get(route('reports.printing'))->assertRedirect(route('login'));
+    assertGuest();
+})->with([Role::SuperAdmin, Role::StudioOwner]);
+
+it('does not count joining a live-update channel as use', function (Role $role) {
+    $user = User::factory()->create()->assignRole($role);
+
+    actingAs($user)->get(route('reports.printing'))->assertOk();
+
+    // Echo joins the channel again after a reconnect (PRD 03 D3-45).
+    travel(20)->minutes();
+    post('/broadcasting/auth', ['socket_id' => '1234.5678', 'channel_name' => 'private-settings']);
+    travel(10)->minutes();
+
+    get(route('reports.printing'))->assertRedirect(route('login'));
+    assertGuest();
 })->with([Role::SuperAdmin, Role::StudioOwner]);
 
 it('never logs staff, "عميل" or a role created later out', function (string $role) {

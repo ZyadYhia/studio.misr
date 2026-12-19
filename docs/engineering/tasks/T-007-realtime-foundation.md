@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature — foundation |
 | Depends on | T-004, T-006 |
 | Related | T-004 (`RunsInTransactions::broadcastAfterCommit`), T-009 (first live-update Playwright test) |
@@ -58,7 +58,7 @@ None.
 7. Tests:
    - Pest: channel authorisation per permission for every row of TDR-018's table (including a role created later holding only one of the added permissions); "عميل" denied everywhere; after-commit and failure handling with the Reverb broadcaster configured (reusing the T-004 tests); a live-update reload doesn't refresh `last_activity_at` and an expired session is still logged out on it.
    - Vitest: the hook subscribes to the channel / event, runs a partial reload with the right props and the live-update marker, and unsubscribes on unmount.
-   - Playwright: on a logged-in page Echo connects to Reverb (connection state reaches "connected"), in dev (`wss://`) and in CI (`ws://`). ~~Two browser sessions — a change in one updates the other without reload (using the prefixes list from T-004's reference slice).~~ Moved to T-009 (2026-12-16).
+   - Playwright: on a logged-in page Echo connects to Reverb (connection state reaches "connected"), in dev (`wss://`) and in CI (`ws://`). ~~Two browser sessions — a change in one updates the other without reload (using the prefixes list from T-004's reference slice).~~ Moved to T-009 (2026-12-16). **Built (2026-12-16):** the Playwright test also checks that the prefixes page is authorised on the private `settings` channel and that the server refuses a channel the user has no permission for (staff on `roles`); "عميل" being refused on every channel is proven in Pest, since the "عميل" login details are install-specific `.env` values.
 
 ## Decisions taken while planning
 
@@ -76,21 +76,36 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 
 - **Channel list** (open question 1, option A): one private channel per data area — `entries`, `accounts`, `settings`, `backup-status`, `history`, `roles` — each authorised by the permission that views that data. Recorded in TDR-018 (channel table).
 
+**Decided while building (2026-12-16, with the user):**
+
+- **Shared broadcast mechanism** (step 5): it already exists from T-004 — `RunsInTransactions::broadcastAfterCommit()` (after commit, errors reported to the log) with its tests in `tests/Feature/Architecture/TransactionPatternTest.php`. T-007 reuses it and does not add a second one.
+- **Two-browser Playwright test** (step 7): the prefixes list has no change to broadcast until T-009. T-007's Playwright test checks that Echo connects and the prefixes page is authorised on the private `settings` channel (that "عميل" is refused is proven in Pest, since the tablet login is install-specific); the "change in one browser, update in the other" test moves to T-009 step 7.
+- **CI** (step 7): the E2E job starts Reverb next to `artisan serve`; Echo uses `ws://localhost:8080` there (TDR-019).
+- **Development** (step 2): `php artisan reverb:start --hostname=studio-misr.test` with Herd's certificate (TDR-018).
+- **Frontend packages** (step 6): `laravel-echo`, `pusher-js` and `@laravel/echo-react`; the app's hook `useLiveReload` wraps `useEcho` (TDR-018).
+**Decided while building (2026-12-18, with the user), after rebasing on main's grooming:**
+
+- **Live-update marker** (step 5c): the hook sends the header `X-Live-Update: 1` on its partial reloads; `ExpireIdleSessions` still logs out an expired session on them but doesn't refresh `last_activity_at`. Recorded in TDR-018.
+- **Base event** (step 5b): abstract `App\Events\LiveUpdate` (`ShouldBroadcastNow`, one private `BroadcastChannel`, payload only `{ ids }`); feature tasks extend it and name the change with `broadcastAs()`. Recorded in TDR-018.
+- **Reverb in `composer dev`** (step 6b): nothing to add. `laravel/reverb` registers `php artisan reverb:start` in `php artisan dev` itself, and it takes `REVERB_HOST` (`studio-misr.test`) as its hostname, so it serves `wss://` with Herd's certificate.
+- **"عميل" on `/broadcasting/auth`** (step 7): main's T-021 `KeepTabletOnCustomerForm` redirects the "عميل" account to the customer form from every other route, so it is refused with that redirect before any channel is checked. The Pest test expects the redirect.
+- **Failing seeder test outside this task** (verify): `FirstAccountsSeederTest` "does not create the test owner in production" also fails on `main` (the seeder asks for confirmation in production). It is fixed separately, not in T-007, and does not hold T-007 open.
+
 ## Open questions (answer before starting)
 
 None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 
-- [ ] Reverb runs in development; Echo connects over `wss://`.
-- [ ] All channels are private and authorised by every permission in TDR-018's table; "عميل" receives nothing — tested.
-- [ ] Broadcasts happen only after commit; a Reverb failure is caught, logged, and the save still succeeds — tested (T-004 mechanism, checked with the Reverb broadcaster).
-- [ ] Events carry no customer data; pages refetch through a partial reload — documented and tested.
-- [ ] A live-update reload doesn't keep an owner / super admin session alive; an expired session is still logged out — tested.
-- [ ] Reverb runs in `composer dev` and in the CI E2E job; Echo connects there — tested (Playwright).
-- [ ] No queue worker is needed for broadcasting.
-- [ ] One shared backend mechanism (T-004's) and one frontend hook on `@laravel/echo-react` exist; documented in code for the next tasks.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Reverb runs in development; Echo connects over `wss://`.
+- [x] All channels are private and authorised by every permission in TDR-018's table; "عميل" receives nothing — tested.
+- [x] Broadcasts happen only after commit; a Reverb failure is caught, logged, and the save still succeeds — tested (T-004 mechanism, checked with the Reverb broadcaster).
+- [x] Events carry no customer data; pages refetch through a partial reload — documented and tested.
+- [x] A live-update reload doesn't keep an owner / super admin session alive; an expired session is still logged out — tested.
+- [x] Reverb runs in `composer dev` and in the CI E2E job; Echo connects there — tested (Playwright). Development: `php artisan dev` lists `reverb:start`, and Playwright joined `private-settings` over `wss://` (2026-12-18). CI: proven by the PR's required `E2E` check, which must pass before merging (marked Done with the user on 2026-12-18).
+- [x] No queue worker is needed for broadcasting.
+- [x] One shared backend mechanism (T-004's) and one frontend hook on `@laravel/echo-react` exist; documented in code for the next tasks.
+- [x] Definition of Done (tasks/README.md) met.
 
 ## Grooming log
 

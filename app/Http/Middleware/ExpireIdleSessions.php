@@ -15,12 +15,20 @@ use Symfony\Component\HttpFoundation\Response;
  * super admin and the studio owner, who are logged out after 30 minutes
  * without a request (PRD 03 D3-17 – D3-19, D3-44; TDR-009). Checked by role,
  * like the super admin bypass: roles created later never expire.
+ *
+ * A reload a live update started (the useLiveReload hook sends the
+ * X-Live-Update header) is not use: an expired session is still logged out on
+ * it, but it doesn't refresh the last-activity time (PRD 03 D3-45, TDR-018).
+ * Joining a live-update channel (POST /broadcasting/auth, sent again by Echo
+ * on every reconnect) is not use either.
  */
 class ExpireIdleSessions
 {
     public const int IDLE_MINUTES = 30;
 
     public const string LAST_ACTIVITY_KEY = 'last_activity_at';
+
+    public const string LIVE_UPDATE_HEADER = 'X-Live-Update';
 
     public function __construct(
         private readonly StatefulGuard $guard,
@@ -49,8 +57,15 @@ class ExpireIdleSessions
             return redirect()->route('login');
         }
 
-        $session->put(self::LAST_ACTIVITY_KEY, $now);
+        if (! $this->isLiveUpdate($request)) {
+            $session->put(self::LAST_ACTIVITY_KEY, $now);
+        }
 
         return $next($request);
+    }
+
+    private function isLiveUpdate(Request $request): bool
+    {
+        return $request->hasHeader(self::LIVE_UPDATE_HEADER) || $request->is('broadcasting/auth');
     }
 }

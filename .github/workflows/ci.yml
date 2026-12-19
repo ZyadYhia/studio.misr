@@ -131,6 +131,19 @@ jobs:
       SUPER_ADMIN_PASSWORD: ci-super-admin-password
       CLIENT_USERNAME: ci-tablet
       CLIENT_PIN: '0000'
+      # Reverb for the live-update tests (TDR-018, TDR-019); CI-only test
+      # values. CI serves plain http on localhost, so Echo uses ws://.
+      BROADCAST_CONNECTION: reverb
+      REVERB_APP_ID: ci-app
+      REVERB_APP_KEY: ci-key
+      REVERB_APP_SECRET: ci-secret
+      REVERB_HOST: localhost
+      REVERB_PORT: 8080
+      REVERB_SCHEME: http
+      VITE_REVERB_APP_KEY: ci-key
+      VITE_REVERB_HOST: localhost
+      VITE_REVERB_PORT: 8080
+      VITE_REVERB_SCHEME: http
 
     steps:
       - name: Checkout code
@@ -159,6 +172,16 @@ jobs:
 
       - name: Install Playwright's Chromium
         run: npx playwright install --with-deps chromium
+
+      - name: Start Reverb
+        run: |
+          php artisan reverb:start --port=8080 > storage/logs/reverb.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            curl --silent --output /dev/null http://localhost:8080 && exit 0
+            sleep 1
+          done
+          cat storage/logs/reverb.log
+          exit 1
 
       - name: Start the app
         run: |
