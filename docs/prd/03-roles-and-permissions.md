@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12; D3-44 added 2026-12-15; D3-36 changed and D3-45 added 2026-12-16 |
-| Last updated | 2026-12-17 |
+| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12; D3-44 added 2026-12-15; D3-36 changed and D3-45 added 2026-12-16; D3-46 added 2026-12-19 |
+| Last updated | 2026-12-19 (D3-46, T-032) |
 | Related | 00, 01, 02 |
 
 ## 1. Decided
@@ -55,6 +55,7 @@
 | D3-43 | **New permission "See backup status"** (table below): studio owner and super admin. Decided with the user on 2026-12-12 (T-026). |
 | D3-44 | **Session length for a role created later** (D3-37): its sessions **never expire**, like staff. Only the **super admin** and **studio owner** have the 30-minute rule (D3-18, D3-19). Decided with the user on 2026-12-15 (T-006). |
 | D3-45 | **Live updates don't count as use (added 2026-12-16):** for the 30-minute rule (D3-19), only what the user does counts. A screen that refreshes itself because of a live update (TDR-018) does **not** keep the session alive: a super admin or studio owner who leaves a screen open without touching it is still logged out after 30 minutes. Decided with the user on 2026-12-16 (T-007). |
+| D3-46 | **Role shown under the user's name (added 2026-12-19, decided with the user, T-032):** the sidebar footer shows the user's role under their name. Built-in roles show a label in the user's language: «مدير النظام» / "Super admin", «صاحب الاستوديو» / "Studio owner", «موظف» / "Staff", «عميل» / "Client (عميل)". A role created later (D3-37) shows the name the super admin saved for it. |
 
 ## 2. Permission table
 

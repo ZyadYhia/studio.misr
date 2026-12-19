@@ -5,7 +5,7 @@
 | Status | Done |
 | Type | Feature |
 | Depends on | T-005, T-006 |
-| Related | T-017 (permission changes update the menu), T-026 (adds the failed-backup notice to the shell), T-022 (logo in the header) |
+| Related | T-017 (permission changes update the menu), T-026 (adds the failed-backup notice to the shell), T-022 (logo in the header); T-032 (design gaps found 2026-12-19) |
 | References | PRD 00 D8, D9, D14; PRD 01 D1-23; PRD 03 D3-8, D3-12, D3-23, D3-41 and the permission table; architecture.md §4 (modules and who sees them), §5 ("the UI only hides what the user can't do"); design-system.md §3, DS-11, DS-12, DS-18; TDR-004, TDR-010, TDR-013 |
 | Design | [Full prototype: shell, sidebar per role, user menu](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Main) · [Not allowed (403)](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-SystemPages) — screen designs canvas, added 2026-12-17. **Every state:** [T-021 · T-031 · التنقل والإطار العام](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T021) — screens by task (each state, dark, English, phone width). **In the workflow:** [الدخول والإطار العام وصفحات النظام](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-System) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 

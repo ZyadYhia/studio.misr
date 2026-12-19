@@ -1,8 +1,20 @@
 # T-030 — Login Screen Matches Its Design
 
+> **⛔ Do not build this task.** All of its work was moved to [T-032](T-032-align-built-screens-with-designs.md) on 2026-12-19 (decided with the user), and nothing is left here to build. Build [T-032](T-032-align-built-screens-with-designs.md) instead. This file is kept only as the record of what was planned and decided on 2026-12-17; its steps and acceptance criteria below are **not** in scope here any more.
+>
+> | Here | Now in T-032 |
+> |---|---|
+> | 1. Layout (card, brand bar, muted background) | step 10 |
+> | 2. Separate `locked` error key, Pest test updated | step 11 |
+> | 3. Errors as Alerts above the form | step 11 |
+> | 4. Keep T-006 behaviour and `data-test` hooks | step 13 |
+> | 5. Tests (Pest, Vitest, Playwright, screenshots) | step 14 |
+> | Acceptance criteria | acceptance criteria 2, 3 and 10 |
+
+
 | | |
 |---|---|
-| Status | To do |
+| Status | Merged into [T-032](T-032-align-built-screens-with-designs.md) (2026-12-19, decided with the user) — not built on its own; everything below is carried into T-032 |
 | Type | Feature |
 | Depends on | — (T-006 is Done) |
 | Related | T-006 (built the login screen), T-022 (puts the logo on it) |
@@ -22,7 +34,7 @@ The screen designs come first: a built screen that doesn't match its design gets
 
 ## HOW — how we will solve it
 
-### Scope
+### Scope (moved to T-032 — not built here)
 
 In:
 - The login layout: card, `--brand` top bar, `--muted` page background, spacing and widths from the design (DS-28).
@@ -37,7 +49,7 @@ Out:
 
 None.
 
-### Steps
+### Steps (moved to T-032 — not built here)
 
 1. **Layout** (DS-28): restyle the auth layout used by the login page into a card (max width 420 px) centred on `bg-muted`, with a 4 px `bg-brand` bar at the card's top; logical classes only (design-system.md §1). Leave a place above the title where T-022 puts the logo.
 2. **Tell the two errors apart:** today both arrive as the `username` error, so the page can't pick the Alert style. Send the lock message (`auth.locked`, `app/Providers/FortifyServiceProvider.php`) under its own error key `locked`; wrong details (`auth.failed`) stay on `username`. Update the T-006 Pest test that checks the lock message to the new key.
@@ -58,9 +70,9 @@ None.
 
 None.
 
-## Acceptance criteria
+## Acceptance criteria (moved to T-032 — not built here)
 
-- [ ] The login screen matches the Login artboard: card on the muted background, brand bar, widths and spacing — checked in light / dark, RTL / LTR.
-- [ ] Wrong details show a destructive Alert above the form; the 3-minute lock shows the locked-account Alert — tested.
-- [ ] T-006's login behaviour is unchanged; its tests pass (the lock test now reads the `locked` key).
-- [ ] Definition of Done (tasks/README.md) met.
+- [ ] ~~moved to T-032~~ The login screen matches the Login artboard: card on the muted background, brand bar, widths and spacing — checked in light / dark, RTL / LTR.
+- [ ] ~~moved to T-032~~ Wrong details show a destructive Alert above the form; the 3-minute lock shows the locked-account Alert — tested.
+- [ ] ~~moved to T-032~~ T-006's login behaviour is unchanged; its tests pass (the lock test now reads the `locked` key).
+- [ ] ~~moved to T-032~~ Definition of Done (tasks/README.md) met.
