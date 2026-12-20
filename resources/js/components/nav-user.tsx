@@ -41,7 +41,7 @@ export function NavUser() {
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-80 rounded-lg"
+                        className="w-(--radix-dropdown-menu-trigger-width) min-w-88 rounded-lg"
                         align="end"
                         side={
                             isMobile
