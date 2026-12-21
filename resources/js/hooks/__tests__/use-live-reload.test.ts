@@ -26,9 +26,43 @@ describe('useLiveReload', () => {
             'settings',
             ['.prefixes.changed'],
             expect.any(Function),
-            ['settings', '.prefixes.changed', 'prefixes'],
+            ['settings', '.prefixes.changed', 'prefixes', 0],
             'private',
         );
+    });
+
+    it('with a delay, reloads once, a moment after the last event of a burst', () => {
+        vi.useFakeTimers();
+
+        try {
+            renderHook(() =>
+                useLiveReload(
+                    'history',
+                    ['.activity.recorded'],
+                    ['activities'],
+                    1000,
+                ),
+            );
+
+            const onEvent = useEcho.mock.calls[0]?.[2] as () => void;
+            onEvent();
+            vi.advanceTimersByTime(600);
+            onEvent();
+            onEvent();
+            vi.advanceTimersByTime(999);
+
+            expect(reload).not.toHaveBeenCalled();
+
+            vi.advanceTimersByTime(1);
+
+            expect(reload).toHaveBeenCalledExactlyOnceWith({
+                only: ['activities'],
+                async: true,
+                headers: { 'X-Live-Update': '1' },
+            });
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('reloads only the listed props, marked as a live update, when an event arrives', () => {

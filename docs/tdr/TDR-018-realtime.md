@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-11 |
-| Last updated | 2026-12-21 (accounts events, T-008; prefix event and async reloads, T-009); 2026-12-18 (base event and live-update marker, T-007) |
+| Last updated | 2026-12-21 (history event, broadcast timeout and history reload delay, T-016; accounts events, T-008; prefix event and async reloads, T-009); 2026-12-18 (base event and live-update marker, T-007) |
 
 ## Context
 
@@ -32,6 +32,7 @@ Customers save their data on the tablet while staff work on the PCs. A new entry
 - **Accounts events (added 2026-12-21, decided with the user, T-008):** on the `accounts` channel, `account.created`, `account.disabled`, `account.enabled` and `account.login_reset`, each carrying the account's ID; the accounts screen reloads its `accounts` prop on any of them.
 - **A live reload never cancels the user's own request (decided with the user on 2026-12-21, T-009):** the project hook's partial reload is an Inertia **async** visit. A normal (sync) reload interrupts the request the user has running, so a delete, add or edit sent at the moment another screen's change arrived could be dropped before it reached the server.
 - **Prefix event (decided with the user on 2026-12-21, T-009):** every prefix change (add, change, remove, mark default) sends **`App\Events\PhotoNumberPrefixesChanged`** on the `settings` channel, named **`prefixes.changed`** (pages listen for `.prefixes.changed`), with the IDs of the prefixes changed. The settings screen reloads its `prefixes` prop; the prefix dropdowns (T-010, T-011) listen for the same event.
+- **History event and its limits (added 2026-12-21, decided with the user, T-016, PR #25 review):** every new activity log row sends **`App\Events\ActivityLog\ActivityRecorded`** on the `history` channel, named **`activity.recorded`** (pages listen for `.activity.recorded`), with the row's ID; this includes log in, log out and failed logins. So that a broadcast never holds a request up for long, the Reverb broadcaster gives up after **2 seconds** (Guzzle `connect_timeout` and `timeout` in `config/broadcasting.php`); the error is caught and logged as for any broadcast. So that a burst of rows (e.g. many failed logins) doesn't reload the history once per row, the history screen waits **1 second after the last event** before it reloads (`useLiveReload`'s optional delay); other screens reload at once.
 - **Connection shown to the user (added 2026-12-17, decided with the user, T-031; built in T-032):** the PC app-shell header shows whether the Echo connection is up (connected / not connected, reconnecting), as set in design-system.md DS-27. The «عميل» tablet doesn't show it.
 - **Broadcast immediately, no queue worker** (events are sent during the request, e.g. `ShouldBroadcastNow`). The load is small, so a queue worker isn't needed now; one can be added later without changing the events' content.
 - **Packages (decided with the user on 2026-12-16, T-007):** `laravel/reverb` on the backend; `laravel-echo` with `pusher-js` (the client protocol Echo uses to talk to Reverb) and **`@laravel/echo-react`** (Laravel's official React hooks for Echo) on the frontend. The app's own hook, `useLiveReload`, wraps `@laravel/echo-react`'s `useEcho`, which joins the channel when a page mounts and leaves it when the page unmounts.

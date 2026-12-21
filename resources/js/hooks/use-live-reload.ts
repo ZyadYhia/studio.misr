@@ -1,5 +1,6 @@
 import { router } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
+import { useEffect, useRef } from 'react';
 
 /**
  * Marks a reload a live update started, so it doesn't count as use for the
@@ -34,6 +35,9 @@ export function liveUpdatesConfigured(): boolean {
  *                `broadcastAs()` returns them (written with a leading dot) or
  *                the event's class name. An empty list joins the channel only.
  * @param only    The page props to reload, e.g. `['prefixes']`.
+ * @param delayMs Optional: wait this long after the last event before
+ *                reloading, so a burst of events reloads once (the history
+ *                uses 1 s, TDR-018). Default 0: reload at once.
  *
  * @example
  *     useLiveReload('settings', ['.prefixes.changed'], ['prefixes']);
@@ -42,6 +46,7 @@ export const useLiveReload: (
     channel: App.Enums.BroadcastChannel,
     events: string[],
     only: string[],
+    delayMs?: number,
 ) => void =
     // The key is fixed at build time, so a page always calls the same hook.
     liveUpdatesConfigured() ? useLiveReloadOnEcho : () => {};
@@ -50,20 +55,35 @@ function useLiveReloadOnEcho(
     channel: App.Enums.BroadcastChannel,
     events: string[],
     only: string[],
+    delayMs = 0,
 ): void {
+    const timer = useRef<number | undefined>(undefined);
+
+    useEffect(() => () => window.clearTimeout(timer.current), []);
+
     useEcho(
         channel,
         events,
         () => {
             // Async, so it never cancels a request the user has running
             // (TDR-018).
-            router.reload({
-                only,
-                async: true,
-                headers: { [LIVE_UPDATE_HEADER]: '1' },
-            });
+            const reload = () =>
+                router.reload({
+                    only,
+                    async: true,
+                    headers: { [LIVE_UPDATE_HEADER]: '1' },
+                });
+
+            if (delayMs <= 0) {
+                reload();
+
+                return;
+            }
+
+            window.clearTimeout(timer.current);
+            timer.current = window.setTimeout(reload, delayMs);
         },
-        [channel, events.join(','), only.join(',')],
+        [channel, events.join(','), only.join(','), delayMs],
         'private',
     );
 }
