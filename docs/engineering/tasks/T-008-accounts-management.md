@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-006, T-007 |
 | Related | T-024 (own account settings), T-017 (roles; assigning a new role) |
@@ -62,15 +62,26 @@ None. Writes `users` (schema.md `users`) and role assignments in `model_has_role
 
 None. Every rule in this task comes from the referenced specs.
 
+**Decided while building (2026-12-21, with the user):**
+
+- **"عميل" and later-role accounts** (steps 4, 5, 5b): managed like staff — the owner and the super admin can reset, disable and re-enable them, checked with the staff-accounts permission. Recorded in PRD 03 D3-47.
+- **Owner login reset** (step 5): the super admin chooses PIN or password, as on creation; everyone else gets a PIN. Recorded in PRD 03 D3-48.
+- **Super admin rows** (step 1): hidden from owners, no actions for anyone on the screen. Recorded in PRD 03 D3-49.
+- **Disabled while logged in** (step 4): logged out on the next request by a `LogOutDisabledAccounts` middleware. Recorded in PRD 03 D3-50 and TDR-009.
+- **Username and secret rules** (step 8): `^[a-z0-9._-]+$`, lowercase, unique ignoring case, max 255; name required, max 255; PIN 4 English digits; password `Password::defaults()`. Recorded in TDR-009 and schema.md `users`.
+- **Names** (step 9): activity `account.created`, `account.disabled`, `account.enabled`, `auth.login_reset`; events `account.created`, `account.disabled`, `account.enabled`, `account.login_reset` on the `accounts` channel. Recorded in TDR-011 and TDR-018.
+- **Role change in the design** (the per-row «الدور» button, its dialog, and later-created roles in the create dialog's role list) is T-017 step 5c, not built here. The create dialog's role list here is staff, studio owner and "عميل".
+- **E2E accounts** (review, 2026-12-21): the accounts made by the end-to-end test (`e2e-…`) are deleted after the run by a Playwright global teardown, with their sessions, roles and activity rows. Recorded in TDR-014.
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] Owner and super admin can create staff accounts and disable them; staff can't create any account — tested.
-- [ ] Super admin and owners can create owner accounts; only the super admin can disable an owner account — tested.
-- [ ] Staff PIN reset by owner / super admin; owner PIN/password reset by super admin only — tested.
-- [ ] No account is ever deleted.
-- [ ] Every action is in the activity log; open accounts screens update live.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Owner and super admin can create staff accounts and disable them; staff can't create any account — tested (`tests/Feature/Accounts/AccountsTest.php` "creating accounts", "disabling and re-enabling"; `tests/e2e/accounts.spec.ts`).
+- [x] Super admin and owners can create owner accounts; only the super admin can disable an owner account — tested (`AccountsTest.php`).
+- [x] Staff PIN reset by owner / super admin; owner PIN/password reset by super admin only — tested (`AccountsTest.php` "resetting logins").
+- [x] No account is ever deleted (no delete route; `AccountsTest.php` "has no way to delete an account").
+- [x] Every action is in the activity log; open accounts screens update live (activity rows and `account.*` events asserted in `AccountsTest.php`; the page reloads on them through `useLiveReload`).
+- [x] Definition of Done (tasks/README.md) met: `composer check`, `npm run build` and `npm run test:e2e` pass; every state on the T008 board checked against the built screen on 2026-12-21.

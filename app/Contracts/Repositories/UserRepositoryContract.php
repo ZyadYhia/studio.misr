@@ -4,6 +4,7 @@ namespace App\Contracts\Repositories;
 
 use App\Enums\Locale;
 use App\Enums\LoginMethod;
+use App\Enums\Role;
 use App\Enums\Theme;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -41,4 +42,22 @@ interface UserRepositoryContract
      * one, and removes any lock (TDR-009).
      */
     public function resetLogin(User $user, LoginMethod $method, string $secret): void;
+
+    /**
+     * Every account with its role, oldest first, for the accounts screen;
+     * super admin accounts only when asked (PRD 03 D3-49).
+     *
+     * @return Collection<int, User>
+     */
+    public function accounts(bool $withSuperAdmins): Collection;
+
+    public function findById(int $id): ?User;
+
+    /**
+     * Creates an account with one login method (the secret is hashed by the
+     * model) and gives it its role (TDR-009, TDR-010).
+     */
+    public function create(string $name, string $username, Role $role, LoginMethod $method, string $secret): User;
+
+    public function setActive(User $user, bool $active): void;
 }

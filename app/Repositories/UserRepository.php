@@ -66,4 +66,39 @@ class UserRepository implements UserRepositoryContract
             'locked_until' => null,
         ])->save();
     }
+
+    public function accounts(bool $withSuperAdmins): Collection
+    {
+        return User::query()
+            ->with('roles')
+            ->when(! $withSuperAdmins, fn ($query) => $query->withoutRole(Role::SuperAdmin->value))
+            ->orderBy('id')
+            ->get();
+    }
+
+    public function findById(int $id): ?User
+    {
+        return User::query()->find($id);
+    }
+
+    public function create(string $name, string $username, Role $role, LoginMethod $method, string $secret): User
+    {
+        $user = new User;
+        $user->forceFill([
+            'name' => $name,
+            'username' => $username,
+            'pin' => $method === LoginMethod::Pin ? $secret : null,
+            'password' => $method === LoginMethod::Password ? $secret : null,
+            'is_active' => true,
+        ])->save();
+
+        $user->assignRole($role);
+
+        return $user;
+    }
+
+    public function setActive(User $user, bool $active): void
+    {
+        $user->forceFill(['is_active' => $active])->save();
+    }
 }

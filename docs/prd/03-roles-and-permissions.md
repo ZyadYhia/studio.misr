@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12; D3-44 added 2026-12-15; D3-36 changed and D3-45 added 2026-12-16; D3-46 added 2026-12-19 |
-| Last updated | 2026-12-19 (D3-46, T-032) |
+| Status | v1.1 — business only, all questions settled (2026-12-09); D3-36 – D3-43 added 2026-12-12; D3-44 added 2026-12-15; D3-36 changed and D3-45 added 2026-12-16; D3-46 added 2026-12-19; D3-47 – D3-50 added 2026-12-21 |
+| Last updated | 2026-12-21 (D3-47 – D3-50, T-008) |
 | Related | 00, 01, 02 |
 
 ## 1. Decided
@@ -56,6 +56,10 @@
 | D3-44 | **Session length for a role created later** (D3-37): its sessions **never expire**, like staff. Only the **super admin** and **studio owner** have the 30-minute rule (D3-18, D3-19). Decided with the user on 2026-12-15 (T-006). |
 | D3-45 | **Live updates don't count as use (added 2026-12-16):** for the 30-minute rule (D3-19), only what the user does counts. A screen that refreshes itself because of a live update (TDR-018) does **not** keep the session alive: a super admin or studio owner who leaves a screen open without touching it is still logged out after 30 minutes. Decided with the user on 2026-12-16 (T-007). |
 | D3-46 | **Role shown under the user's name (added 2026-12-19, decided with the user, T-032):** the sidebar footer shows the user's role under their name. Built-in roles show a label in the user's language: «مدير النظام» / "Super admin", «صاحب الاستوديو» / "Studio owner", «موظف» / "Staff", «عميل» / "Client (عميل)". A role created later (D3-37) shows the name the super admin saved for it. **Added (2026-12-19, decided with the user while building T-032):** an account has one chosen role (D3-39); the footer shows that one role, and nothing when the account has none. |
+| D3-47 | **"عميل" accounts and accounts with a role created later are managed like staff (added 2026-12-21, decided with the user, T-008):** the studio owner and the super admin can reset their PIN, disable them and re-enable them from the accounts screen, as the Accounts design shows. On the server this is checked with the permission "Create / disable / re-enable staff accounts". |
+| D3-48 | **Resetting an owner's login (added 2026-12-21, decided with the user, T-008):** when the super admin resets a studio owner's login (D3-28), they choose a 4-digit **PIN** or a **password**, as when the account is created (D3-18). Staff, "عميل" and accounts with a role created later always get a PIN. |
+| D3-49 | **Super admin accounts on the accounts screen (added 2026-12-21, decided with the user, T-008):** super admin accounts are **not listed** for the studio owner, and they have **no actions** on the screen (no reset, disable or re-enable), even for the super admin, so the super admin can't be locked out from the screen. A forgotten super admin PIN/password is still reset on the server (D3-28). D3-34's "any account" means every account except super admin accounts. |
+| D3-50 | **A disabled account is logged out (added 2026-12-21, decided with the user, T-008):** an account disabled while it is logged in (e.g. a staff member whose session never expires, D3-17) is logged out on its next request and sent to the login page; it can't log in again until it is re-enabled. |
 
 ## 2. Permission table
 

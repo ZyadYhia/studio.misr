@@ -1,6 +1,20 @@
 declare namespace App {
 namespace DataTransferObjects {
 namespace Output {
+export type AccountAbilitiesData = {
+creatableRoles: App.Enums.Role[],
+manageOwnerAccounts: boolean,
+manageOtherAccounts: boolean,
+};
+export type AccountData = {
+id: number,
+name: string,
+username: string,
+role: string | null,
+loginMethod: App.Enums.LoginMethod,
+isActive: boolean,
+isLocked: boolean,
+};
 export type BackupResultData = {
 status: App.Enums.BackupStatus,
 at: string,

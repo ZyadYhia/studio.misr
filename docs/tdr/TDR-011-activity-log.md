@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 (updated 2026-12-15: own display preferences not logged, T-005; login actions, T-006) |
+| Date | 2026-12-09 (updated 2026-12-15: own display preferences not logged, T-005; login actions, T-006; 2026-12-21: account actions, T-008) |
 
 ## Context
 
@@ -22,6 +22,7 @@ The history records every action (entry created, photo number added/corrected, p
 - **Not logged (added 2026-12-15, T-005, decided with the user):** a user changing their **own light/dark theme or language** is a personal display preference, not a business action (PRD 03 D3-24), so it writes no activity row. This also keeps the tablet's theme toggle out of the history.
 - **Login actions (added 2026-12-15, T-006, decided with the user):** `auth.logged_in`, `auth.logged_out`, `auth.login_failed`, `auth.locked`, and `auth.login_reset` for the server reset command. A failed try on an **unknown username** is logged with no user and the typed username. The PIN or password is never written to the log.
 - **Backup actions (added 2026-12-16, T-018, decided with the user):** `backup.failed` when the backup copy itself could not be made, and `backup.upload_failed` when the local copy was made but uploading it to Google Drive failed (TDR-016). They have no user; the error is in the new values.
+- **Account actions (added 2026-12-21, T-008, decided with the user):** `account.created` (new values: name, username, role, login method), `account.disabled`, `account.enabled`, and a login reset from the accounts screen writes the same `auth.login_reset` as the server reset command (the method only). The subject is the account changed; the PIN or password is never written to the log.
 - **Retention: keep everything for now.** No pruning of old log rows. To revisit if the log grows too large.
 
 ## Consequences

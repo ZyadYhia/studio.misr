@@ -1,0 +1,25 @@
+import { execFileSync } from 'node:child_process';
+
+/**
+ * Accounts are never deleted in the app (PRD 03 D3-11), so the accounts made
+ * by the tests (`e2e-…`) are removed here, after the whole run, together with
+ * their sessions, roles and activity rows (TDR-014). It runs `php artisan` in this
+ * project, so it cleans the database the project's `.env` points at.
+ */
+export default function globalTeardown(): void {
+    const code = `
+        $users = App\\Models\\User::query()->where('username', 'like', 'e2e-%')->get();
+        $type = (new App\\Models\\User())->getMorphClass();
+        $ids = $users->modelKeys();
+        Spatie\\Activitylog\\Models\\Activity::query()
+            ->where(fn ($q) => $q->where('subject_type', $type)->whereIn('subject_id', $ids))
+            ->orWhere(fn ($q) => $q->where('causer_type', $type)->whereIn('causer_id', $ids))
+            ->delete();
+        Illuminate\\Support\\Facades\\DB::table('sessions')->whereIn('user_id', $ids)->delete();
+        $users->each->delete();
+    `;
+
+    execFileSync('php', ['artisan', 'tinker', '--execute', code], {
+        stdio: 'inherit',
+    });
+}
