@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { showLanguage } from '@/lib/i18n';
-import PhotoNumberPrefixes from '@/pages/settings/photo-number-prefixes';
+import PhotoNumberPrefixes from '@/pages/settings/photo-number-prefixes/index';
 
 type Prefix = App.DataTransferObjects.Output.PhotoNumberPrefixData;
 

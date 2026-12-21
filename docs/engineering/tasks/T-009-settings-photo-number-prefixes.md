@@ -65,6 +65,7 @@ None. Every rule in this task comes from the referenced specs.
 - **schema.md** corrected: `is_default` is "at most one default", not "exactly one" (D2-39).
 - **Live reloads are async (TDR-018):** found in the review: a live reload (T-007's `useLiveReload`) interrupted a delete still on its way, and the delete was lost. The hook now reloads with `async: true`; the delete dialog also closes when its request is cancelled.
 - **Design check (2026-12-21, the user chose to skip the board):** the built screen was compared with the Settings artboard in the screen designs canvas and matches it in every state checked (list, default badge, edit, duplicate on add, delete dialog, last prefix refused, no default, dark, English, phone width). The T-009 board in *screens by task* could not be opened (it needs a claude.ai sign-in in the browser pane), so DoD item 8 is not proven state by state; the exact colour of the no-default warning (amber Tailwind classes) is unconfirmed.
+- **Screen split into a folder (PR #24 review, 2026-12-21):** the page lives in `resources/js/pages/settings/photo-number-prefixes/` — `index.tsx` (the page, Inertia name `settings/photo-number-prefixes/index`, as `accounts/index`), `prefix-row.tsx`, `prefix-value.tsx`, `edit-row.tsx`, `add-prefix.tsx`, `delete-prefix-dialog.tsx` and `types.ts`.
 - **Test memory:** the full Pest run outgrew PHP's 128 MB default once T-009's classes were added (the architecture tests load every class in `app/`), so `phpunit.xml` sets `memory_limit` to 512M for tests (review of T-009, chosen by the user).
 
 ## Open questions (answer before starting)
@@ -74,7 +75,7 @@ None.
 ## Acceptance criteria
 
 - [x] Owner / super admin can add, change, remove prefixes and set the default; staff cannot — tested (`tests/Feature/Settings/PhotoNumberPrefixManagementTest.php`, `tests/e2e/settings.spec.ts`).
-- [x] At least one prefix always exists (deleting the last one is refused); at most one default; deleting the default leaves no default until a new one is marked — tested (`PhotoNumberPrefixManagementTest`, `FirstPrefixSeederTest`, page Vitest `resources/js/pages/settings/__tests__/photo-number-prefixes.test.tsx`).
+- [x] At least one prefix always exists (deleting the last one is refused); at most one default; deleting the default leaves no default until a new one is marked — tested (`PhotoNumberPrefixManagementTest`, `FirstPrefixSeederTest`, page Vitest `resources/js/pages/settings/photo-number-prefixes/__tests__/index.test.tsx`).
 - [x] Changing or removing a prefix never changes saved photo numbers — tested (`PhotoNumberPrefixManagementTest`).
 - [x] Changes are logged and update open screens live — tested with two browser sessions (Playwright, moved from T-007 on 2026-12-16): activity rows in `PhotoNumberPrefixManagementTest`; `tests/e2e/settings.spec.ts` "a prefix added in one browser appears in another without a reload".
 - [x] Definition of Done (tasks/README.md) met — items 1–7 proven (composer check, npm run build, npm run test:e2e all pass on 2026-12-21); item 8 waived by the user: checked against the Settings artboard, not state by state on the T-009 board (see "Design check" above).

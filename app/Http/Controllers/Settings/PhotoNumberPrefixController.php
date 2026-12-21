@@ -26,7 +26,7 @@ class PhotoNumberPrefixController extends Controller
 
     public function index(ListPhotoNumberPrefixesRequest $request): Response
     {
-        return Inertia::render('settings/photo-number-prefixes', [
+        return Inertia::render('settings/photo-number-prefixes/index', [
             'prefixes' => $this->prefixes->list(),
         ]);
     }
