@@ -83,7 +83,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Settings | Photo number prefixes, one default | owner, super admin | 02 D2-19, D2-22–D2-26 |
 | Accounts | Create/disable/re-enable staff, owner and "عميل" accounts, reset PINs / passwords; super admin accounts hidden from owners and never changed from the screen (2026-12-21, T-008) | owner, super admin | 03 D3-11, D3-14, D3-26, D3-28, D3-31 – D3-35, D3-47 – D3-50 |
 | Roles & permissions | Create roles from existing permissions; edit owner / staff / later roles; rename, remove unused; assign roles on accounts | super admin | 03 D3-9, D3-37–D3-40 |
-| Activity history | View every recorded action; newest first by default with a sort dropdown (2026-12-16), 50 per page; filters by user, action, date, photo number; per-entry link | owner, super admin | 03 D3-23, D3-24, D3-36, 02 D2-45 |
+| Activity history | View every recorded action; newest first by default with a sort dropdown (2026-12-16), 50 per page; filters by user, action group (12 groups, 2026-12-21), date, photo number; filtered to one entry from the per-entry link (link built by T-013, T-014); super admin rows shown to the owner, super admin accounts not in the owner's user filter (2026-12-21, T-016) | owner, super admin | 03 D3-23, D3-24, D3-36, D3-51 – D3-53, 02 D2-45 |
 | Auth | Name dropdown (super admin hidden) + PIN / password, session rules per role | everyone | 03 D3-16–D3-22 |
 | Backups | Daily backup at 14:00 Cairo with catch-up; failed-backup banner on every page | system; notice to "See backup status" (owner, super admin) | TDR-016, 03 D3-42 |
 | Maintenance | Arabic maintenance message (with one English line) during updates | system | TDR-017 |

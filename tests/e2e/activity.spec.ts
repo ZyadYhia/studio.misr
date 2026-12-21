@@ -1,0 +1,108 @@
+import type { Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+/*
+ * The activity history (T-016; PRD 03 D3-23, D3-24, D3-36; TDR-018). Uses the
+ * local / CI test accounts from DatabaseSeeder: `test` (studio owner,
+ * password `password`) and `test-staff` (staff, PIN 1234). Entry editing is
+ * not built yet (T-014 adds that flow here), so the old / new values come
+ * from disabling an account on the accounts screen. The live update needs
+ * Reverb running next to the app (`php artisan reverb:start`).
+ */
+
+test.describe.configure({ mode: 'serial' });
+
+test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+        new MutationObserver(() => {
+            document.getElementById('herd-ai-host')?.remove();
+        }).observe(document, { childList: true, subtree: true });
+    });
+});
+
+async function logIn(
+    page: Page,
+    username: string,
+    secret: string,
+    landing: RegExp,
+): Promise<void> {
+    await page.goto('/login');
+    await page.waitForLoadState('networkidle');
+    await page.locator('[data-test="toggle-username-mode"]').click();
+    await page.locator('#username').fill(username);
+    await page.locator('#password').fill(secret);
+    await page.locator('[data-test="login-button"]').click();
+    await expect(page).toHaveURL(landing);
+}
+
+const username = `e2e-history-${Date.now()}`;
+const name = 'موظف سجل';
+
+test('the owner disables an account and sees it in the history with old and new values', async ({
+    page,
+}) => {
+    await logIn(page, 'test', 'password', /\/reports\/printing$/);
+
+    await page.goto('/accounts');
+    await page.locator('[data-test="create-account"]').click();
+    await page.locator('#account-name').fill(name);
+    await page.locator('#account-username').fill(username);
+    await page.locator('#account-secret').fill('4321');
+    await page
+        .locator('[data-test="create-account-form"] button[type="submit"]')
+        .click();
+
+    const account = page.locator(`[data-test="account-${username}"]`);
+    await account.locator('[data-test="disable-account"]').click();
+    await page.locator('[data-test="confirm-disable"]').click();
+    await expect(account.locator('[data-test="enable-account"]')).toBeVisible();
+
+    await page.goto('/activity?group=accounts');
+
+    const row = page
+        .locator('tr[data-test^="activity-"]')
+        .filter({ hasText: name })
+        .filter({
+            has: page.locator('[data-test="activity-action"]', {
+                hasText: 'إيقاف حساب',
+            }),
+        })
+        .first();
+    await expect(row).toBeVisible();
+
+    await row.locator('[data-test="activity-details-button"]').click();
+    const change = page
+        .locator('[data-test="activity-details"]')
+        .locator('[data-test="change-is_active"]');
+    await expect(change.locator('[data-test="change-old"]')).toHaveText('نشط');
+    await expect(change.locator('[data-test="change-new"]')).toHaveText(
+        'موقوف',
+    );
+});
+
+test('staff can not open the history', async ({ page }) => {
+    await logIn(page, 'test-staff', '1234', /\/entries\/waiting$/);
+
+    const response = await page.goto('/activity');
+
+    expect(response?.status()).toBe(403);
+    await expect(page.locator('[data-test="activity-paging"]')).toHaveCount(0);
+});
+
+test('an open history shows a new action live', async ({ page, browser }) => {
+    await logIn(page, 'test', 'password', /\/reports\/printing$/);
+    await page.goto('/activity');
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('[data-test="activity-paging"]')).toBeVisible();
+    const first = page.locator('tr[data-test^="activity-"]').first();
+    const before = await first.getAttribute('data-test');
+
+    const staff = await browser.newPage();
+    await logIn(staff, 'test-staff', '1234', /\/entries\/waiting$/);
+    await staff.close();
+
+    await expect(first).not.toHaveAttribute('data-test', before ?? '');
+    await expect(first.locator('[data-test="activity-action"]')).toHaveText(
+        'تسجيل الدخول',
+    );
+});

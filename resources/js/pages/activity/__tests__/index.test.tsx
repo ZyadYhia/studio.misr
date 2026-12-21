@@ -1,0 +1,275 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { showLanguage } from '@/lib/i18n';
+import ActivityHistory from '@/pages/activity/index';
+
+type Row = App.DataTransferObjects.Output.ActivityRowData;
+type Page = App.DataTransferObjects.Output.ActivityPageData;
+type Filters = App.DataTransferObjects.Output.ActivityFiltersData;
+
+const router = vi.hoisted(() => ({ get: vi.fn() }));
+const useLiveReload = vi.hoisted(() => vi.fn());
+
+vi.mock('@/hooks/use-live-reload', () => ({ useLiveReload }));
+
+vi.mock('@inertiajs/react', () => ({
+    Head: () => null,
+    setLayoutProps: vi.fn(),
+    router,
+    usePage: () => ({ url: '/activity', props: {} }),
+}));
+
+function row(overrides: Partial<Row> = {}): Row {
+    return {
+        id: 1,
+        action: 'account.disabled',
+        group: 'accounts',
+        date: '2026-12-17',
+        time: '12:02',
+        isToday: true,
+        userName: 'محمود سامي',
+        role: 'studio_owner',
+        account: 'mahmoud',
+        ip: '192.168.1.10',
+        userAgent: 'Mozilla/5.0 Chrome/131',
+        subjectName: 'كريم عادل',
+        subjectLabel: null,
+        photoNumbers: [],
+        changes: [{ field: 'is_active', old: 'true', new: 'false' }],
+        ...overrides,
+    };
+}
+
+function page(rows: Row[], overrides: Partial<Page> = {}): Page {
+    return {
+        rows,
+        page: 1,
+        from: rows.length > 0 ? 1 : 0,
+        to: rows.length,
+        total: rows.length,
+        hasPrevious: false,
+        hasNext: false,
+        ...overrides,
+    };
+}
+
+const filters: Filters = {
+    user: null,
+    group: null,
+    from: null,
+    to: null,
+    photoNumber: null,
+    entry: null,
+    sort: 'newest',
+};
+
+function renderHistory(rows: Row[], extra: Partial<Page> = {}) {
+    return render(
+        <ActivityHistory
+            activities={page(rows, extra)}
+            filters={filters}
+            users={[{ id: 3, name: 'كريم عادل' }]}
+            entry={null}
+        />,
+    );
+}
+
+describe('ActivityHistory', () => {
+    beforeEach(() => {
+        showLanguage('ar');
+        router.get.mockClear();
+        useLiveReload.mockClear();
+    });
+
+    it('shows a row in Arabic, right to left', () => {
+        renderHistory([row()]);
+
+        expect(document.documentElement).toHaveAttribute('dir', 'rtl');
+        const tableRow = screen.getByTestId('activity-1');
+
+        expect(within(tableRow).getByText('12:02')).toBeInTheDocument();
+        expect(within(tableRow).getByText('النهاردة')).toBeInTheDocument();
+        expect(within(tableRow).getByText('محمود سامي')).toBeInTheDocument();
+        expect(within(tableRow).getByText('صاحب الاستوديو')).toBeInTheDocument();
+        expect(
+            within(tableRow).getByTestId('activity-action'),
+        ).toHaveTextContent('إيقاف حساب');
+        expect(within(tableRow).getByText('كريم عادل')).toBeInTheDocument();
+        expect(within(tableRow).getByText('mahmoud')).toBeInTheDocument();
+        expect(within(tableRow).getByText('192.168.1.10')).toBeInTheDocument();
+        expect(screen.getByTestId('activity-paging')).toHaveTextContent(
+            'عرض 1–1 من 1',
+        );
+    });
+
+    it('shows a row in English, left to right, with the date for an older day', () => {
+        showLanguage('en');
+        renderHistory([row({ isToday: false, date: '2026-12-16' })]);
+
+        expect(document.documentElement).toHaveAttribute('dir', 'ltr');
+        const tableRow = screen.getByTestId('activity-1');
+
+        expect(within(tableRow).getByText('2026-12-16')).toBeInTheDocument();
+        expect(within(tableRow).getByText('Studio owner')).toBeInTheDocument();
+        expect(
+            within(tableRow).getByTestId('activity-action'),
+        ).toHaveTextContent('Account disabled');
+    });
+
+    it('opens the details with old and new values, translated where fixed', () => {
+        renderHistory([row()]);
+
+        fireEvent.click(screen.getByTestId('activity-details-button'));
+
+        const details = screen.getByTestId('activity-details');
+        const change = within(details).getByTestId('change-is_active');
+
+        expect(change).toHaveTextContent('الحالة');
+        expect(within(change).getByTestId('change-old')).toHaveTextContent(
+            'نشط',
+        );
+        expect(within(change).getByTestId('change-new')).toHaveTextContent(
+            'موقوف',
+        );
+        expect(
+            within(details).getByText('Mozilla/5.0 Chrome/131'),
+        ).toBeInTheDocument();
+        expect(
+            within(details).getByText('محمود سامي (صاحب الاستوديو)'),
+        ).toBeInTheDocument();
+
+        fireEvent.click(screen.getByTestId('activity-details-close'));
+        expect(screen.queryByTestId('activity-details')).toBeNull();
+    });
+
+    it('shows free text as stored and — for a missing side', () => {
+        showLanguage('en');
+        renderHistory([
+            row({
+                action: 'entry.edited',
+                group: 'entry_edited',
+                subjectName: 'يوسف أحمد',
+                photoNumbers: ['IMG_0482'],
+                changes: [
+                    {
+                        field: 'extra_1',
+                        old: 'مواليد 2007',
+                        new: 'مواليد 2008',
+                    },
+                    { field: 'name', old: null, new: 'حسام' },
+                ],
+            }),
+        ]);
+
+        expect(screen.getByText('IMG_0482')).toBeInTheDocument();
+        fireEvent.click(screen.getByTestId('activity-details-button'));
+
+        const extra = screen.getByTestId('change-extra_1');
+        expect(within(extra).getByTestId('change-old')).toHaveTextContent(
+            'مواليد 2007',
+        );
+        expect(
+            within(screen.getByTestId('change-name')).getByTestId('change-old'),
+        ).toHaveTextContent('—');
+    });
+
+    it('shows «النظام» and a fixed subject for rows with no user', () => {
+        renderHistory([
+            row({
+                action: 'backup.upload_failed',
+                group: 'backup_failed',
+                userName: null,
+                role: null,
+                account: null,
+                subjectName: null,
+                subjectLabel: 'google_drive_upload',
+                changes: [],
+            }),
+        ]);
+
+        const tableRow = screen.getByTestId('activity-1');
+
+        expect(within(tableRow).getByText('النظام')).toBeInTheDocument();
+        expect(within(tableRow).getByText('تلقائي')).toBeInTheDocument();
+        expect(
+            within(tableRow).getByText('الرفع إلى Google Drive'),
+        ).toBeInTheDocument();
+        expect(within(tableRow).getByTestId('activity-action')).toHaveClass(
+            'bg-status-failed-backup',
+        );
+
+        fireEvent.click(screen.getByTestId('activity-details-button'));
+        expect(
+            screen.getByText('مفيش قيم اتغيرت في الإجراء ده.'),
+        ).toBeInTheDocument();
+    });
+
+    it('shows the empty line when nothing matches', () => {
+        renderHistory([]);
+
+        expect(screen.getByTestId('activity-empty')).toHaveTextContent(
+            'مفيش نشاط بالفلاتر دي.',
+        );
+        expect(screen.getByTestId('activity-paging')).toHaveTextContent(
+            'عرض 0 من 0',
+        );
+        expect(screen.getByTestId('activity-previous')).toBeDisabled();
+        expect(screen.getByTestId('activity-next')).toBeDisabled();
+    });
+
+    it('pages forward keeping the filters', () => {
+        render(
+            <ActivityHistory
+                activities={page([row()], {
+                    total: 120,
+                    to: 50,
+                    hasNext: true,
+                })}
+                filters={{ ...filters, group: 'accounts', sort: 'oldest' }}
+                users={[]}
+                entry={null}
+            />,
+        );
+
+        fireEvent.click(screen.getByTestId('activity-next'));
+
+        expect(router.get).toHaveBeenCalledWith(
+            '/activity?group=accounts&sort=oldest&page=2',
+            {},
+            expect.objectContaining({ preserveState: true }),
+        );
+    });
+
+    it('shows the one-entry chip and removes it', () => {
+        render(
+            <ActivityHistory
+                activities={page([row()])}
+                filters={{ ...filters, entry: 7 }}
+                users={[]}
+                entry={{ id: 7, name: 'يوسف أحمد', photoNumbers: ['IMG_0482'] }}
+            />,
+        );
+
+        const chip = screen.getByTestId('entry-filter');
+        expect(chip).toHaveTextContent('سجل عميل واحد:');
+        expect(chip).toHaveTextContent('يوسف أحمد');
+        expect(chip).toHaveTextContent('IMG_0482');
+
+        fireEvent.click(screen.getByTestId('remove-entry-filter'));
+        expect(router.get).toHaveBeenCalledWith(
+            '/activity',
+            {},
+            expect.anything(),
+        );
+    });
+
+    it('reloads its rows on new history rows', () => {
+        renderHistory([row()]);
+
+        expect(useLiveReload).toHaveBeenCalledWith(
+            'history',
+            ['.activity.recorded'],
+            ['activities', 'users'],
+        );
+    });
+});

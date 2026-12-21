@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Http\Requests\ActivityLog;
+
+use App\DataTransferObjects\Input\ActivityFilterData;
+use App\DataTransferObjects\Output\ActivityFiltersData;
+use App\Enums\ActivityGroup;
+use App\Enums\Role;
+use App\Enums\SortOrder;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Spatie\Activitylog\Models\Activity;
+
+/**
+ * The activity history's filters, sort and page (PRD 03 D3-36, D3-51 –
+ * D3-53; PRD 02 D2-45), all in the query string so they are kept while
+ * paging.
+ */
+class ListActivityRequest extends FormRequest
+{
+    /** The «النظام» choice of the user filter: rows with no user (D3-52). */
+    public const string SYSTEM = 'system';
+
+    public function authorize(): bool
+    {
+        return $this->user()?->can('viewAny', Activity::class) ?? false;
+    }
+
+    /**
+     * @return array<string, ValidationRule|array<mixed>|string>
+     */
+    public function rules(): array
+    {
+        return [
+            'user' => ['nullable', 'exclude_if:user,'.self::SYSTEM, 'integer', 'exists:users,id'],
+            'group' => ['nullable', Rule::enum(ActivityGroup::class)],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'photo_number' => ['nullable', 'string', 'max:100'],
+            'entry' => ['nullable', 'integer', 'exists:entries,id'],
+            'sort' => ['nullable', Rule::enum(SortOrder::class)],
+            'page' => ['nullable', 'integer', 'min:1'],
+        ];
+    }
+
+    public function toData(): ActivityFilterData
+    {
+        $user = $this->string('user')->toString();
+
+        return new ActivityFilterData(
+            userId: ctype_digit($user) ? (int) $user : null,
+            systemOnly: $user === self::SYSTEM,
+            group: $this->enum('group', ActivityGroup::class),
+            from: $this->day('from'),
+            to: $this->day('to'),
+            photoNumber: $this->filled('photo_number') ? trim($this->string('photo_number')->toString()) : null,
+            entryId: $this->filled('entry') ? $this->integer('entry') : null,
+            sort: $this->enum('sort', SortOrder::class) ?? SortOrder::NewestFirst,
+            page: $this->filled('page') ? $this->integer('page') : 1,
+        );
+    }
+
+    public function filters(): ActivityFiltersData
+    {
+        $data = $this->toData();
+
+        return new ActivityFiltersData(
+            user: $this->filled('user') ? $this->string('user')->toString() : null,
+            group: $data->group,
+            from: $data->from?->toDateString(),
+            to: $data->to?->toDateString(),
+            photoNumber: $data->photoNumber,
+            entry: $data->entryId,
+            sort: $data->sort,
+        );
+    }
+
+    /**
+     * Super admin accounts are in the user filter for the super admin only
+     * (PRD 03 D3-52).
+     */
+    public function withSuperAdmins(): bool
+    {
+        $user = $this->user();
+
+        return $user instanceof User && $user->hasRole(Role::SuperAdmin);
+    }
+
+    private function day(string $key): ?CarbonImmutable
+    {
+        if (! $this->filled($key)) {
+            return null;
+        }
+
+        $day = CarbonImmutable::createFromFormat('!Y-m-d', $this->string($key)->toString(), 'Africa/Cairo');
+
+        return $day === null ? null : $day;
+    }
+}
