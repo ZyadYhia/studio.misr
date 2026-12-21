@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             FirstAccountsSeeder::class,
+            FirstPrefixSeeder::class,
         ]);
 
         // Local test accounts for development and the end-to-end tests only

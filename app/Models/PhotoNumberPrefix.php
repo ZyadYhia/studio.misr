@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A photo number prefix from settings; exactly one is the default
- * (schema.md `photo_number_prefixes`, PRD 02 D2-26).
+ * A photo number prefix from settings; at most one is the default
+ * (schema.md `photo_number_prefixes`, PRD 02 D2-26, D2-39).
  *
  * @property int $id
  * @property string $value

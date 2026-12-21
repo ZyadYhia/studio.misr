@@ -29,7 +29,7 @@ it('shows the prefixes to users who manage settings, default first, as DTOs', fu
         ->get(route('photo-number-prefixes.index'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('settings/photo-number-prefixes')
+            ->component('settings/photo-number-prefixes/index')
             ->has('prefixes', 2)
             ->where('prefixes.0', ['id' => $default->id, 'value' => 'IMG_', 'isDefault' => true])
             ->where('prefixes.1.value', 'DSC_'));

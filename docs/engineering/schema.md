@@ -5,7 +5,7 @@
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
 | Engine | SQLite (TDR-006): WAL, busy timeout, foreign keys on, auto-increment integer IDs on every table |
 | Time | All timestamps stored in **UTC**; shown and calculated in Egypt time (`Africa/Cairo`), see architecture.md |
-| Last updated | 2026-12-21 (username format, T-008) |
+| Last updated | 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
 
 ## 1. Tables at a glance
 
@@ -80,10 +80,12 @@ Indexes: `entry_id`; `number` (search). Note: a "contains" search (`LIKE '%45%'`
 |---|---|---|
 | `id` | integer PK | |
 | `value` | string, unique | e.g. `IMG_` |
-| `is_default` | boolean | Exactly one default (PRD 02 D2-26) |
+| `is_default` | boolean | ~~Exactly one default (PRD 02 D2-26)~~ **At most one default** (PRD 02 D2-26, D2-39): after the default is deleted there is none until a new one is marked. Corrected 2026-12-21, T-009 |
 | `created_at`, `updated_at` | timestamps | |
 
 Removing a prefix doesn't affect old photo numbers, because each photo number stores its own prefix text (PRD 02 D2-24).
+
+**First row (added 2026-12-21, T-009):** `FirstPrefixSeeder` creates `IMG_` as the default when the table is empty (PRD 02 D2-48).
 
 ### `print_events`
 
