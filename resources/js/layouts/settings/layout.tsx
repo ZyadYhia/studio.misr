@@ -1,16 +1,24 @@
 import type { PropsWithChildren } from 'react';
-import Heading from '@/components/heading';
+import { useTranslation } from 'react-i18next';
 
-// The settings pages' frame. Its only link, the starter kit's appearance page,
-// was replaced by the light/dark toggle in the user menu (DS-21, T-005).
+/**
+ * The settings pages' frame: the page title and its line, then the page's
+ * sections (Settings design; PRD 00 D22). The starter kit's appearance page
+ * was replaced by the light/dark toggle in the user menu (DS-21, T-005).
+ */
 export default function SettingsLayout({ children }: PropsWithChildren) {
-    return (
-        <div className="px-4 py-6">
-            <Heading title="Settings" description="Manage your settings" />
+    const { t } = useTranslation();
 
-            <div className="flex-1 md:max-w-2xl">
-                <section className="max-w-xl space-y-12">{children}</section>
-            </div>
+    return (
+        <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 p-4 md:p-6">
+            <header className="flex flex-col gap-1">
+                <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+                <p className="text-sm text-muted-foreground">
+                    {t('settings.description')}
+                </p>
+            </header>
+
+            {children}
         </div>
     );
 }

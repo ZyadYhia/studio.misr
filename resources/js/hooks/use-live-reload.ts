@@ -22,7 +22,7 @@ export function liveUpdatesConfigured(): boolean {
  *
  * Joins the private channel of a data area while the page is mounted and,
  * when one of the given events arrives, reloads only the listed Inertia props
- * (a partial reload), so the server stays the single source of the data and
+ * (a partial, async reload that never cancels the user's own request), so the server stays the single source of the data and
  * permissions are checked again on every reload. The reload carries the
  * live-update marker, so a screen left open doesn't keep an idle session
  * alive. Events carry only record IDs (App\Events\LiveUpdate). Does nothing
@@ -55,7 +55,13 @@ function useLiveReloadOnEcho(
         channel,
         events,
         () => {
-            router.reload({ only, headers: { [LIVE_UPDATE_HEADER]: '1' } });
+            // Async, so it never cancels a request the user has running
+            // (TDR-018).
+            router.reload({
+                only,
+                async: true,
+                headers: { [LIVE_UPDATE_HEADER]: '1' },
+            });
         },
         [channel, events.join(','), only.join(',')],
         'private',

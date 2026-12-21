@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Status | v1.2 — business only, all questions settled (2026-12-09); D2-41 – D2-44 added 2026-12-12; D2-45 – D2-47 added and D2-12, D2-18, D2-20, D2-27, D2-28 changed 2026-12-16; all questions settled |
-| Last updated | 2026-12-16 |
+| Status | v1.2 — business only, all questions settled (2026-12-09); D2-41 – D2-44 added 2026-12-12; D2-45 – D2-47 added and D2-12, D2-18, D2-20, D2-27, D2-28 changed 2026-12-16; D2-48 added 2026-12-21; all questions settled |
+| Last updated | 2026-12-21 (D2-48, T-009) |
 | Related | 00, 01, 03 |
 
 ## 1. Purpose
@@ -61,6 +61,7 @@ Let staff (a) link the customer's entry to the camera's photo number after the s
 | D2-45 | **Sort dropdown (added 2026-12-16):** every screen that lists entries or report rows has a **sort dropdown** with two choices: **"الأحدث أولاً"** (English "Newest first") and **"الأقدم أولاً"** ("Oldest first"). The order is by the **time the data was entered** (when the entry was saved). The **default is newest first** on every screen, except the "ready for printing" list, whose default stays oldest first (D2-18). The choice applies on top of the filters and is kept while filtering and paging; opening the screen again starts from its default (the choice is not saved per user; confirmed with the user on 2026-12-16). Screens: "waiting for photo number" (D2-12), "ready for printing" (D2-18), search (D2-20), the customer names in the owner's printing report (PRD 00 D16) and the activity history (PRD 03 D3-36, ordered by when the action happened). Decided with the user on 2026-12-16. |
 | D2-46 | **Date quick picks in search (added 2026-12-16):** next to the date filter, one-click choices: **"النهاردة" (Today)**, **"امبارح" (Yesterday)**, **"آخر 24 ساعة" (Last 24 hours)** and **"آخر 7 أيام" (Last 7 days)**. "آخر 24 ساعة" means **today and yesterday** (two whole Cairo days), not the last 24 clock hours. **"آخر 7 أيام" means today and the 7 days before it** (8 Cairo days in all). Every day is a Cairo day. Decided with the user on 2026-12-16. |
 | D2-47 | **Search with a date chosen (added 2026-12-16):** when a day, a range or a quick pick is chosen, search shows **only that period** and the **"عرض الأقدم" button disappears**; it comes back when the date is cleared (D2-27). Decided with the user on 2026-12-16. |
+| D2-48 | **The first prefix (added 2026-12-21, T-009):** a new system starts with one prefix, **«IMG_»**, marked as the default, so the "at least one prefix" rule (D2-39) holds from the first day. It is created only when there are no prefixes yet, so setting the system up again never brings back a prefix the owner removed or renamed. Decided with the user on 2026-12-21. |
 
 ## 3. Open questions
 

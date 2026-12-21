@@ -5,6 +5,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\FirstAccountsSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Hash;
 
 use function Pest\Laravel\seed;
@@ -57,9 +58,13 @@ it('creates the local test accounts only in local and testing', function () {
 it('does not create the test owner in production', function () {
     app()->detectEnvironment(fn () => 'production');
 
-    seed(DatabaseSeeder::class);
+    // db:seed asks for confirmation in production; --force answers it, as a
+    // real production deploy does. Without it the prompt either fails the test
+    // (Windows) or answers "no" and seeds nothing (CI), proving nothing.
+    expect(Artisan::call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]))->toBe(0);
 
-    expect(User::query()->whereIn('username', ['test', 'test-staff', 'test-lock', 'test-admin', 'test-tablet'])->exists())->toBeFalse();
+    expect(User::query()->whereIn('username', ['zyad', 'tablet'])->count())->toBe(2)
+        ->and(User::query()->whereIn('username', ['test', 'test-staff', 'test-lock', 'test-admin', 'test-tablet'])->exists())->toBeFalse();
 });
 
 it('never changes an existing account when it runs again', function () {

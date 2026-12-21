@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-11 |
-| Last updated | 2026-12-18 (base event and live-update marker, T-007) |
+| Last updated | 2026-12-21 (prefix event and async reloads, T-009); 2026-12-18 (base event and live-update marker, T-007) |
 
 ## Context
 
@@ -29,6 +29,8 @@ Customers save their data on the tablet while staff work on the PCs. A new entry
 - **Frontend (decided with the user on 2026-12-16, T-007):** Laravel's official **`@laravel/echo-react`** package (its `useEcho` hook, latest compatible version, TDR-001), wrapped in **one project hook** that subscribes a page to a channel / event and runs the partial reload. Pages use the project hook, not `useEcho` directly.
 - **Live updates are not "use" for the 30-minute rule (decided with the user on 2026-12-16, T-007; PRD 03 D3-45):** a partial reload started by a live update is marked as such; the idle-session check still runs on it (an expired session is still logged out), but it does not refresh the last-activity time. **How it is marked (decided with the user on 2026-12-18, T-007):** the project hook sends the request header **`X-Live-Update: 1`** on its partial reloads; `ExpireIdleSessions` reads it.
 - **Base event (decided with the user on 2026-12-18, T-007):** every live-update event extends the abstract **`App\Events\LiveUpdate`**: it is broadcast immediately (`ShouldBroadcastNow`) on one private data-area channel, and its payload is **only the IDs** of the records changed (`{ ids: [...] }`). The kind of change is the event's name (`broadcastAs()`), set by each feature task.
+- **A live reload never cancels the user's own request (decided with the user on 2026-12-21, T-009):** the project hook's partial reload is an Inertia **async** visit. A normal (sync) reload interrupts the request the user has running, so a delete, add or edit sent at the moment another screen's change arrived could be dropped before it reached the server.
+- **Prefix event (decided with the user on 2026-12-21, T-009):** every prefix change (add, change, remove, mark default) sends **`App\Events\PhotoNumberPrefixesChanged`** on the `settings` channel, named **`prefixes.changed`** (pages listen for `.prefixes.changed`), with the IDs of the prefixes changed. The settings screen reloads its `prefixes` prop; the prefix dropdowns (T-010, T-011) listen for the same event.
 - **Connection shown to the user (added 2026-12-17, decided with the user, T-031; built in T-032):** the PC app-shell header shows whether the Echo connection is up (connected / not connected, reconnecting), as set in design-system.md DS-27. The «عميل» tablet doesn't show it.
 - **Broadcast immediately, no queue worker** (events are sent during the request, e.g. `ShouldBroadcastNow`). The load is small, so a queue worker isn't needed now; one can be added later without changing the events' content.
 - **Packages (decided with the user on 2026-12-16, T-007):** `laravel/reverb` on the backend; `laravel-echo` with `pusher-js` (the client protocol Echo uses to talk to Reverb) and **`@laravel/echo-react`** (Laravel's official React hooks for Echo) on the frontend. The app's own hook, `useLiveReload`, wraps `@laravel/echo-react`'s `useEcho`, which joins the channel when a page mounts and leaves it when the page unmounts.

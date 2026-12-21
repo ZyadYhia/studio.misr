@@ -41,6 +41,8 @@ describe('useLiveReload', () => {
 
         expect(reload).toHaveBeenCalledExactlyOnceWith({
             only: ['waiting', 'count'],
+            // Never cancels a request the user has running (TDR-018).
+            async: true,
             headers: { 'X-Live-Update': '1' },
         });
     });
