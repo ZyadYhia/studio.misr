@@ -37,7 +37,7 @@ export function SegmentedItem({
     return (
         <ToggleGroupItem
             className={cn(
-                'h-full shrink gap-1.5 rounded-md px-2 whitespace-nowrap text-muted-foreground group-data-[full=true]/segmented:flex-1 first:rounded-md last:rounded-md hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm',
+                'h-full min-w-fit shrink gap-1.5 rounded-md px-3 whitespace-nowrap text-muted-foreground group-data-[full=true]/segmented:flex-1 first:rounded-md last:rounded-md hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm',
                 className,
             )}
             {...props}
