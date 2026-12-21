@@ -7,6 +7,7 @@ use App\Contracts\Repositories\DatabaseSnapshotRepositoryContract;
 use App\Contracts\Repositories\PhotoNumberPrefixRepositoryContract;
 use App\Contracts\Repositories\SystemStatusRepositoryContract;
 use App\Contracts\Repositories\UserRepositoryContract;
+use App\Contracts\Services\AccountServiceContract;
 use App\Contracts\Services\ActivityLogServiceContract;
 use App\Contracts\Services\AuthenticationServiceContract;
 use App\Contracts\Services\BackupServiceContract;
@@ -17,6 +18,7 @@ use App\Repositories\DatabaseSnapshotRepository;
 use App\Repositories\PhotoNumberPrefixRepository;
 use App\Repositories\SystemStatusRepository;
 use App\Repositories\UserRepository;
+use App\Services\AccountService;
 use App\Services\ActivityLogService;
 use App\Services\AuthenticationService;
 use App\Services\BackupService;
@@ -35,6 +37,7 @@ class ServiceLayerServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         // Services
+        AccountServiceContract::class => AccountService::class,
         ActivityLogServiceContract::class => ActivityLogService::class,
         AuthenticationServiceContract::class => AuthenticationService::class,
         BackupServiceContract::class => BackupService::class,

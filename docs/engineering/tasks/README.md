@@ -42,7 +42,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-005](T-005-ui-foundation.md) | UI foundation: design tokens, fonts, RTL/LTR, light/dark, translations | T-001 | Done |
 | [T-006](T-006-authentication.md) | Authentication: PIN / password login, sessions per role, lockout, starter-kit auth removed | T-004, T-005 | Done |
 | [T-007](T-007-realtime-foundation.md) | Real-time foundation: Reverb + Echo, private channels, safe broadcasting | T-004, T-006 | Done |
-| [T-008](T-008-accounts-management.md) | Accounts management: create / disable / re-enable other accounts, reset PINs | T-006, T-007 | To do |
+| [T-008](T-008-accounts-management.md) | Accounts management: create / disable / re-enable other accounts, reset PINs | T-006, T-007 | Done |
 | [T-009](T-009-settings-photo-number-prefixes.md) | Settings: photo number prefixes, one default | T-004, T-007 | Done |
 | [T-010](T-010-customer-entry-form.md) | Customer entry form (tablet and staff PC) | T-005, T-006, T-007, T-009 | To do |
 | [T-011](T-011-waiting-list-add-photo-numbers.md) | "Waiting for photo number" list and adding photo numbers | T-007, T-009, T-010 | To do |
