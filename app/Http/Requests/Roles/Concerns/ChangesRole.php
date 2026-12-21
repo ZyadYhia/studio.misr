@@ -32,7 +32,7 @@ trait ChangesRole
 
     protected function roleIsBuiltIn(): bool
     {
-        return BuiltInRole::tryFrom($this->role()->name) !== null;
+        return BuiltInRole::isBuiltInName($this->role()->name);
     }
 
     /**
@@ -40,6 +40,6 @@ trait ChangesRole
      */
     protected function roleIsFixed(): bool
     {
-        return in_array(BuiltInRole::tryFrom($this->role()->name), [BuiltInRole::SuperAdmin, BuiltInRole::Client], true);
+        return BuiltInRole::isFixedName($this->role()->name);
     }
 }

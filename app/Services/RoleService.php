@@ -45,8 +45,8 @@ class RoleService implements RoleServiceContract
             ->map(fn (Role $role): RoleData => new RoleData(
                 id: self::id($role),
                 name: $role->name,
-                builtIn: self::isBuiltIn($role),
-                fixed: self::isFixed($role),
+                builtIn: BuiltInRole::isBuiltInName($role->name),
+                fixed: BuiltInRole::isFixedName($role->name),
                 accountsCount: self::accountsCount($role),
                 permissions: $this->permissionNames($role),
             ))
@@ -78,7 +78,7 @@ class RoleService implements RoleServiceContract
         $this->transaction(function () use ($data): void {
             $role = $this->roles->find($data->roleId);
 
-            if (self::isFixed($role)) {
+            if (BuiltInRole::isFixedName($role->name)) {
                 throw new LogicException("The [{$role->name}] role's permissions can't be changed.");
             }
 
@@ -152,7 +152,7 @@ class RoleService implements RoleServiceContract
     {
         $role = $this->roles->find($roleId);
 
-        if (self::isBuiltIn($role)) {
+        if (BuiltInRole::isBuiltInName($role->name)) {
             throw new LogicException("The built-in [{$role->name}] role can't be renamed or removed.");
         }
 
@@ -197,15 +197,5 @@ class RoleService implements RoleServiceContract
     private static function builtInNames(): array
     {
         return array_map(fn (BuiltInRole $role): string => $role->value, BuiltInRole::cases());
-    }
-
-    private static function isBuiltIn(Role $role): bool
-    {
-        return BuiltInRole::tryFrom($role->name) !== null;
-    }
-
-    private static function isFixed(Role $role): bool
-    {
-        return in_array(BuiltInRole::tryFrom($role->name), [BuiltInRole::SuperAdmin, BuiltInRole::Client], true);
     }
 }
