@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-004, T-006, T-007 |
 | Related | T-004 (`ActivityLogService`), T-006, T-008 – T-014, T-018, T-024, T-025 (write the log rows) |
@@ -52,7 +52,7 @@ None. Reads `activity_log` (schema.md).
    - **old and new values** for changes, field by field.
 4. **Readable actions** (TDR-013): log rows store a stable action key; the screen shows its translation from the Laravel lang files (`lang/ar/activity.php`, `lang/en/activity.php`). Field names in old / new values are translated the same way. Caption values (names, extra info) are shown as stored, not translated.
 5. **Order, filters and paging** (D3-36): newest first by default; **added 2026-12-16 (D2-45):** a sort dropdown (DS-24) "الأحدث أولاً" / "الأقدم أولاً" by when the action happened (`activity_log.created_at`), kept with the filters while paging, newest first again when the screen is opened; **50 rows per page** with next / previous. Filters: **user**, **action type**, **date or date range** (Cairo days, converted to UTC for the query), **photo number** (rows whose subject is an entry with a photo number containing what was typed). Filters combine and are kept while paging.
-5b. **History of one entry** (D3-36): a "history" link on each entry in search results (T-013) and on the edit screen (T-014), shown only to users with "View edit history", opens this screen filtered to that entry.
+5b. **History of one entry** (D3-36): a "history" link on each entry in search results (T-013) and on the edit screen (T-014), shown only to users with "View edit history", opens this screen filtered to that entry. **Changed (2026-12-21, decided with the user while building):** T-013 and T-014 are not built yet, so this task builds the filtered screen (`/activity?entry={id}`, with the design's «سجل عميل واحد» chip and its remove button) and T-013 / T-014 add the links.
 6. **Layers** (architecture.md §6): Form Request → controller → `ActivityHistoryServiceContract` → service → `ActivityLogRepositoryContract` → repository (the only reader of `activity_log`); rows go to the page as output DTOs with generated TypeScript types. `ActivityLogService` stays the only writer (T-004).
 7. **Live updates** (TDR-018): when a new log row is committed, an open history screen refreshes (partial Inertia reload through the T-007 hook). Broadcasting follows the shared after-commit, catch-and-log mechanism.
 8. **Navigation:** the history link appears only for users with the permission (the UI hides it; the server still checks).
@@ -71,21 +71,30 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 - **Filters** (open question 2): user, action type, date or date range (Cairo days), photo number. Recorded in PRD 03 D3-36.
 - **History of one entry** (open question 3): yes — a "history" link on the entry (search results and edit screen), shown only with "View edit history", opens the history filtered to that entry. Recorded in PRD 03 D3-36.
 
+**Decided while building (2026-12-21, with the user):**
+- The per-entry links move to T-013 and T-014 (not built yet); this task builds the `?entry=` filter and its chip (step 5b).
+- The action-type filter lists the design's 12 groups; «تسجيل الدخول» widens to «تسجيل الدخول والخروج» and «إنشاء حساب» to «الحسابات»; the six entry groups are listed now and filled by T-010, T-011, T-014, T-025. Recorded in PRD 03 D3-51, TDR-011, DS-33.
+- The owner sees super admin rows; the user filter lists every account (active or disabled) and «النظام», super admin accounts for the super admin only. Recorded in PRD 03 D3-52.
+- The screen opens on all dates; the time shows «النهاردة» or the date; the device column is the account's username with the IP; the subject follows its type; fixed values are translated, free text shown as stored. Recorded in PRD 03 D3-53.
+- The names of actions and fields the design doesn't name (e.g. «إيقاف حساب», «تعديل بادئة», «موقوف لحد») were approved as written in `lang/{ar,en}/activity.php`; the lock's end is shown in Cairo time; an empty result shows one muted line and «عرض 0 من 0». Recorded in PRD 03 D3-53.
+- The Playwright flow uses actions that exist now (the owner disables an account and sees «نشط» → «موقوف»; a staff login appears live; staff gets 403), since entry editing comes with T-014, which adds its flow to `tests/e2e/activity.spec.ts`.
+- `composer types:check` runs Larastan with `--memory-limit=1G`: its parallel workers outgrew PHP's 128 MB limit with this task's files. Recorded in TDR-015.
+
 ## Open questions (answer before starting)
 
 None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 
-- [ ] Only owner and super admin can open the history or receive its updates — tested.
-- [ ] Every row shows the action, who, role, Cairo time, account / device, IP, user agent and old / new values where relevant — tested.
-- [ ] Actions and field names are translated in Arabic and English; RTL / LTR correct.
-- [ ] No way to edit or delete a log row exists.
-- [ ] The screen updates live on new actions — tested.
-- [ ] Sort dropdown switches newest / oldest first, kept while paging — tested.
-- [ ] Newest first by default, 50 rows per page; filters by user, action type, date / range and photo number work alone and combined — tested.
-- [ ] The per-entry "history" link shows only that entry's rows and only to users with the permission — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Only owner and super admin can open the history or receive its updates — tested. *Proof:* tests/Feature/ActivityLog/ActivityHistoryTest.php (opens for owner and super admin, 403 for staff, customer and guest redirects); tests/Feature/Broadcasting/ChannelAuthorizationTest.php (history channel); tests/e2e/activity.spec.ts (staff can not open the history).
+- [x] Every row shows the action, who, role, Cairo time, account / device, IP, user agent and old / new values where relevant — tested. *Proof:* tests/Feature/ActivityLog/ActivityHistoryTest.php (row fields and Cairo time, earlier day, entry subject, subject labels, lock end in Cairo time); resources/js/pages/activity/__tests__/index.test.tsx (details with old and new values); tests/e2e/activity.spec.ts (نشط → موقوف).
+- [x] Actions and field names are translated in Arabic and English; RTL / LTR correct. *Proof:* resources/js/pages/activity/__tests__/index.test.tsx (row in Arabic RTL, row in English LTR, translated fixed values); lang/ar/activity.php, lang/en/activity.php; checked in the browser in both languages.
+- [x] No way to edit or delete a log row exists. *Proof:* tests/Feature/ActivityLog/ActivityHistoryTest.php (has no route that changes or removes a row); the screen has no edit or delete control.
+- [x] The screen updates live on new actions — tested. *Proof:* tests/Feature/ActivityLog/ActivityHistoryTest.php (broadcast after commit, none on rollback); resources/js/pages/activity/__tests__/index.test.tsx (reloads its rows on new history rows); tests/e2e/activity.spec.ts (an open history shows a new action live).
+- [x] Sort dropdown switches newest / oldest first, kept while paging — tested. *Proof:* tests/Feature/ActivityLog/ActivityHistoryTest.php (newest first by default, 50 a page, sort switches it; combines filters and keeps them while paging); resources/js/pages/activity/__tests__/index.test.tsx (pages forward keeping the filters).
+- [x] Newest first by default, 50 rows per page; filters by user, action type, date / range and photo number work alone and combined — tested. *Proof:* tests/Feature/ActivityLog/ActivityHistoryTest.php (default order and page size; filters by user / system, group, day or range, photo number; combined; invalid filters refused).
+- [x] The per-entry "history" link shows only that entry's rows and only to users with the permission — tested. *Proof:* tests/Feature/ActivityLog/ActivityHistoryTest.php (shows one entry's history from the per-entry link; staff are refused the screen); resources/js/pages/activity/__tests__/index.test.tsx (one-entry chip and its removal). The link itself is placed on the search and edit screens in T-013 and T-014 (decided while building, 2026-12-21).
+- [x] Definition of Done (tasks/README.md) met. *Proof:* composer check, npm run build and npm run test:e2e all pass (2026-12-21); every design state checked.
 
 ## Change log
 

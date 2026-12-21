@@ -5,16 +5,22 @@ namespace App\Services;
 use App\Contracts\Repositories\ActivityLogRepositoryContract;
 use App\Contracts\Services\ActivityLogServiceContract;
 use App\DataTransferObjects\Input\ActivityData;
+use App\Events\ActivityLog\ActivityRecorded;
 use App\Models\User;
+use App\Services\Concerns\RunsInTransactions;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Http\Request;
 
 /**
  * Records who did what, with their role, account, device (IP and user agent)
  * and the old / new values (TDR-011). The time is the row's `created_at` (UTC).
+ * Once the row is committed, open history screens are told to reload
+ * (TDR-018 `history` channel, T-016).
  */
 class ActivityLogService implements ActivityLogServiceContract
 {
+    use RunsInTransactions;
+
     public function __construct(
         private readonly ActivityLogRepositoryContract $activities,
         private readonly Request $request,
@@ -25,7 +31,7 @@ class ActivityLogService implements ActivityLogServiceContract
     {
         $causer = $activity->causer ?? $this->currentUser();
 
-        $this->activities->create(
+        $row = $this->activities->create(
             action: $activity->action,
             causer: $causer,
             subject: $activity->subject,
@@ -38,6 +44,8 @@ class ActivityLogService implements ActivityLogServiceContract
             old: $activity->old,
             new: $activity->new,
         );
+
+        $this->broadcastAfterCommit(new ActivityRecorded($row->id));
     }
 
     private function currentUser(): ?User

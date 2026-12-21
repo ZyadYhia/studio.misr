@@ -55,6 +55,8 @@ None. Writes `entries.print_status`, `entries.version` and `print_events` (schem
 9. **Live updates** (TDR-018): broadcast on the entries channel after commit, so the ready list, search results and the report update on every allowed screen.
 10. Tests: Pest for toggling both ways, a `print_events` row on every change (reprints counted), stale-version refusal, permissions ("عميل" refused), activity rows, broadcasts, and the D2-42 rule (incomplete entry refused, set back always allowed); Vitest for the status control and the badge.
 
+**Added (2026-12-21, T-016):** the action keys this task records get translations in `lang/ar/activity.php` / `lang/en/activity.php` and are put in their groups (PRD 03 D3-51; `App\Enums\ActivityGroup`, built in T-016): marked printed in «تمت الطباعة» / "Marked printed", set back in «رجوع لـ «لم تُطبع»» / "Set back to not printed".
+
 ## Decisions taken while planning
 
 Open questions answered with the user on 2026-12-12 and recorded in the specs:

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Enums\Role;
 use App\Models\User;
+use App\Policies\ActivityPolicy;
 use Carbon\CarbonImmutable;
 use Google\Client as GoogleClient;
 use Google\Service\Drive;
@@ -17,6 +18,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use League\Flysystem\Filesystem;
 use Masbug\Flysystem\GoogleDriveAdapter;
+use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -66,6 +68,9 @@ class AppServiceProvider extends ServiceProvider
     protected function configureAuthorization(): void
     {
         Gate::before(fn (User $user): ?bool => $user->hasRole(Role::SuperAdmin) ? true : null);
+
+        // Activity is the package's model, so its policy is named here (T-016).
+        Gate::policy(Activity::class, ActivityPolicy::class);
     }
 
     /**

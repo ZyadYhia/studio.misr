@@ -15,6 +15,55 @@ loginMethod: App.Enums.LoginMethod,
 isActive: boolean,
 isLocked: boolean,
 };
+export type ActivityChangeData = {
+field: string,
+old: string | null,
+new: string | null,
+};
+export type ActivityEntryData = {
+id: number,
+name: string,
+photoNumbers: string[],
+};
+export type ActivityFiltersData = {
+user: string | null,
+group: App.Enums.ActivityGroup | null,
+from: string | null,
+to: string | null,
+photoNumber: string | null,
+entry: number | null,
+sort: App.Enums.SortOrder,
+};
+export type ActivityPageData = {
+rows: App.DataTransferObjects.Output.ActivityRowData[],
+page: number,
+from: number,
+to: number,
+total: number,
+hasPrevious: boolean,
+hasNext: boolean,
+};
+export type ActivityRowData = {
+id: number,
+action: string,
+group: App.Enums.ActivityGroup | null,
+date: string,
+time: string,
+isToday: boolean,
+userName: string | null,
+role: string | null,
+account: string | null,
+ip: string | null,
+userAgent: string | null,
+subjectName: string | null,
+subjectLabel: App.Enums.ActivitySubjectLabel | null,
+photoNumbers: string[],
+changes: App.DataTransferObjects.Output.ActivityChangeData[],
+};
+export type ActivityUserData = {
+id: number,
+name: string,
+};
 export type BackupResultData = {
 status: App.Enums.BackupStatus,
 at: string,
@@ -38,6 +87,8 @@ isDefault: boolean,
 }
 }
 namespace Enums {
+export type ActivityGroup = 'entry_created' | 'photo_number_added' | 'photo_number_corrected' | 'entry_edited' | 'marked_printed' | 'set_not_printed' | 'settings_changed' | 'log_in_and_out' | 'failed_login' | 'account_locked' | 'backup_failed' | 'accounts';
+export type ActivitySubjectLabel = 'photo_number_prefixes' | 'google_drive_upload' | 'backup_copy';
 export type BackupStatus = 'success' | 'failed';
 export type BroadcastChannel = 'entries' | 'accounts' | 'settings' | 'backup-status' | 'history' | 'roles';
 export type Locale = 'ar' | 'en';
@@ -47,6 +98,7 @@ export type PrintAction = 'printed' | 'unprinted';
 export type PrintStatus = 'not_printed' | 'printed';
 export type Role = 'super_admin' | 'studio_owner' | 'staff' | 'client';
 export type Screen = 'entries.create' | 'entries.waiting' | 'entries.ready' | 'search.index' | 'reports.printing' | 'activity.index' | 'photo-number-prefixes.index' | 'accounts.index' | 'roles.index';
+export type SortOrder = 'newest' | 'oldest';
 export type Theme = 'light' | 'dark';
 }
 }
