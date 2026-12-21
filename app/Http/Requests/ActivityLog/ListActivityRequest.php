@@ -4,6 +4,7 @@ namespace App\Http\Requests\ActivityLog;
 
 use App\DataTransferObjects\Input\ActivityFilterData;
 use App\DataTransferObjects\Output\ActivityFiltersData;
+use App\Enums\ActivityFilterError;
 use App\Enums\ActivityGroup;
 use App\Enums\Role;
 use App\Enums\SortOrder;
@@ -31,22 +32,27 @@ class ListActivityRequest extends FormRequest
         return $this->user()?->can('viewAny', Activity::class) ?? false;
     }
 
+    /** What was wrong with the filters, if anything (PRD 03 D3-54). */
+    private ?ActivityFilterError $filterError = null;
+
+    /** The days of a backwards range, shown back in the date fields. */
+    private ?string $typedFrom = null;
+
+    private ?string $typedTo = null;
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        return [
-            ...$this->filterRules(),
-            'to' => [...$this->filterRules()['to'], 'after_or_equal:from'],
-        ];
+        return $this->filterRules();
     }
 
     /**
-     * The history never refuses its filters (PRD 03 D3-54): a filter value
-     * that isn't valid is dropped, as if it wasn't set, and a "From" day
-     * after the "To" day is swapped. A refused GET would send the page back
-     * with its old rows and no message, since the design has no error state.
+     * An invalid filter is left out of the search and reported, never
+     * refused (PRD 03 D3-54): a refused GET would send the page back with
+     * its old rows. A "From" day after the "To" day leaves both dates out;
+     * a page below 1 just opens page 1.
      */
     protected function prepareForValidation(): void
     {
@@ -55,6 +61,10 @@ class ListActivityRequest extends FormRequest
         foreach ($this->filterRules() as $key => $rules) {
             if ($this->filled($key) && Validator::make($this->only($key), [$key => $rules])->fails()) {
                 $dropped[$key] = null;
+
+                if ($key !== 'page') {
+                    $this->filterError = ActivityFilterError::Invalid;
+                }
             }
         }
 
@@ -65,13 +75,16 @@ class ListActivityRequest extends FormRequest
 
         // Both are Y-m-d here, so comparing the text compares the days.
         if ($from !== null && $to !== null && $from > $to) {
-            $this->merge(['from' => $to, 'to' => $from]);
+            $this->typedFrom = $from;
+            $this->typedTo = $to;
+            $this->filterError = ActivityFilterError::Range;
+            $this->merge(['from' => null, 'to' => null]);
         }
     }
 
     /**
-     * Each filter's own rules, checked one by one so a bad value only drops
-     * that filter (D3-54).
+     * Each filter's own rules, checked one by one so a bad value only leaves
+     * that filter out (D3-54).
      *
      * @return array<string, list<ValidationRule|string>>
      */
@@ -106,17 +119,22 @@ class ListActivityRequest extends FormRequest
         );
     }
 
-    /** The filters as the page shows them, from the data toData() gave. */
+    /**
+     * The filters as the page shows them, from the data toData() gave, with
+     * what was wrong with them (D3-54). A backwards range is shown as typed,
+     * though it isn't searched.
+     */
     public function filters(ActivityFilterData $data): ActivityFiltersData
     {
         return new ActivityFiltersData(
             user: $this->filled('user') ? $this->string('user')->toString() : null,
             group: $data->group,
-            from: $data->from?->toDateString(),
-            to: $data->to?->toDateString(),
+            from: $this->typedFrom ?? $data->from?->toDateString(),
+            to: $this->typedTo ?? $data->to?->toDateString(),
             photoNumber: $data->photoNumber,
             entry: $data->entryId,
             sort: $data->sort,
+            error: $this->filterError,
         );
     }
 

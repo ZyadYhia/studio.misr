@@ -79,7 +79,7 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 - The names of actions and fields the design doesn't name (e.g. «إيقاف حساب», «تعديل بادئة», «موقوف لحد») were approved as written in `lang/{ar,en}/activity.php`; the lock's end is shown in Cairo time; an empty result shows one muted line and «عرض 0 من 0». Recorded in PRD 03 D3-53.
 - The Playwright flow uses actions that exist now (the owner disables an account and sees «نشط» → «موقوف»; a staff login appears live; staff gets 403), since entry editing comes with T-014, which adds its flow to `tests/e2e/activity.spec.ts`.
 - `composer types:check` runs Larastan with `--memory-limit=1G`: its parallel workers outgrew PHP's 128 MB limit with this task's files. Recorded in TDR-015.
-- **PR #25 review:** an invalid filter is never refused: a "From" later than "To" is swapped, any other invalid value is ignored (PRD 03 D3-54). The Reverb broadcaster gives up after 2 seconds, and the history waits 1 second after the last event before it reloads (TDR-018).
+- **PR #25 review:** ~~an invalid filter is never refused: a "From" later than "To" is swapped, any other invalid value is ignored~~ **changed 2026-12-22:** an invalid filter is left out of the search and one error line says so, the rows for the other filters still show (PRD 03 D3-54). The Reverb broadcaster gives up after 2 seconds, and the history waits 1 second after the last event before it reloads (TDR-018).
 
 ## Open questions (answer before starting)
 

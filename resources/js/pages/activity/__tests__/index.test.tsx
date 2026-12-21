@@ -61,6 +61,7 @@ const filters: Filters = {
     photoNumber: null,
     entry: null,
     sort: 'newest',
+    error: null,
 };
 
 function renderHistory(rows: Row[], extra: Partial<Page> = {}) {
@@ -238,6 +239,48 @@ describe('ActivityHistory', () => {
             {},
             expect.objectContaining({ preserveState: true }),
         );
+    });
+
+    it('says what was left out of the search, and nothing when the filters are fine (D3-54)', () => {
+        const props = {
+            activities: page([row()]),
+            users: [],
+            entry: null,
+        };
+        const { rerender } = render(
+            <ActivityHistory
+                {...props}
+                filters={{
+                    ...filters,
+                    from: '2026-12-18',
+                    to: '2026-12-16',
+                    error: 'range',
+                }}
+            />,
+        );
+
+        expect(screen.getByTestId('filter-error')).toHaveTextContent(
+            'تاريخ (من) لازم يكون قبل (إلى) أو نفس اليوم.',
+        );
+        // The days stay as typed.
+        expect(screen.getByTestId('filter-from')).toHaveValue('2026-12-18');
+        expect(screen.getByTestId('filter-to')).toHaveValue('2026-12-16');
+
+        showLanguage('en');
+        rerender(
+            <ActivityHistory
+                {...props}
+                filters={{ ...filters, error: 'invalid' }}
+            />,
+        );
+
+        expect(screen.getByTestId('filter-error')).toHaveTextContent(
+            "A filter wasn't valid and was left out.",
+        );
+
+        rerender(<ActivityHistory {...props} filters={filters} />);
+
+        expect(screen.queryByTestId('filter-error')).toBeNull();
     });
 
     it('shows the one-entry chip and removes it', () => {

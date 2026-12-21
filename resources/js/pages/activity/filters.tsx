@@ -1,6 +1,7 @@
 import { ArrowDownUp, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -234,6 +235,17 @@ export function ActivityFiltersCard({
                     {t('activity.filters.date_hint')}
                 </span>
             </div>
+            {/* What was left out of the search (PRD 03 D3-54): a backwards
+                range under the dates, anything else under the filters. */}
+            <InputError
+                role="alert"
+                message={
+                    filters.error === null
+                        ? undefined
+                        : t(`activity.filters.errors.${filters.error}`)
+                }
+                data-test="filter-error"
+            />
             {entry !== null && (
                 <div
                     className="flex flex-wrap items-center gap-2"

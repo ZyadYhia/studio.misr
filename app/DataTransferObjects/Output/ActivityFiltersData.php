@@ -2,6 +2,7 @@
 
 namespace App\DataTransferObjects\Output;
 
+use App\Enums\ActivityFilterError;
 use App\Enums\ActivityGroup;
 use App\Enums\SortOrder;
 use Spatie\LaravelData\Data;
@@ -18,6 +19,7 @@ class ActivityFiltersData extends Data
      * @param  string|null  $user  An account id, `system`, or null for everyone.
      * @param  string|null  $from  YYYY-MM-DD (Cairo day).
      * @param  string|null  $to  YYYY-MM-DD (Cairo day).
+     * @param  ActivityFilterError|null  $error  What was left out of the search, if anything (PRD 03 D3-54).
      */
     public function __construct(
         public ?string $user,
@@ -27,5 +29,6 @@ class ActivityFiltersData extends Data
         public ?string $photoNumber,
         public ?int $entry,
         public SortOrder $sort,
+        public ?ActivityFilterError $error,
     ) {}
 }

@@ -22,6 +22,10 @@ return [
         'date_hint' => 'One day or a range (Cairo time).',
         'entry' => 'History of one entry:',
         'remove_entry' => 'Remove filter',
+        'errors' => [
+            'range' => "'From' must be on or before 'To'.",
+            'invalid' => "A filter wasn't valid and was left out.",
+        ],
     ],
     'columns' => [
         'when' => 'Time',

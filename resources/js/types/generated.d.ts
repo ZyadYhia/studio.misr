@@ -33,6 +33,7 @@ to: string | null,
 photoNumber: string | null,
 entry: number | null,
 sort: App.Enums.SortOrder,
+error: App.Enums.ActivityFilterError | null,
 };
 export type ActivityPageData = {
 rows: App.DataTransferObjects.Output.ActivityRowData[],
@@ -87,6 +88,7 @@ isDefault: boolean,
 }
 }
 namespace Enums {
+export type ActivityFilterError = 'range' | 'invalid';
 export type ActivityGroup = 'entry_created' | 'photo_number_added' | 'photo_number_corrected' | 'entry_edited' | 'marked_printed' | 'set_not_printed' | 'settings_changed' | 'log_in_and_out' | 'failed_login' | 'account_locked' | 'backup_failed' | 'accounts';
 export type ActivitySubjectLabel = 'photo_number_prefixes' | 'google_drive_upload' | 'backup_copy';
 export type BackupStatus = 'success' | 'failed';

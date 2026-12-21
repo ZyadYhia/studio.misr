@@ -374,10 +374,11 @@ describe('filters', function () {
                 'photoNumber' => null,
                 'entry' => null,
                 'sort' => 'oldest',
+                'error' => null,
             ]));
     });
 
-    it('ignores a filter that is not valid and keeps the others (D3-54)', function (array $query, string $key, mixed $shown) {
+    it('leaves out a filter that is not valid, says so, and keeps the others (D3-54)', function (array $query, string $key, mixed $shown) {
         $owner = historyUser(Role::StudioOwner);
         logAction('auth.logged_in', $owner);
 
@@ -387,6 +388,7 @@ describe('filters', function () {
             ->assertSessionHasNoErrors()
             ->assertInertia(fn (Assert $page) => $page
                 ->where("filters.{$key}", $shown)
+                ->where('filters.error', 'invalid')
                 ->where('filters.group', 'log_in_and_out')
                 ->where('activities.total', 1));
     })->with([
@@ -398,7 +400,7 @@ describe('filters', function () {
         'photo number not text' => [['photo_number' => ['IMG']], 'photoNumber', null],
     ]);
 
-    it('ignores an unknown action type and a page below 1 (D3-54)', function () {
+    it('leaves out an unknown action type with a message, and opens page 1 for a page below 1 (D3-54)', function () {
         $owner = historyUser(Role::StudioOwner);
         logAction('auth.logged_in', $owner);
 
@@ -407,11 +409,24 @@ describe('filters', function () {
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('filters.group', null)
+                ->where('filters.error', 'invalid')
                 ->where('activities.page', 1)
                 ->where('activities.total', 1));
     });
 
-    it('swaps a "From" day that comes after the "To" day (D3-54)', function () {
+    it('opens page 1 without a message for a page below 1 (D3-54)', function () {
+        $owner = historyUser(Role::StudioOwner);
+        logAction('auth.logged_in', $owner);
+
+        actingAs($owner)
+            ->get(route(Screen::ActivityHistory->value, ['page' => '-3']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.error', null)
+                ->where('activities.page', 1));
+    });
+
+    it('leaves out a "From" day after the "To" day, keeps it as typed and says so (D3-54)', function () {
         $owner = historyUser(Role::StudioOwner);
 
         travelTo(CarbonImmutable::parse('2026-12-17 10:00:00', 'UTC'));
@@ -420,13 +435,16 @@ describe('filters', function () {
         logAction('auth.logged_out', $owner);
 
         actingAs($owner)
-            ->get(route(Screen::ActivityHistory->value, ['from' => '2026-12-18', 'to' => '2026-12-16']))
+            ->get(route(Screen::ActivityHistory->value, ['from' => '2026-12-18', 'to' => '2026-12-16', 'group' => 'log_in_and_out']))
             ->assertOk()
+            ->assertSessionHasNoErrors()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('filters.from', '2026-12-16')
-                ->where('filters.to', '2026-12-18')
-                ->where('activities.total', 1)
-                ->where('activities.rows.0.action', 'auth.logged_in'));
+                ->where('filters.from', '2026-12-18')
+                ->where('filters.to', '2026-12-16')
+                ->where('filters.error', 'range')
+                ->where('filters.group', 'log_in_and_out')
+                // Both days are left out: every row of the other filters.
+                ->where('activities.total', 2));
     });
 });
 
