@@ -1,0 +1,133 @@
+<?php
+
+// The activity history screen (PRD 03 D3-23, D3-24, D3-36, D3-51 – D3-53;
+// design: Activity artboard, T-016; TDR-013). A new action key gets its name
+// under `actions` and its group in App\Enums\ActivityGroup (TDR-011).
+return [
+    'title' => 'سجل النشاط',
+    'subtitle' => 'كل إجراء في النظام: مين عمله، إمتى، من أي جهاز، والقيمة القديمة والجديدة. للقراءة بس، ويتحدث تلقائيًا.',
+    'filters' => [
+        'user' => 'المستخدم',
+        'everyone' => 'الكل',
+        'system' => 'النظام',
+        'group' => 'نوع الإجراء',
+        'any_group' => 'كل الإجراءات',
+        'photo_number' => 'رقم الصورة',
+        'optional' => 'اختياري',
+        'sort' => 'الترتيب',
+        'newest' => 'الأحدث أولاً',
+        'oldest' => 'الأقدم أولاً',
+        'from' => 'من',
+        'to' => 'إلى',
+        'date_hint' => 'يوم واحد أو فترة (بتوقيت القاهرة).',
+        'entry' => 'سجل عميل واحد:',
+        'remove_entry' => 'إزالة الفلتر',
+        'errors' => [
+            'range' => 'تاريخ (من) لازم يكون قبل (إلى) أو نفس اليوم.',
+            'invalid' => 'فيه فلتر مش صحيح، اتشال من البحث.',
+        ],
+    ],
+    'columns' => [
+        'when' => 'الوقت',
+        'who' => 'المستخدم',
+        'action' => 'الإجراء',
+        'subject' => 'على',
+        'device' => 'الجهاز',
+    ],
+    'details' => [
+        'button' => 'التفاصيل',
+        'close' => 'إغلاق',
+        'changes' => 'التغييرات',
+        'no_changes' => 'مفيش قيم اتغيرت في الإجراء ده.',
+        'account' => 'الحساب',
+        'device' => 'الجهاز',
+        'ip' => 'IP',
+        'browser' => 'المتصفح',
+        'at' => 'التاريخ والوقت',
+    ],
+    'today' => 'النهاردة',
+    'system' => 'النظام',
+    'automatic' => 'تلقائي',
+    'empty' => 'مفيش نشاط بالفلاتر دي.',
+    'paging' => [
+        'none' => 'عرض 0 من 0',
+        'showing' => 'عرض :from–:to من :total',
+        'previous' => 'السابق',
+        'next' => 'التالي',
+    ],
+    'groups' => [
+        'entry_created' => 'إدخال عميل',
+        'photo_number_added' => 'إضافة رقم صورة',
+        'photo_number_corrected' => 'تصحيح رقم صورة',
+        'entry_edited' => 'تعديل بيانات',
+        'marked_printed' => 'تمت الطباعة',
+        'set_not_printed' => 'رجوع لـ «لم تُطبع»',
+        'settings_changed' => 'تغيير الإعدادات',
+        'log_in_and_out' => 'تسجيل الدخول والخروج',
+        'failed_login' => 'دخول خاطئ',
+        'account_locked' => 'إيقاف مؤقت للحساب',
+        'backup_failed' => 'فشل النسخ الاحتياطي',
+        'accounts' => 'الحسابات',
+    ],
+    'actions' => [
+        'auth' => [
+            'logged_in' => 'تسجيل الدخول',
+            'logged_out' => 'تسجيل الخروج',
+            'login_failed' => 'دخول خاطئ',
+            'locked' => 'إيقاف مؤقت للحساب',
+            'login_reset' => 'إعادة تعيين الدخول',
+        ],
+        'account' => [
+            'created' => 'إنشاء حساب',
+            'disabled' => 'إيقاف حساب',
+            'enabled' => 'إعادة تفعيل حساب',
+        ],
+        'photo_number_prefix' => [
+            'created' => 'إضافة بادئة',
+            'updated' => 'تعديل بادئة',
+            'deleted' => 'حذف بادئة',
+            'default_set' => 'تغيير البادئة الافتراضية',
+        ],
+        'backup' => [
+            'failed' => 'فشل النسخ الاحتياطي',
+            'upload_failed' => 'فشل رفع النسخة الاحتياطية',
+        ],
+    ],
+    'subjects' => [
+        'photo_number_prefixes' => 'بادئات رقم الصورة',
+        'google_drive_upload' => 'الرفع إلى Google Drive',
+        'backup_copy' => 'النسخة الاحتياطية',
+    ],
+    'fields' => [
+        'name' => 'الاسم',
+        'username' => 'اسم المستخدم',
+        'role' => 'الدور',
+        'method' => 'طريقة الدخول',
+        'is_active' => 'الحالة',
+        'value' => 'البادئة',
+        'is_default' => 'بادئة افتراضية',
+        'default' => 'البادئة الافتراضية',
+        'reason' => 'السبب',
+        'locked_until' => 'موقوف لحد',
+        'error' => 'الخطأ',
+    ],
+    'values' => [
+        'method' => [
+            'pin' => 'رقم سري',
+            'password' => 'كلمة مرور',
+        ],
+        'is_active' => [
+            'true' => 'نشط',
+            'false' => 'موقوف',
+        ],
+        'is_default' => [
+            'true' => 'أيوه',
+            'false' => 'لأ',
+        ],
+        'reason' => [
+            'unknown_username' => 'اسم مش موجود',
+            'wrong_secret' => 'رقم سري غلط',
+            'disabled' => 'حساب موقوف',
+        ],
+    ],
+];

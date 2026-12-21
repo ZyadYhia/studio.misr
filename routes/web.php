@@ -2,6 +2,7 @@
 
 use App\Enums\Screen;
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PreferenceController;
 use App\Models\User;
@@ -34,6 +35,10 @@ Route::middleware(['auth'])->group(function () {
         ->whereNumber('account')
         ->name('accounts.login.reset');
 
+    // The activity history (PRD 03 D3-23, D3-36, T-016). Read only: rows are
+    // never changed or removed, so this is its only route (TDR-010).
+    Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
+
     // Screens not built yet: their URL, name and permission are fixed here
     // with a placeholder page; each feature task replaces the placeholder
     // and keeps the URL and name (architecture.md §4 "Screen URLs", T-021).
@@ -48,7 +53,6 @@ Route::middleware(['auth'])->group(function () {
     $placeholder('entries/ready', Screen::ReadyForPrinting);
     $placeholder('search', Screen::Search);
     $placeholder('reports/printing', Screen::PrintingReport);
-    $placeholder('activity', Screen::ActivityHistory);
     $placeholder('roles', Screen::RolesAndPermissions);
 });
 

@@ -3,6 +3,7 @@
 use App\Contracts\Repositories\ActivityLogRepositoryContract;
 use App\Providers\ServiceLayerServiceProvider;
 use App\Repositories\ActivityLogRepository;
+use App\Services\ActivityHistoryService;
 use App\Services\ActivityLogService;
 
 /*
@@ -63,9 +64,11 @@ it('output DTOs are laravel-data objects', function () {
         ->toExtend('Spatie\LaravelData\Data');
 });
 
-it('only ActivityLogService uses the activity log storage', function () {
+// ActivityLogService writes the rows, ActivityHistoryService reads them for
+// the history screen (architecture.md §5, T-016).
+it('only the activity log and history services use the activity log storage', function () {
     expect(ActivityLogRepositoryContract::class)
-        ->toOnlyBeUsedIn([ActivityLogService::class, ActivityLogRepository::class, ServiceLayerServiceProvider::class]);
+        ->toOnlyBeUsedIn([ActivityLogService::class, ActivityHistoryService::class, ActivityLogRepository::class, ServiceLayerServiceProvider::class]);
 });
 
 it('only the activity log repository writes activity rows', function () {

@@ -56,6 +56,8 @@ None. Writes `photo_numbers`; reads `entries` and `photo_number_prefixes` (schem
 
 **Added (2026-12-17, T-021):** the route `/entries/waiting` (name `entries.waiting`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
 
+**Added (2026-12-21, T-016):** the action key this task records for an added photo number gets its translation in `lang/ar/activity.php` / `lang/en/activity.php` and is put in the «إضافة رقم صورة» / "Photo number added" group (PRD 03 D3-51; `App\Enums\ActivityGroup`, built in T-016).
+
 ## Decisions taken while planning
 
 None. Every rule in this task comes from the referenced specs.

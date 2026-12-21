@@ -43,6 +43,12 @@ return [
             ],
             'client_options' => [
                 // Guzzle client options: https://docs.guzzlephp.org/en/stable/request-options.html
+                // Broadcasts are sent during the request (TDR-018), so a
+                // Reverb that hangs gives up after 2 seconds instead of
+                // holding the request (e.g. a login) up; the error is caught
+                // and logged like any broadcast error.
+                'connect_timeout' => 2,
+                'timeout' => 2,
             ],
         ],
 

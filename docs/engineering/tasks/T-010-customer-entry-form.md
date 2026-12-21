@@ -67,6 +67,8 @@ None. Writes `entries` and, on the staff form, `photo_numbers` (schema.md).
 
 **Added (2026-12-17, T-021):** the route `/entries/create` (name `entries.create`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name. "عميل" is kept on the form by T-021's middleware allow-list (`entries.create`, `logout`, `preferences.theme.update`): this task adds the form's save route to that list (TDR-010).
 
+**Added (2026-12-21, T-016):** the action key this task records for a new entry gets its translation in `lang/ar/activity.php` / `lang/en/activity.php` and is put in the «إدخال عميل» / "Entry created" group (PRD 03 D3-51; `App\Enums\ActivityGroup`, built in T-016), so the history screen can filter it.
+
 ## Decisions taken while planning
 
 Open question answered with the user on 2026-12-16 and recorded in the specs:
