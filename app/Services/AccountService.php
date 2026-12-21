@@ -7,6 +7,7 @@ use App\Contracts\Services\AccountServiceContract;
 use App\Contracts\Services\ActivityLogServiceContract;
 use App\Contracts\Services\AuthenticationServiceContract;
 use App\DataTransferObjects\Input\ActivityData;
+use App\DataTransferObjects\Input\ChangeAccountRoleData;
 use App\DataTransferObjects\Input\CreateAccountData;
 use App\DataTransferObjects\Input\ResetAccountLoginData;
 use App\DataTransferObjects\Input\ResetLoginData;
@@ -17,6 +18,8 @@ use App\Events\Accounts\AccountCreated;
 use App\Events\Accounts\AccountDisabled;
 use App\Events\Accounts\AccountEnabled;
 use App\Events\Accounts\AccountLoginReset;
+use App\Events\Accounts\AccountRoleChanged;
+use App\Exceptions\AccountUsesPasswordException;
 use App\Models\User;
 use App\Services\Concerns\RunsInTransactions;
 use InvalidArgumentException;
@@ -57,12 +60,12 @@ class AccountService implements AccountServiceContract
 
     public function create(CreateAccountData $data): void
     {
-        if ($data->role === Role::SuperAdmin) {
+        if ($data->role === Role::SuperAdmin->value) {
             throw new LogicException('Super admin accounts are not created from the accounts screen.');
         }
 
-        if ($data->method === LoginMethod::Password && $data->role !== Role::StudioOwner) {
-            throw new InvalidArgumentException("A [{$data->role->value}] account can only use a PIN.");
+        if ($data->method === LoginMethod::Password && $data->role !== Role::StudioOwner->value) {
+            throw new InvalidArgumentException("A [{$data->role}] account can only use a PIN.");
         }
 
         $this->transaction(function () use ($data): void {
@@ -74,7 +77,7 @@ class AccountService implements AccountServiceContract
                 new: [
                     'name' => $user->name,
                     'username' => $user->username,
-                    'role' => $data->role->value,
+                    'role' => $data->role,
                     'method' => $data->method->value,
                 ],
             ));
@@ -104,6 +107,43 @@ class AccountService implements AccountServiceContract
         ));
 
         $this->broadcastAfterCommit(new AccountLoginReset($user->id));
+    }
+
+    public function changeRole(ChangeAccountRoleData $data): void
+    {
+        $user = $this->changeableAccount($data->accountId);
+
+        if ($user->hasRole(Role::Client)) {
+            throw new LogicException('The "عميل" account\'s role is not changed from the accounts screen.');
+        }
+
+        if (in_array($data->role, [Role::SuperAdmin->value, Role::Client->value], true)) {
+            throw new LogicException("An account is not given the [{$data->role}] role from the accounts screen.");
+        }
+
+        $old = $this->roleName($user);
+
+        if ($old === $data->role) {
+            return;
+        }
+
+        // Only a studio owner may log in with a password (D3-18, D3-55).
+        if ($user->password !== null && $data->role !== Role::StudioOwner->value) {
+            throw new AccountUsesPasswordException;
+        }
+
+        $this->transaction(function () use ($user, $old, $data): void {
+            $this->users->changeRole($user, $data->role);
+
+            $this->activityLog->record(new ActivityData(
+                action: 'account.role_changed',
+                subject: $user,
+                old: ['role' => $old],
+                new: ['role' => $data->role],
+            ));
+
+            $this->broadcastAfterCommit(new AccountRoleChanged($user->id));
+        });
     }
 
     private function setActive(int $accountId, bool $active): void

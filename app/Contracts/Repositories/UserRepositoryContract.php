@@ -4,7 +4,6 @@ namespace App\Contracts\Repositories;
 
 use App\Enums\Locale;
 use App\Enums\LoginMethod;
-use App\Enums\Role;
 use App\Enums\Theme;
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -55,9 +54,15 @@ interface UserRepositoryContract
 
     /**
      * Creates an account with one login method (the secret is hashed by the
-     * model) and gives it its role (TDR-009, TDR-010).
+     * model) and gives it its role by its stored name (TDR-009, TDR-010).
      */
-    public function create(string $name, string $username, Role $role, LoginMethod $method, string $secret): User;
+    public function create(string $name, string $username, string $role, LoginMethod $method, string $secret): User;
+
+    /**
+     * Gives the account this one role instead of its current one (PRD 03
+     * D3-39) and clears spatie's permission cache.
+     */
+    public function changeRole(User $user, string $role): void;
 
     public function setActive(User $user, bool $active): void;
 }

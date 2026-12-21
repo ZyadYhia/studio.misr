@@ -5,13 +5,16 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\RoleController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use Spatie\Permission\Models\Role;
 
 // "/" sends each user to their landing page (PRD 03 D3-41).
 Route::get('/', HomeController::class)->name('home');
 
 Route::model('account', User::class);
+Route::model('role', Role::class);
 
 Route::middleware(['auth'])->group(function () {
     // The light/dark toggle and the language switch (design-system.md DS-21).
@@ -20,7 +23,7 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('preferences/locale', [PreferenceController::class, 'updateLocale'])
         ->name('preferences.locale.update');
 
-    // The accounts screen (PRD 03, T-008). `{account}` is bound here, since
+    // The accounts screen (PRD 03, T-008, T-017). `{account}` is bound here, since
     // controllers never receive models (architecture.md §6). Accounts are never deleted, so
     // there is no delete route (D3-11).
     Route::get('accounts', [AccountController::class, 'index'])->name('accounts.index');
@@ -34,6 +37,23 @@ Route::middleware(['auth'])->group(function () {
     Route::put('accounts/{account}/login', [AccountController::class, 'resetLogin'])
         ->whereNumber('account')
         ->name('accounts.login.reset');
+    Route::put('accounts/{account}/role', [AccountController::class, 'changeRole'])
+        ->whereNumber('account')
+        ->name('accounts.role.update');
+
+    // The roles & permissions screen (PRD 03 D3-9, D3-37 – D3-40, T-017).
+    // `{role}` is bound here, like `{account}`.
+    Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+    Route::post('roles', [RoleController::class, 'store'])->name('roles.store');
+    Route::patch('roles/{role}', [RoleController::class, 'rename'])
+        ->whereNumber('role')
+        ->name('roles.update');
+    Route::put('roles/{role}/permissions', [RoleController::class, 'updatePermissions'])
+        ->whereNumber('role')
+        ->name('roles.permissions.update');
+    Route::delete('roles/{role}', [RoleController::class, 'destroy'])
+        ->whereNumber('role')
+        ->name('roles.destroy');
 
     // The activity history (PRD 03 D3-23, D3-36, T-016). Read only: rows are
     // never changed or removed, so this is its only route (TDR-010).
@@ -53,7 +73,6 @@ Route::middleware(['auth'])->group(function () {
     $placeholder('entries/ready', Screen::ReadyForPrinting);
     $placeholder('search', Screen::Search);
     $placeholder('reports/printing', Screen::PrintingReport);
-    $placeholder('roles', Screen::RolesAndPermissions);
 });
 
 require __DIR__.'/auth.php';

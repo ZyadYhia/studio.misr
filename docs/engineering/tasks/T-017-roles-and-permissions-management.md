@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-004, T-006, T-007, T-008 |
 | Related | T-008 (assigning a role to an account), T-021 (menu by permission) |
@@ -69,17 +69,28 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 - **Renaming / removing** (open question 4): later-created roles can be renamed, and removed only when no account has them; built-in roles can't be renamed or removed. Recorded in PRD 03 D3-40.
 - **Landing page for a later-created role:** the first menu screen its permissions allow (PRD 03 D3-41; built in T-021).
 
+**Decided while building (2026-12-21, with the user):**
+
+- **Base branch:** `task-T017` starts from `task-T016` (not merged into `main` yet), so the role actions get their activity group now; T-017's PR goes in after T-016's.
+- **Permissions in the checklist** (steps 3, 4): only the 19 permissions of the Roles design; the five super-admin-only permissions can't be given to any role, refused on the server too. Recorded in PRD 03 D3-54 and TDR-010.
+- **Owner with a password moved to a PIN-only role** (step 5c): refused with a message; the super admin resets the login to a PIN first. Which accounts and roles the «الدور» dialog offers follows the Accounts design (not super admin or "عميل" accounts; staff, studio owner or a later role). Recorded in PRD 03 D3-55.
+- **Role names** (steps 3, 5b): trimmed, required, max 255, unique, not a built-in role's label in either language, with the two error texts. Recorded in PRD 03 D3-56.
+- **Saving** (step 4): ticks are saved with the «حفظ الصلاحيات» button, as the design shows. Recorded in PRD 03 D3-57.
+- **Names** (steps 9, 10): activity `role.created`, `role.permissions_changed`, `role.renamed`, `role.deleted`, `account.role_changed`; events `roles.changed` (roles channel) and `account.role_changed` (accounts channel). Recorded in TDR-011 and TDR-018.
+- **Activity group:** a 13th group «الأدوار والصلاحيات» / "Roles & permissions" for the `role.*` actions; `account.role_changed` in «الحسابات». Recorded in PRD 03 D3-51 (changed) and TDR-011.
+- **Role rows in the history:** outline badge (design-system.md DS-33); the subject is the role's name; permission lists shown as translated labels; action names «إنشاء دور», «تغيير صلاحيات دور», «إعادة تسمية دور», «حذف دور», «تغيير دور حساب» (and English). Recorded in PRD 03 D3-53.
+
 ## Open questions (answer before starting)
 
 None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 
-- [ ] Only the super admin can open the screen and change roles / permissions — tested.
-- [ ] A new role can be created and given permissions; it works on the next request — tested.
-- [ ] The super admin role can't be edited; no "delete entries" ability can be created — tested.
-- [ ] Policies and Form Requests check permissions only, never role names.
-- [ ] Every change is in the activity log with old / new values; open screens update live — tested.
-- [ ] Later-created roles can be renamed and removed only when unused; built-in roles can't — tested.
-- [ ] Only the super admin can give an account a later-created role or change its role, on the accounts screen — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Only the super admin can open the screen and change roles / permissions — tested. *(RolesTest "access"; e2e roles.spec.ts)*
+- [x] A new role can be created and given permissions; it works on the next request — tested. *(RolesTest "creating a role" and "changing permissions", incl. the cache cleared; e2e roles.spec.ts: the new account opens only the ticked screen)*
+- [x] The super admin role can't be edited; no "delete entries" ability can be created — tested. *(RolesTest: fixed roles refused, only the 19 assignable permissions, no entry DELETE route or permission)*
+- [x] Policies and Form Requests check permissions only, never role names. *(RolePolicy arch test; the acting user is checked by permission everywhere — the role / account being changed is told apart by name only under the exceptions recorded in TDR-010)*
+- [x] Every change is in the activity log with old / new values; open screens update live — tested. *(RolesTest: role.* and account.role_changed rows, RolesChanged / AccountRoleChanged dispatched, history subjects; Vitest: live reload channels)*
+- [x] Later-created roles can be renamed and removed only when unused; built-in roles can't — tested. *(RolesTest "renaming and removing"; Vitest delete disabled; e2e roles.spec.ts)*
+- [x] Only the super admin can give an account a later-created role or change its role, on the accounts screen — tested. *(RolesTest "the role choice on the accounts screen"; AccountsTest; e2e roles.spec.ts)*
+- [x] Definition of Done (tasks/README.md) met. *(composer check, npm run build and Playwright pass; every T017 board state checked on the local site)*

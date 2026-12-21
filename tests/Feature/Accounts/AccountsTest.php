@@ -99,7 +99,9 @@ describe('the list', function () {
                     'creatableRoles' => ['staff', 'studio_owner', 'client'],
                     'manageOwnerAccounts' => false,
                     'manageOtherAccounts' => true,
-                ]));
+                    'changeRoles' => false,
+                ])
+                ->where('laterRoles', []));
     });
 
     it('shows the super admin every account, super admins included', function () {
@@ -202,14 +204,20 @@ describe('creating accounts', function () {
             ->assertSessionHasErrors('method');
     })->with([Role::Staff, Role::Client]);
 
-    it('refuses a super admin or later-created role (T-017)', function () {
+    it('refuses a super admin or unknown role, and a later-created role for the owner (D3-39, T-017)', function () {
         $role = laterRole();
 
-        foreach (['super_admin', $role, 'nobody'] as $value) {
+        foreach (['super_admin', 'nobody'] as $value) {
             actingAs(account(Role::SuperAdmin))
                 ->post(route('accounts.store'), newAccount(['role' => $value]))
                 ->assertSessionHasErrors('role');
         }
+
+        actingAs(account(Role::StudioOwner))
+            ->post(route('accounts.store'), newAccount(['role' => $role]))
+            ->assertSessionHasErrors('role');
+
+        expect(User::query()->where('username', 'hossam')->exists())->toBeFalse();
     });
 
     it('validates the fields', function (string $field, string $value) {

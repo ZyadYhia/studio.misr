@@ -42,6 +42,8 @@ return [
         'at' => 'Date & time',
     ],
     'today' => 'Today',
+    // Between the items of a list value, e.g. a role's permissions (D3-53).
+    'list_separator' => ', ',
     'system' => 'System',
     'automatic' => 'Automatic',
     'empty' => 'No activity matches these filters.',
@@ -64,6 +66,7 @@ return [
         'account_locked' => 'Account locked',
         'backup_failed' => 'Backup failed',
         'accounts' => 'Accounts',
+        'roles_and_permissions' => 'Roles & permissions',
     ],
     'actions' => [
         'auth' => [
@@ -77,6 +80,13 @@ return [
             'created' => 'Account created',
             'disabled' => 'Account disabled',
             'enabled' => 'Account re-enabled',
+            'role_changed' => 'Account role changed',
+        ],
+        'role' => [
+            'created' => 'Role created',
+            'permissions_changed' => 'Role permissions changed',
+            'renamed' => 'Role renamed',
+            'deleted' => 'Role deleted',
         ],
         'photo_number_prefix' => [
             'created' => 'Prefix added',
@@ -106,6 +116,7 @@ return [
         'reason' => 'Reason',
         'locked_until' => 'Locked until',
         'error' => 'Error',
+        'permissions' => 'Permissions',
     ],
     'values' => [
         'method' => [

@@ -25,6 +25,7 @@ class ActivityRowData extends Data
      * @param  string|null  $role  Their role when they did it (a built-in role key or a saved role name).
      * @param  string|null  $account  Their username when they did it.
      * @param  string|null  $subjectName  An entry's customer name, an account's name or a typed username.
+     * @param  string|null  $subjectRole  A role's stored name: a built-in role key, translated by the page, or a later role's name (D3-53).
      * @param  ActivitySubjectLabel|null  $subjectLabel  A fixed subject text, translated by the page.
      * @param  list<string>  $photoNumbers  The entry's photo numbers.
      * @param  list<ActivityChangeData>  $changes
@@ -42,6 +43,7 @@ class ActivityRowData extends Data
         public ?string $ip,
         public ?string $userAgent,
         public ?string $subjectName,
+        public ?string $subjectRole,
         public ?ActivitySubjectLabel $subjectLabel,
         public array $photoNumbers,
         #[DataCollectionOf(ActivityChangeData::class)]
