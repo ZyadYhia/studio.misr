@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 (updated 2026-12-16: manual tests by the user, T-029; 2026-12-17: navigation flow, T-021) |
+| Date | 2026-12-09 (updated 2026-12-16: manual tests by the user, T-029; 2026-12-17: navigation flow, T-021; 2026-12-21: e2e accounts removed after the run, T-008) |
 
 ## Decision
 
@@ -28,6 +28,8 @@ All tools at their latest compatible versions (TDR-001).
 - **Added (2026-12-15, T-005, decided with the user):** visual checks across light/dark × ar/en use **assertions plus attached screenshots**, not pixel baselines: Playwright asserts `dir`, `lang`, the `.dark` class, the computed font family and background colour, and attaches a screenshot to the report for a person to look at. Pixel baselines taken on macOS would never match CI's Ubuntu E2E job (TDR-019).
 
 - **Manual tests by the user (added 2026-12-16, T-018 / T-029, decided with the user):** a check that only a person can do by hand (e.g. restoring a backup, a real upload to the owner's Google Drive) is not left inside the task that built the feature. The task is closed when its automated checks pass, and the manual test is written as a testing plan in `docs/action-to-be-taken/` and listed in **T-029**, the single task that tracks every manual test the user still has to do.
+
+- **Added (2026-12-21, T-008, decided with the user):** an end-to-end test that creates accounts names them `e2e-…`. Accounts are never deleted in the app (PRD 03 D3-11), so after the whole run a Playwright global teardown (`tests/e2e/global-teardown.ts`) runs `php artisan` in the project and deletes the users whose username starts with `e2e-`, with their sessions, roles and activity rows. It cleans the database the project's own `.env` points at: the Herd database locally and the CI database; a run against another setup through `E2E_BASE_URL` (e.g. Sail) leaves its accounts there.
 
 ## Open points
 

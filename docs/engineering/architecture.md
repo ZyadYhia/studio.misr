@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-21 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -81,7 +81,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Editing | Staff: within 10 min of saving; owner: any data, any time; photo number correction rules (never removed); number of photos editable | staff+, owner | 00 D10, 02 D2-4, D2-35, D2-43, D2-44 |
 | Printing report | Totals and per staff member, optional customer names (sort dropdown, newest first by default, 2026-12-16), any day or range | owner, super admin | 00 D16, 02 D2-45 |
 | Settings | Photo number prefixes, one default | owner, super admin | 02 D2-19, D2-22–D2-26 |
-| Accounts | Create/disable staff and owner accounts, reset PINs | owner, super admin | 03 |
+| Accounts | Create/disable/re-enable staff, owner and "عميل" accounts, reset PINs / passwords; super admin accounts hidden from owners and never changed from the screen (2026-12-21, T-008) | owner, super admin | 03 D3-11, D3-14, D3-26, D3-28, D3-31 – D3-35, D3-47 – D3-50 |
 | Roles & permissions | Create roles from existing permissions; edit owner / staff / later roles; rename, remove unused; assign roles on accounts | super admin | 03 D3-9, D3-37–D3-40 |
 | Activity history | View every recorded action; newest first by default with a sort dropdown (2026-12-16), 50 per page; filters by user, action, date, photo number; per-entry link | owner, super admin | 03 D3-23, D3-24, D3-36, 02 D2-45 |
 | Auth | Name dropdown (super admin hidden) + PIN / password, session rules per role | everyone | 03 D3-16–D3-22 |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 (updated 2026-12-15: login method, Fortify wiring, messages, sessions, seeder, reset command, T-006) |
+| Date | 2026-12-09 (updated 2026-12-15: login method, Fortify wiring, messages, sessions, seeder, reset command, T-006; 2026-12-21: disabled accounts logged out, usernames, accounts screen, T-008) |
 
 ## Context
 
@@ -31,6 +31,12 @@ The project starts from Laravel's React starter kit, which ships **Laravel Forti
 - **Seeder (PRD 03 D3-29, D3-35):** the first super admin and the "عميل" account come from `.env`: `SUPER_ADMIN_NAME`, `SUPER_ADMIN_USERNAME`, `SUPER_ADMIN_PASSWORD`, `CLIENT_USERNAME`, `CLIENT_PIN`. They are listed **empty** in `.env.example`; the seeder stops with a clear error if one is missing. The "عميل" account's name is "عميل" (D3-21). The local test accounts are seeded only when `APP_ENV` is `local` or `testing`: `test` (studio owner, password) and, for the end-to-end tests, `test-staff` and `test-lock` (staff, PIN; the lockout test locks `test-lock`), **added 2026-12-17 (T-021):** `test-admin` (super admin, password) and `test-tablet` ("عميل", PIN) for the per-role landing and menu tests; CI's E2E job sets test values for the keys in its workflow.
 - **Who may use a password:** only accounts with the **super admin** or **studio owner** role (D3-18, schema.md `users`); every other role, including roles created later, uses a PIN. Checked by role in `AuthenticationService`, like the 30-minute session rule.
 - **Reset command:** `php artisan user:reset-login {username}`. Staff and "عميل" get a new PIN; owner and super admin choose PIN or password. The secret is typed hidden (a PIN is exactly 4 English digits), the other credential is cleared, the lock and the counter are reset, and an activity row is written with the method only, never the secret (TDR-011).
+
+### Added 2026-12-21 (T-008, decided with the user)
+
+- **A disabled account is logged out (PRD 03 D3-50):** a `LogOutDisabledAccounts` middleware, in the web group next to `ExpireIdleSessions`, logs out a user whose account is disabled on their next request (session invalidated, token regenerated) and sends them to the login page. This covers sessions that never expire (staff, "عميل", later roles).
+- **Usernames created on the accounts screen:** English letters, digits, dot, underscore and dash (`^[a-z0-9._-]+$`), no spaces, at most 255 characters, saved in lowercase like the seeder does, and unique ignoring case. The name is required, at most 255 characters.
+- **PIN and password on the accounts screen:** the same rules as the reset command: a PIN is exactly 4 English digits; a password follows `Password::defaults()` (at most 255 characters). Only the super admin and studio owner roles may get a password (above). Creating an account or resetting its login sets one of `pin` / `password` and clears the other, and a reset also removes any lock and the wrong-try count.
 
 ## Open points
 
