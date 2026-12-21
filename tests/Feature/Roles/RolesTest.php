@@ -21,7 +21,7 @@ use function Pest\Laravel\seed;
 
 /*
  * The roles & permissions screen and the role choice on the accounts screen
- * (PRD 03 D3-2, D3-9, D3-37 – D3-40, D3-54 – D3-57; TDR-010, TDR-011,
+ * (PRD 03 D3-2, D3-9, D3-37 – D3-40, D3-55 – D3-58; TDR-010, TDR-011,
  * TDR-018; T-017). The `roles` channel's authorisation is tested in
  * tests/Feature/Broadcasting/ChannelAuthorizationTest.php (T-007).
  */
@@ -121,7 +121,7 @@ describe('the list', function () {
                 ]));
     });
 
-    it('offers only the 19 permissions of the design, in its three groups (D3-54)', function () {
+    it('offers only the 19 permissions of the design, in its three groups (D3-55)', function () {
         actingAs(superAdmin())
             ->get(route('roles.index'))
             ->assertInertia(fn (Assert $page) => $page
@@ -147,7 +147,7 @@ describe('the list', function () {
 });
 
 describe('creating a role', function () {
-    it('creates a role with no permissions, logs it and tells open screens (D3-37, D3-57)', function () {
+    it('creates a role with no permissions, logs it and tells open screens (D3-37, D3-58)', function () {
         Event::fake([RolesChanged::class]);
         $admin = superAdmin();
 
@@ -165,7 +165,7 @@ describe('creating a role', function () {
             && $event->broadcastAs() === 'roles.changed');
     });
 
-    it('validates the name (D3-56)', function (string $name, string $message) {
+    it('validates the name (D3-57)', function (string $name, string $message) {
         laterRoleModel('مصوّر');
 
         actingAs(superAdmin())
@@ -212,7 +212,7 @@ describe('changing permissions', function () {
             ->and(Activity::query()->where('event', 'role.permissions_changed')->exists())->toBeFalse();
     })->with([Role::SuperAdmin, Role::Client]);
 
-    it('refuses the super-admin-only permissions and unknown ones (D3-54, D3-7)', function (string $permission) {
+    it('refuses the super-admin-only permissions and unknown ones (D3-55, D3-7)', function (string $permission) {
         $role = laterRoleModel();
 
         actingAs(superAdmin())
@@ -358,7 +358,7 @@ describe('the role choice on the accounts screen', function () {
             && $event->broadcastAs() === 'account.role_changed');
     });
 
-    it('moves a PIN owner to staff, and refuses a password owner until reset (D3-55)', function () {
+    it('moves a PIN owner to staff, and refuses a password owner until reset (D3-56)', function () {
         $pinOwner = roleUser(Role::StudioOwner, ['pin' => '1234', 'password' => null]);
         $passwordOwner = roleUser(Role::StudioOwner, ['pin' => null, 'password' => 'a-long-password']);
 
@@ -371,7 +371,7 @@ describe('the role choice on the accounts screen', function () {
         expect($passwordOwner->fresh()?->hasRole(Role::StudioOwner))->toBeTrue();
     });
 
-    it('never changes super admin or "عميل" accounts, nor gives those roles (D3-49, D3-55)', function () {
+    it('never changes super admin or "عميل" accounts, nor gives those roles (D3-49, D3-56)', function () {
         $other = roleUser(Role::SuperAdmin);
         $client = roleUser(Role::Client);
         $staff = roleUser(Role::Staff);

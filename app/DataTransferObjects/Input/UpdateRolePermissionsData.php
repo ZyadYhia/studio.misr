@@ -6,7 +6,7 @@ use Spatie\LaravelData\Data;
 
 /**
  * A role's new permissions, already validated: only the assignable
- * permissions of PRD 03 D3-54 (D3-38).
+ * permissions of PRD 03 D3-55 (D3-38).
  */
 class UpdateRolePermissionsData extends Data
 {

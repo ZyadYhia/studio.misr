@@ -27,7 +27,7 @@ type Props = {
 
 /**
  * Creating a role (its name only; permissions are ticked after) or renaming
- * a role created later (PRD 03 D3-37, D3-40, D3-56, D3-57; Roles design).
+ * a role created later (PRD 03 D3-37, D3-40, D3-57, D3-58; Roles design).
  * Mounted again for each opening, so it starts from the role's name.
  */
 export function RoleNameDialog({ open, role, onClose, onSaved }: Props) {

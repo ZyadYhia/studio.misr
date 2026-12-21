@@ -29,7 +29,7 @@ class ListRolesRequest extends FormRequest
 
     /**
      * The permission checklist: the 19 permissions a role can be given, in the
-     * design's three groups (D3-54).
+     * design's three groups (D3-55).
      *
      * @return list<PermissionGroupData>
      */

@@ -12,7 +12,7 @@ use LogicException;
 use Spatie\Permission\Models\Role;
 
 /**
- * The roles screen (PRD 03 D3-2, D3-9, D3-37 – D3-40, D3-54 – D3-57;
+ * The roles screen (PRD 03 D3-2, D3-9, D3-37 – D3-40, D3-55 – D3-58;
  * TDR-010, T-017). Who may do this is checked before, in the Form Requests.
  * Every change is logged, clears spatie's permission cache and is broadcast
  * on the `roles` channel (TDR-011, TDR-018).

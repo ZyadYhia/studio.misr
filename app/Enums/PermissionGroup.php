@@ -4,7 +4,7 @@ namespace App\Enums;
 
 /**
  * The three groups of the roles screen's permission checklist, in the order
- * of the Roles & permissions design (PRD 03 D3-54).
+ * of the Roles & permissions design (PRD 03 D3-55).
  */
 enum PermissionGroup: string
 {

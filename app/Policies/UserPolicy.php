@@ -44,7 +44,7 @@ class UserPolicy
     }
 
     /**
-     * Changing an existing account's role (PRD 03 D3-39, D3-55).
+     * Changing an existing account's role (PRD 03 D3-39, D3-56).
      */
     public function changeRole(User $user, User $account): bool
     {

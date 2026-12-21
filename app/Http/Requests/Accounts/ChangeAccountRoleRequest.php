@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 /**
  * Gives an account another role: super admin only (PRD 03 D3-39). Super admin
  * and "عميل" accounts keep their role, and the new role is staff, studio
- * owner or a role created later (D3-55, as the Accounts design shows). The
+ * owner or a role created later (D3-56, as the Accounts design shows). The
  * account changed is told apart by its role (TDR-010, accounts screen).
  */
 class ChangeAccountRoleRequest extends FormRequest

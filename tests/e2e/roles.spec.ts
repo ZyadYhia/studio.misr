@@ -2,8 +2,8 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 /*
- * The roles & permissions screen (T-017; PRD 03 D3-37 – D3-40, D3-54 –
- * D3-57). Uses the local / CI test account `test-admin` (super admin,
+ * The roles & permissions screen (T-017; PRD 03 D3-37 – D3-40, D3-55 –
+ * D3-58). Uses the local / CI test account `test-admin` (super admin,
  * password `password`) from DatabaseSeeder. The role (`e2e-role-…`) and the
  * account (`e2e-…`) are removed by the global teardown.
  */
@@ -43,7 +43,7 @@ test('the super admin builds a role, and its account opens only those screens', 
     await expect(page).toHaveURL(/\/reports\/printing$/);
     await page.goto('/roles');
 
-    // Create the role: it starts with no permissions (D3-57).
+    // Create the role: it starts with no permissions (D3-58).
     await page.locator('[data-test="create-role"]').click();
     await page.locator('#role-name').fill(roleName);
     await page

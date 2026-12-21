@@ -70,7 +70,7 @@ class AccountController extends Controller
         try {
             $this->accounts->changeRole($request->toData());
         } catch (AccountUsesPasswordException) {
-            // Shown under the role choice in the dialog (PRD 03 D3-55).
+            // Shown under the role choice in the dialog (PRD 03 D3-56).
             return back()->withErrors(['role' => __('accounts.role.uses_password')], 'role');
         }
 

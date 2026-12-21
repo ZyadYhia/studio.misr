@@ -315,13 +315,14 @@ describe('ActivityHistory', () => {
         }
     });
 
-    it('reloads its rows on new history rows', () => {
+    it('reloads its rows on new history rows, once a burst has settled', () => {
         renderHistory([row()]);
 
         expect(useLiveReload).toHaveBeenCalledWith(
             'history',
             ['.activity.recorded'],
             ['activities', 'users'],
+            1000,
         );
     });
 });

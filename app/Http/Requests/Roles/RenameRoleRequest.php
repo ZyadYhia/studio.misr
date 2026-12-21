@@ -11,7 +11,7 @@ use Spatie\Permission\Models\Role;
 
 /**
  * Renames a role created later; built-in roles can't be renamed (PRD 03
- * D3-40, D3-56).
+ * D3-40, D3-57).
  */
 class RenameRoleRequest extends FormRequest
 {

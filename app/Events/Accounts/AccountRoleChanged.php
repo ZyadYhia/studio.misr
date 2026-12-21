@@ -6,7 +6,7 @@ use App\Enums\BroadcastChannel;
 use App\Events\LiveUpdate;
 
 /**
- * The super admin gave an account another role (PRD 03 D3-39, D3-55;
+ * The super admin gave an account another role (PRD 03 D3-39, D3-56;
  * TDR-018, T-017).
  */
 final class AccountRoleChanged extends LiveUpdate

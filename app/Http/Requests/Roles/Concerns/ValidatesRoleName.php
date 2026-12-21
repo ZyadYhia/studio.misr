@@ -9,7 +9,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * A role's name: trimmed, required, at most 255 characters, unique among the
- * roles and not a built-in role's label in either language (PRD 03 D3-56).
+ * roles and not a built-in role's label in either language (PRD 03 D3-57).
  */
 trait ValidatesRoleName
 {

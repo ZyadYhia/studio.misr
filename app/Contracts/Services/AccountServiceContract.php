@@ -32,7 +32,7 @@ interface AccountServiceContract
     /**
      * Gives an account another role: staff, studio owner or a role created
      * later; never to or from the super admin and "عميل" roles (PRD 03 D3-39,
-     * D3-55).
+     * D3-56).
      *
      * @throws AccountUsesPasswordException when a password account would get a PIN-only role.
      */

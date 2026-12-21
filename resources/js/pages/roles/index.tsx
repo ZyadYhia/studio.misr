@@ -26,7 +26,7 @@ const ROLES_EVENTS = ['.roles.changed'];
 const ACCOUNTS_EVENTS = ['.account.created', '.account.role_changed'];
 
 /**
- * Roles & permissions (PRD 03 D3-2, D3-9, D3-37 – D3-40, D3-54 – D3-57;
+ * Roles & permissions (PRD 03 D3-2, D3-9, D3-37 – D3-40, D3-55 – D3-58;
  * Roles design, T-017). Super admin only; the server checks every rule
  * again.
  */
@@ -136,7 +136,7 @@ export default function Roles({ roles, permissionGroups }: Props) {
                     closeName();
 
                     // A new role opens at once, so its permissions can be
-                    // ticked (D3-57).
+                    // ticked (D3-58).
                     const created = saved.find((role) => role.name === name);
 
                     if (nameDialog.role === null && created !== undefined) {

@@ -6,7 +6,7 @@ use Spatie\LaravelData\Data;
 
 /**
  * An account and the role it gets, already validated: staff, studio owner or
- * a role created later (PRD 03 D3-39, D3-55).
+ * a role created later (PRD 03 D3-39, D3-56).
  */
 class ChangeAccountRoleData extends Data
 {

@@ -6,7 +6,7 @@ use Spatie\LaravelData\Data;
 
 /**
  * A role created later and its new name, already validated (PRD 03 D3-40,
- * D3-56).
+ * D3-57).
  */
 class RenameRoleData extends Data
 {

@@ -37,7 +37,7 @@ enum Permission: string
 
     /**
      * The checklist group of a permission the roles screen can give to a role
-     * (PRD 03 D3-54). Null for the five permissions only the super admin has
+     * (PRD 03 D3-55). Null for the five permissions only the super admin has
      * (D3-9): no role can be given them.
      */
     public function group(): ?PermissionGroup
@@ -72,7 +72,7 @@ enum Permission: string
 
     /**
      * The 19 permissions a role can be given, in the Roles & permissions
-     * design's order (PRD 03 D3-54).
+     * design's order (PRD 03 D3-55).
      *
      * @return list<self>
      */

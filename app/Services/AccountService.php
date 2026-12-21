@@ -127,7 +127,7 @@ class AccountService implements AccountServiceContract
             return;
         }
 
-        // Only a studio owner may log in with a password (D3-18, D3-55).
+        // Only a studio owner may log in with a password (D3-18, D3-56).
         if ($user->password !== null && $data->role !== Role::StudioOwner->value) {
             throw new AccountUsesPasswordException;
         }

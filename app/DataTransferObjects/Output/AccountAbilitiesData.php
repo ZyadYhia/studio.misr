@@ -18,7 +18,7 @@ class AccountAbilitiesData extends Data
      * @param  list<Role>  $creatableRoles  The roles a new account may get.
      * @param  bool  $manageOwnerAccounts  Reset, disable and re-enable studio owner accounts.
      * @param  bool  $manageOtherAccounts  Reset, disable and re-enable staff, "عميل" and later-role accounts.
-     * @param  bool  $changeRoles  Change an account's role and give a role created later (D3-39, D3-55).
+     * @param  bool  $changeRoles  Change an account's role and give a role created later (D3-39, D3-56).
      */
     public function __construct(
         public array $creatableRoles,

@@ -68,7 +68,7 @@ const LIVE_EVENTS = [
 
 /**
  * The accounts screen (PRD 03 D3-11, D3-13 – D3-15, D3-26, D3-28, D3-31 –
- * D3-35, D3-39, D3-47 – D3-49, D3-55; design: Accounts artboard, T-008,
+ * D3-35, D3-39, D3-47 – D3-49, D3-56; design: Accounts artboard, T-008,
  * T-017). Accounts are
  * never deleted, only disabled. The page shows only what the user may do;
  * the server checks every action again.
@@ -97,7 +97,7 @@ export default function Accounts({ accounts, abilities, laterRoles }: Props) {
     };
 
     // The super admin changes every role but the super admin's and «عميل»'s
-    // (D3-39, D3-55, as the Accounts design shows).
+    // (D3-39, D3-56, as the Accounts design shows).
     const mayChangeRole = (account: Account): boolean =>
         abilities.changeRoles &&
         account.role !== 'super_admin' &&
@@ -598,7 +598,7 @@ function CreateAccountDialog({
 }
 
 /**
- * Changing an account's role: super admin only (PRD 03 D3-39, D3-55; the
+ * Changing an account's role: super admin only (PRD 03 D3-39, D3-56; the
  * Accounts design's «الدور» dialog). A password account can't get a PIN-only
  * role; the server refuses it with the message shown under the choice.
  */

@@ -13,7 +13,7 @@ use Spatie\Permission\Models\Role;
 /**
  * A role's permissions: the studio owner, staff and later roles; never the
  * super admin or "عميل" roles (PRD 03 D3-38). Only the 19 assignable
- * permissions can be given (D3-54).
+ * permissions can be given (D3-55).
  */
 class UpdateRolePermissionsRequest extends FormRequest
 {

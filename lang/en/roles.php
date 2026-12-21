@@ -1,7 +1,7 @@
 <?php
 
 // The built-in roles' labels, shown under the user's name (PRD 03 D3-46), and
-// the roles & permissions screen (PRD 03 D3-37 – D3-40, D3-54 – D3-57; design:
+// the roles & permissions screen (PRD 03 D3-37 – D3-40, D3-55 – D3-58; design:
 // Roles artboard, T-017; TDR-013).
 return [
     'super_admin' => 'Super admin',

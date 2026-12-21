@@ -8,7 +8,7 @@ use Spatie\LaravelData\Data;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One group of the roles screen's permission checklist (PRD 03 D3-54).
+ * One group of the roles screen's permission checklist (PRD 03 D3-55).
  */
 #[TypeScript]
 class PermissionGroupData extends Data

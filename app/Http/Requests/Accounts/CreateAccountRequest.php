@@ -63,7 +63,7 @@ class CreateAccountRequest extends FormRequest
 
     /**
      * Staff, studio owner and "عميل" (their policy checks are in authorize());
-     * a role created later only for the super admin (PRD 03 D3-39, D3-55).
+     * a role created later only for the super admin (PRD 03 D3-39, D3-56).
      */
     private function roleRule(): In|Exists
     {

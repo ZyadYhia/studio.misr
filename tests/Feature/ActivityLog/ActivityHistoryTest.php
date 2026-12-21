@@ -377,18 +377,57 @@ describe('filters', function () {
             ]));
     });
 
-    it('refuses filters that are not valid', function (array $query) {
-        actingAs(historyUser(Role::StudioOwner))
-            ->get(route(Screen::ActivityHistory->value, $query))
-            ->assertSessionHasErrors(array_keys($query)[0]);
+    it('ignores a filter that is not valid and keeps the others (D3-54)', function (array $query, string $key, mixed $shown) {
+        $owner = historyUser(Role::StudioOwner);
+        logAction('auth.logged_in', $owner);
+
+        actingAs($owner)
+            ->get(route(Screen::ActivityHistory->value, [...$query, 'group' => 'log_in_and_out']))
+            ->assertOk()
+            ->assertSessionHasNoErrors()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where("filters.{$key}", $shown)
+                ->where('filters.group', 'log_in_and_out')
+                ->where('activities.total', 1));
     })->with([
-        'unknown group' => [['group' => 'nope']],
-        'bad date' => [['from' => '17-12-2026']],
-        'range backwards' => [['to' => '2026-12-17', 'from' => '2026-12-18']],
-        'unknown user' => [['user' => '999']],
-        'unknown entry' => [['entry' => '999']],
-        'unknown sort' => [['sort' => 'random']],
+        'bad date' => [['from' => '17-12-2026'], 'from', null],
+        'unknown user' => [['user' => '999'], 'user', null],
+        'user not a number' => [['user' => 'abc'], 'user', null],
+        'unknown entry' => [['entry' => '999'], 'entry', null],
+        'unknown sort' => [['sort' => 'random'], 'sort', 'newest'],
+        'photo number not text' => [['photo_number' => ['IMG']], 'photoNumber', null],
     ]);
+
+    it('ignores an unknown action type and a page below 1 (D3-54)', function () {
+        $owner = historyUser(Role::StudioOwner);
+        logAction('auth.logged_in', $owner);
+
+        actingAs($owner)
+            ->get(route(Screen::ActivityHistory->value, ['group' => 'nope', 'page' => '0']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.group', null)
+                ->where('activities.page', 1)
+                ->where('activities.total', 1));
+    });
+
+    it('swaps a "From" day that comes after the "To" day (D3-54)', function () {
+        $owner = historyUser(Role::StudioOwner);
+
+        travelTo(CarbonImmutable::parse('2026-12-17 10:00:00', 'UTC'));
+        logAction('auth.logged_in', $owner);
+        travelTo(CarbonImmutable::parse('2026-12-20 10:00:00', 'UTC'));
+        logAction('auth.logged_out', $owner);
+
+        actingAs($owner)
+            ->get(route(Screen::ActivityHistory->value, ['from' => '2026-12-18', 'to' => '2026-12-16']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('filters.from', '2026-12-16')
+                ->where('filters.to', '2026-12-18')
+                ->where('activities.total', 1)
+                ->where('activities.rows.0.action', 'auth.logged_in'));
+    });
 });
 
 describe('the user filter (D3-52)', function () {

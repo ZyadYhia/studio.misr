@@ -21,7 +21,7 @@ type Props = {
 
 /**
  * One role's permissions, ticked in the design's three groups and saved
- * together with «حفظ الصلاحيات» (PRD 03 D3-38, D3-54, D3-57). The super admin
+ * together with «حفظ الصلاحيات» (PRD 03 D3-38, D3-55, D3-58). The super admin
  * and «عميل» roles are shown locked; only roles created later can be renamed
  * or removed, and only when no account has them (D3-40). The server checks
  * every rule again.

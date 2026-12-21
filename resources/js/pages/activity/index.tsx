@@ -25,8 +25,10 @@ type Props = {
 };
 
 // Every new history row reloads the rows of every open history screen
-// (TDR-018 `history` channel).
+// (TDR-018 `history` channel), once a burst of rows has settled for 1 s
+// (e.g. many failed logins in a row).
 const LIVE_EVENTS = ['.activity.recorded'];
+const LIVE_RELOAD_DELAY_MS = 1000;
 
 /** The query the page was opened with, so filters and sort are kept. */
 function currentQuery(filters: ActivityFilters): ActivityQuery {
@@ -57,7 +59,12 @@ export default function ActivityHistory({
     const [selectedId, setSelectedId] = useState<number | null>(null);
 
     usePageTitleBreadcrumb(title);
-    useLiveReload('history', LIVE_EVENTS, ['activities', 'users']);
+    useLiveReload(
+        'history',
+        LIVE_EVENTS,
+        ['activities', 'users'],
+        LIVE_RELOAD_DELAY_MS,
+    );
 
     const visit = useCallback((query: ActivityQuery) => {
         router.get(

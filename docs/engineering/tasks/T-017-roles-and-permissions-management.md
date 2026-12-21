@@ -72,10 +72,10 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 **Decided while building (2026-12-21, with the user):**
 
 - **Base branch:** `task-T017` starts from `task-T016` (not merged into `main` yet), so the role actions get their activity group now; T-017's PR goes in after T-016's.
-- **Permissions in the checklist** (steps 3, 4): only the 19 permissions of the Roles design; the five super-admin-only permissions can't be given to any role, refused on the server too. Recorded in PRD 03 D3-54 and TDR-010.
-- **Owner with a password moved to a PIN-only role** (step 5c): refused with a message; the super admin resets the login to a PIN first. Which accounts and roles the «الدور» dialog offers follows the Accounts design (not super admin or "عميل" accounts; staff, studio owner or a later role). Recorded in PRD 03 D3-55.
-- **Role names** (steps 3, 5b): trimmed, required, max 255, unique, not a built-in role's label in either language, with the two error texts. Recorded in PRD 03 D3-56.
-- **Saving** (step 4): ticks are saved with the «حفظ الصلاحيات» button, as the design shows. Recorded in PRD 03 D3-57.
+- **Permissions in the checklist** (steps 3, 4): only the 19 permissions of the Roles design; the five super-admin-only permissions can't be given to any role, refused on the server too. Recorded in PRD 03 D3-55 and TDR-010.
+- **Owner with a password moved to a PIN-only role** (step 5c): refused with a message; the super admin resets the login to a PIN first. Which accounts and roles the «الدور» dialog offers follows the Accounts design (not super admin or "عميل" accounts; staff, studio owner or a later role). Recorded in PRD 03 D3-56.
+- **Role names** (steps 3, 5b): trimmed, required, max 255, unique, not a built-in role's label in either language, with the two error texts. Recorded in PRD 03 D3-57.
+- **Saving** (step 4): ticks are saved with the «حفظ الصلاحيات» button, as the design shows. Recorded in PRD 03 D3-58.
 - **Names** (steps 9, 10): activity `role.created`, `role.permissions_changed`, `role.renamed`, `role.deleted`, `account.role_changed`; events `roles.changed` (roles channel) and `account.role_changed` (accounts channel). Recorded in TDR-011 and TDR-018.
 - **Activity group:** a 13th group «الأدوار والصلاحيات» / "Roles & permissions" for the `role.*` actions; `account.role_changed` in «الحسابات». Recorded in PRD 03 D3-51 (changed) and TDR-011.
 - **Role rows in the history:** outline badge (design-system.md DS-33); the subject is the role's name; permission lists shown as translated labels; action names «إنشاء دور», «تغيير صلاحيات دور», «إعادة تسمية دور», «حذف دور», «تغيير دور حساب» (and English). Recorded in PRD 03 D3-53.
