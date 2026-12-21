@@ -43,6 +43,7 @@ class ListAccountsRequest extends FormRequest
             )),
             manageOwnerAccounts: $user->can(Permission::ManageOwnerAccountStatus->value),
             manageOtherAccounts: $user->can(Permission::ManageStaffAccounts->value),
+            changeRoles: $user->can(Permission::AssignRoles->value),
         );
     }
 

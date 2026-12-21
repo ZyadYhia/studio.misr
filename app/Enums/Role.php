@@ -13,4 +13,22 @@ enum Role: string
     case StudioOwner = 'studio_owner';
     case Staff = 'staff';
     case Client = 'client';
+
+    /**
+     * Whether a stored role name is one of the built-in roles: they can't be
+     * renamed or removed (PRD 03 D3-40; TDR-010, fifth role-name exception).
+     */
+    public static function isBuiltInName(string $name): bool
+    {
+        return self::tryFrom($name) !== null;
+    }
+
+    /**
+     * Whether a stored role name is the super admin or "عميل" role: their
+     * permissions never change (PRD 03 D3-38; TDR-010, fifth role-name exception).
+     */
+    public static function isFixedName(string $name): bool
+    {
+        return in_array(self::tryFrom($name), [self::SuperAdmin, self::Client], true);
+    }
 }

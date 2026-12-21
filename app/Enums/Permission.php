@@ -36,6 +36,52 @@ enum Permission: string
     case LogInTablet = 'tablet.log_in';
 
     /**
+     * The checklist group of a permission the roles screen can give to a role
+     * (PRD 03 D3-55). Null for the five permissions only the super admin has
+     * (D3-9): no role can be given them.
+     */
+    public function group(): ?PermissionGroup
+    {
+        return match ($this) {
+            self::EnterCustomerData,
+            self::AddPhotoNumber,
+            self::CorrectOwnRecentPhotoNumber,
+            self::CorrectAnyPhotoNumber,
+            self::SearchAndCopy,
+            self::SeeCustomerMobile,
+            self::MarkPrinted,
+            self::EditRecentEntry,
+            self::EditAnyEntry,
+            self::LogInTablet => PermissionGroup::DailyWork,
+            self::ViewPrintingReport,
+            self::ManageSettings,
+            self::ManageStaffAccounts,
+            self::CreateOwnerAccounts,
+            self::CreateClientAccounts,
+            self::ViewActivityHistory,
+            self::SeeBackupStatus => PermissionGroup::Management,
+            self::ChangeOwnLoginMethod,
+            self::EditOwnProfile => PermissionGroup::OwnAccount,
+            self::ManageOwnerAccountStatus,
+            self::ManageRoles,
+            self::AssignRoles,
+            self::ChangeSystemCore,
+            self::ViewMonitoring => null,
+        };
+    }
+
+    /**
+     * The 19 permissions a role can be given, in the Roles & permissions
+     * design's order (PRD 03 D3-55).
+     *
+     * @return list<self>
+     */
+    public static function assignable(): array
+    {
+        return array_values(array_filter(self::cases(), fn (self $permission): bool => $permission->group() !== null));
+    }
+
+    /**
      * The permissions each built-in role gets (PRD 03 §2). The super admin
      * passes every check without them (TDR-010).
      *

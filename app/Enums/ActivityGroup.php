@@ -4,7 +4,8 @@ namespace App\Enums;
 
 /**
  * The action types of the activity history's filter (PRD 03 D3-51), in the
- * order the Activity history design lists them. Each group covers one or more
+ * order the Activity history design lists them, then the roles group added
+ * in T-017. Each group covers one or more
  * action keys that ActivityLogService records (TDR-011); a group also gives
  * the row's badge colour (design-system.md DS-33).
  *
@@ -26,6 +27,7 @@ enum ActivityGroup: string
     case AccountLocked = 'account_locked';
     case BackupFailed = 'backup_failed';
     case Accounts = 'accounts';
+    case RolesAndPermissions = 'roles_and_permissions';
 
     /**
      * The action keys in this group.
@@ -51,7 +53,8 @@ enum ActivityGroup: string
             self::FailedLogin => ['auth.login_failed'],
             self::AccountLocked => ['auth.locked'],
             self::BackupFailed => ['backup.failed', 'backup.upload_failed'],
-            self::Accounts => ['account.created', 'account.disabled', 'account.enabled', 'auth.login_reset'],
+            self::Accounts => ['account.created', 'account.disabled', 'account.enabled', 'auth.login_reset', 'account.role_changed'],
+            self::RolesAndPermissions => ['role.created', 'role.permissions_changed', 'role.renamed', 'role.deleted'],
         };
     }
 

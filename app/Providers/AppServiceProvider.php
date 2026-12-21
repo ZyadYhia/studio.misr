@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Role;
 use App\Models\User;
 use App\Policies\ActivityPolicy;
+use App\Policies\RolePolicy;
 use Carbon\CarbonImmutable;
 use Google\Client as GoogleClient;
 use Google\Service\Drive;
@@ -19,6 +20,7 @@ use Illuminate\Validation\Rules\Password;
 use League\Flysystem\Filesystem;
 use Masbug\Flysystem\GoogleDriveAdapter;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Models\Role as RoleModel;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -71,6 +73,9 @@ class AppServiceProvider extends ServiceProvider
 
         // Activity is the package's model, so its policy is named here (T-016).
         Gate::policy(Activity::class, ActivityPolicy::class);
+
+        // The roles are spatie's model too (T-017).
+        Gate::policy(RoleModel::class, RolePolicy::class);
     }
 
     /**

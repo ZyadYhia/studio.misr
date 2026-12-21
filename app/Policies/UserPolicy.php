@@ -36,6 +36,22 @@ class UserPolicy
     }
 
     /**
+     * Giving a new account a role created later (PRD 03 D3-39).
+     */
+    public function createWithLaterRole(User $user): bool
+    {
+        return $user->hasPermissionTo(Permission::AssignRoles);
+    }
+
+    /**
+     * Changing an existing account's role (PRD 03 D3-39, D3-56).
+     */
+    public function changeRole(User $user, User $account): bool
+    {
+        return $user->hasPermissionTo(Permission::AssignRoles);
+    }
+
+    /**
      * Resetting the login of, disabling and re-enabling an account: studio
      * owner accounts by the super admin only (D3-28, D3-31, D3-34); staff,
      * "عميل" and later-role accounts like staff (D3-26, D3-32, D3-47).
