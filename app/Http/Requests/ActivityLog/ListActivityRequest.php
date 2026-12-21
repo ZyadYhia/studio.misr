@@ -12,6 +12,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Spatie\Activitylog\Models\Activity;
 
@@ -36,10 +37,51 @@ class ListActivityRequest extends FormRequest
     public function rules(): array
     {
         return [
+            ...$this->filterRules(),
+            'to' => [...$this->filterRules()['to'], 'after_or_equal:from'],
+        ];
+    }
+
+    /**
+     * The history never refuses its filters (PRD 03 D3-54): a filter value
+     * that isn't valid is dropped, as if it wasn't set, and a "From" day
+     * after the "To" day is swapped. A refused GET would send the page back
+     * with its old rows and no message, since the design has no error state.
+     */
+    protected function prepareForValidation(): void
+    {
+        $dropped = [];
+
+        foreach ($this->filterRules() as $key => $rules) {
+            if ($this->filled($key) && Validator::make($this->only($key), [$key => $rules])->fails()) {
+                $dropped[$key] = null;
+            }
+        }
+
+        $this->merge($dropped);
+
+        $from = $this->filled('from') ? $this->string('from')->toString() : null;
+        $to = $this->filled('to') ? $this->string('to')->toString() : null;
+
+        // Both are Y-m-d here, so comparing the text compares the days.
+        if ($from !== null && $to !== null && $from > $to) {
+            $this->merge(['from' => $to, 'to' => $from]);
+        }
+    }
+
+    /**
+     * Each filter's own rules, checked one by one so a bad value only drops
+     * that filter (D3-54).
+     *
+     * @return array<string, list<ValidationRule|string>>
+     */
+    private function filterRules(): array
+    {
+        return [
             'user' => ['nullable', 'exclude_if:user,'.self::SYSTEM, 'integer', 'exists:users,id'],
             'group' => ['nullable', Rule::enum(ActivityGroup::class)],
             'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
             'photo_number' => ['nullable', 'string', 'max:100'],
             'entry' => ['nullable', 'integer', 'exists:entries,id'],
             'sort' => ['nullable', Rule::enum(SortOrder::class)],
