@@ -23,7 +23,7 @@ class ActivityController extends Controller
 
         return Inertia::render('activity/index', [
             'activities' => $this->history->page($filters),
-            'filters' => $request->filters(),
+            'filters' => $request->filters($filters),
             'users' => $this->history->users($request->withSuperAdmins()),
             'entry' => $filters->entryId === null ? null : $this->history->entry($filters->entryId),
         ]);
