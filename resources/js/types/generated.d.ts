@@ -5,6 +5,7 @@ export type AccountAbilitiesData = {
 creatableRoles: App.Enums.Role[],
 manageOwnerAccounts: boolean,
 manageOtherAccounts: boolean,
+changeRoles: boolean,
 };
 export type AccountData = {
 id: number,
@@ -57,6 +58,7 @@ account: string | null,
 ip: string | null,
 userAgent: string | null,
 subjectName: string | null,
+subjectRole: string | null,
 subjectLabel: App.Enums.ActivitySubjectLabel | null,
 photoNumbers: string[],
 changes: App.DataTransferObjects.Output.ActivityChangeData[],
@@ -80,22 +82,35 @@ export type LoginUserData = {
 username: string,
 name: string,
 };
+export type PermissionGroupData = {
+group: App.Enums.PermissionGroup,
+permissions: App.Enums.Permission[],
+};
 export type PhotoNumberPrefixData = {
 id: number,
 value: string,
 isDefault: boolean,
 };
+export type RoleData = {
+id: number,
+name: string,
+builtIn: boolean,
+fixed: boolean,
+accountsCount: number,
+permissions: string[],
+};
 }
 }
 namespace Enums {
 export type ActivityFilterError = 'range' | 'invalid';
-export type ActivityGroup = 'entry_created' | 'photo_number_added' | 'photo_number_corrected' | 'entry_edited' | 'marked_printed' | 'set_not_printed' | 'settings_changed' | 'log_in_and_out' | 'failed_login' | 'account_locked' | 'backup_failed' | 'accounts';
+export type ActivityGroup = 'entry_created' | 'photo_number_added' | 'photo_number_corrected' | 'entry_edited' | 'marked_printed' | 'set_not_printed' | 'settings_changed' | 'log_in_and_out' | 'failed_login' | 'account_locked' | 'backup_failed' | 'accounts' | 'roles_and_permissions';
 export type ActivitySubjectLabel = 'photo_number_prefixes' | 'google_drive_upload' | 'backup_copy';
 export type BackupStatus = 'success' | 'failed';
 export type BroadcastChannel = 'entries' | 'accounts' | 'settings' | 'backup-status' | 'history' | 'roles';
 export type Locale = 'ar' | 'en';
 export type LoginMethod = 'pin' | 'password';
 export type Permission = 'entries.create' | 'photo_numbers.add' | 'photo_numbers.correct_own_recent' | 'photo_numbers.correct_any' | 'entries.search' | 'entries.see_mobile' | 'entries.mark_printed' | 'entries.edit_recent' | 'entries.edit_any' | 'reports.printing.view' | 'settings.manage' | 'accounts.staff.manage' | 'accounts.owner.create' | 'accounts.client.create' | 'accounts.owner.status' | 'own_account.login_method' | 'own_account.profile' | 'roles.manage' | 'roles.assign' | 'system.core' | 'system.monitoring' | 'activity_log.view' | 'backups.status' | 'tablet.log_in';
+export type PermissionGroup = 'daily_work' | 'management' | 'own_account';
 export type PrintAction = 'printed' | 'unprinted';
 export type PrintStatus = 'not_printed' | 'printed';
 export type Role = 'super_admin' | 'studio_owner' | 'staff' | 'client';

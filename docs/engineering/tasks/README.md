@@ -51,7 +51,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-014](T-014-editing-entries.md) | Editing entries and correcting photo numbers | T-011, T-012, T-013, T-025 | To do |
 | [T-015](T-015-owner-printing-report.md) | Owner printing report | T-025 | To do |
 | [T-016](T-016-activity-history.md) | Activity history screen (owner, super admin) | T-004, T-006, T-007 | Done |
-| [T-017](T-017-roles-and-permissions-management.md) | Roles and permissions management (super admin) | T-004, T-006, T-007, T-008 | To do |
+| [T-017](T-017-roles-and-permissions-management.md) | Roles and permissions management (super admin) | T-004, T-006, T-007, T-008 | Done |
 | [T-018](T-018-daily-backups.md) | Daily backups to Google Drive, 30 days kept, upload retry, restore procedure | T-003, T-004 | Done |
 | [T-019](T-019-studio-host-setup.md) | Studio host setup: Sail, Nginx + mkcert, Reverb, scheduler, LAN | T-001, T-006, T-007, T-018 | To do |
 | [T-020](T-020-deployment-and-maintenance-message.md) | Updates on the studio host and the maintenance message | T-018, T-019 | To do |

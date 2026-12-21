@@ -49,6 +49,12 @@ return [
         'title' => 'Disable :name?',
         'subtitle' => 'They can’t log in until the account is re-enabled. Their data and history stay.',
     ],
+    'role' => [
+        'button' => 'Role',
+        'title' => 'Change role of :name',
+        'subtitle' => 'The role sets the screens and permissions. They see the change on their next reload.',
+        'uses_password' => 'This account logs in with a password. Reset it to a PIN first.',
+    ],
     'enable' => 'Re-enable',
     'cancel' => 'Cancel',
     'save' => 'Save',

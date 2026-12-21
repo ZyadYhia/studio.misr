@@ -24,6 +24,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Models\Role;
 
 /**
  * The activity history screen's data. Days are Cairo days, turned into UTC
@@ -113,10 +114,28 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
                 $action === 'auth.login_failed' && $subject === null => $this->stringValue($this->changes($activity, 'attributes')['username'] ?? null),
                 default => null,
             },
+            subjectRole: $this->subjectRole($activity),
             subjectLabel: $this->subjectLabel($activity, $action),
             photoNumbers: $subject instanceof Entry ? $this->photoNumbers($subject) : [],
             changes: $this->changeList($activity),
         );
+    }
+
+    /**
+     * A role row's subject: the role's name, or for a deleted role the name
+     * kept in the row's values (PRD 03 D3-53, T-017).
+     */
+    private function subjectRole(Activity $activity): ?string
+    {
+        if ($activity->subject_type !== (new Role)->getMorphClass()) {
+            return null;
+        }
+
+        $subject = $activity->subject;
+
+        return $subject instanceof Role
+            ? $subject->name
+            : $this->stringValue($this->changes($activity, 'old')['name'] ?? $this->changes($activity, 'attributes')['name'] ?? null);
     }
 
     private function subjectLabel(Activity $activity, string $action): ?ActivitySubjectLabel

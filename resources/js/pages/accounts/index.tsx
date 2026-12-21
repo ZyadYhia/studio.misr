@@ -5,6 +5,7 @@ import {
     Check,
     KeyRound,
     Lock,
+    Shield,
     TriangleAlert,
     Undo2,
     UserPlus,
@@ -43,6 +44,7 @@ import { roleLabel } from '@/lib/roles';
 import { cn } from '@/lib/utils';
 import { disable, enable, store } from '@/routes/accounts';
 import { reset as resetLogin } from '@/routes/accounts/login';
+import { update as updateRole } from '@/routes/accounts/role';
 
 type Account = App.DataTransferObjects.Output.AccountData;
 type LoginMethod = App.Enums.LoginMethod;
@@ -50,6 +52,8 @@ type LoginMethod = App.Enums.LoginMethod;
 type Props = {
     accounts: Account[];
     abilities: App.DataTransferObjects.Output.AccountAbilitiesData;
+    /** The roles created later, for the super admin's role choices (D3-39). */
+    laterRoles: string[];
 };
 
 // Every change to an account reloads the list on every open accounts screen
@@ -59,20 +63,23 @@ const LIVE_EVENTS = [
     '.account.disabled',
     '.account.enabled',
     '.account.login_reset',
+    '.account.role_changed',
 ];
 
 /**
  * The accounts screen (PRD 03 D3-11, D3-13 – D3-15, D3-26, D3-28, D3-31 –
- * D3-35, D3-47 – D3-49; design: Accounts artboard, T-008). Accounts are
+ * D3-35, D3-39, D3-47 – D3-49, D3-56; design: Accounts artboard, T-008,
+ * T-017). Accounts are
  * never deleted, only disabled. The page shows only what the user may do;
  * the server checks every action again.
  */
-export default function Accounts({ accounts, abilities }: Props) {
+export default function Accounts({ accounts, abilities, laterRoles }: Props) {
     const { t } = useTranslation();
     const title = t('accounts.title');
     const [creating, setCreating] = useState(false);
     const [resetting, setResetting] = useState<Account | null>(null);
     const [disabling, setDisabling] = useState<Account | null>(null);
+    const [changingRole, setChangingRole] = useState<Account | null>(null);
 
     usePageTitleBreadcrumb(title);
     useLiveReload('accounts', LIVE_EVENTS, ['accounts']);
@@ -88,6 +95,13 @@ export default function Accounts({ accounts, abilities }: Props) {
             ? abilities.manageOwnerAccounts
             : abilities.manageOtherAccounts;
     };
+
+    // The super admin changes every role but the super admin's and «عميل»'s
+    // (D3-39, D3-56, as the Accounts design shows).
+    const mayChangeRole = (account: Account): boolean =>
+        abilities.changeRoles &&
+        account.role !== 'super_admin' &&
+        account.role !== 'client';
 
     return (
         <>
@@ -134,6 +148,10 @@ export default function Accounts({ accounts, abilities }: Props) {
                                     key={account.id}
                                     account={account}
                                     manage={mayManage(account)}
+                                    changeRole={mayChangeRole(account)}
+                                    onChangeRole={() =>
+                                        setChangingRole(account)
+                                    }
                                     onReset={() => setResetting(account)}
                                     onDisable={() => setDisabling(account)}
                                 />
@@ -147,10 +165,18 @@ export default function Accounts({ accounts, abilities }: Props) {
                 </p>
             </div>
 
+            {abilities.changeRoles && <RolesLiveReload />}
+
             <CreateAccountDialog
                 open={creating}
-                roles={abilities.creatableRoles}
+                roles={[...abilities.creatableRoles, ...laterRoles]}
                 onClose={() => setCreating(false)}
+            />
+            <ChangeRoleDialog
+                key={changingRole?.id ?? 'closed'}
+                account={changingRole}
+                roles={['staff', 'studio_owner', ...laterRoles]}
+                onClose={() => setChangingRole(null)}
             />
             <ResetLoginDialog
                 account={resetting}
@@ -164,6 +190,19 @@ export default function Accounts({ accounts, abilities }: Props) {
     );
 }
 
+/**
+ * A role renamed, added or removed on the roles screen reloads the role
+ * choices and the rows (TDR-018 "Roles events"). Only mounted for the super
+ * admin: the `roles` channel is closed to the studio owner.
+ */
+function RolesLiveReload() {
+    useLiveReload('roles', ROLES_LIVE_EVENTS, ['accounts', 'laterRoles']);
+
+    return null;
+}
+
+const ROLES_LIVE_EVENTS = ['.roles.changed'];
+
 function Th({ children }: { children: string }) {
     return <th className="px-4 py-2.5 text-start font-medium">{children}</th>;
 }
@@ -171,11 +210,15 @@ function Th({ children }: { children: string }) {
 function AccountRow({
     account,
     manage,
+    changeRole,
+    onChangeRole,
     onReset,
     onDisable,
 }: {
     account: Account;
     manage: boolean;
+    changeRole: boolean;
+    onChangeRole: () => void;
     onReset: () => void;
     onDisable: () => void;
 }) {
@@ -223,6 +266,17 @@ function AccountRow({
             </td>
             <td className="px-4 py-2.5 max-md:col-span-2 max-md:p-0">
                 <div className="flex flex-wrap items-center justify-end gap-1 max-md:justify-start md:flex-nowrap">
+                    {changeRole && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={onChangeRole}
+                            data-test="change-role"
+                        >
+                            <Shield aria-hidden="true" />
+                            {t('accounts.role.button')}
+                        </Button>
+                    )}
                     {manage && account.isActive && (
                         <>
                             <Button
@@ -394,14 +448,15 @@ function CreateAccountDialog({
     onClose,
 }: {
     open: boolean;
-    roles: App.Enums.Role[];
+    /** Built-in role keys, then the names of the roles created later. */
+    roles: string[];
     onClose: () => void;
 }) {
     const { t } = useTranslation();
     const form = useForm<{
         name: string;
         username: string;
-        role: App.Enums.Role;
+        role: string;
         method: LoginMethod;
         secret: string;
     }>({
@@ -534,6 +589,109 @@ function CreateAccountDialog({
                         <Button type="submit" disabled={form.processing}>
                             <Check aria-hidden="true" />
                             {t('accounts.create.submit')}
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+/**
+ * Changing an account's role: super admin only (PRD 03 D3-39, D3-56; the
+ * Accounts design's «الدور» dialog). A password account can't get a PIN-only
+ * role; the server refuses it with the message shown under the choice.
+ */
+function ChangeRoleDialog({
+    account,
+    roles,
+    onClose,
+}: {
+    account: Account | null;
+    /** Staff, studio owner, then the roles created later. */
+    roles: string[];
+    onClose: () => void;
+}) {
+    const { t } = useTranslation();
+    // Mounted again for each account (its `key`), so it starts from the
+    // account's own role.
+    const form = useForm<{ role: string }>({ role: account?.role ?? '' });
+
+    const submit = (event: FormEvent) => {
+        event.preventDefault();
+
+        if (account === null) {
+            return;
+        }
+
+        form.submit(updateRole(account.id), {
+            preserveScroll: true,
+            errorBag: 'role',
+            onSuccess: onClose,
+        });
+    };
+
+    return (
+        <Dialog
+            open={account !== null}
+            onOpenChange={(isOpen) => !isOpen && onClose()}
+        >
+            <DialogContent showCloseButton={false}>
+                <form
+                    className="grid gap-4"
+                    onSubmit={submit}
+                    data-test="change-role-form"
+                >
+                    <DialogHeader>
+                        <DialogTitle>
+                            {t('accounts.role.title', {
+                                name: account?.name ?? '',
+                            })}
+                        </DialogTitle>
+                        <DialogDescription>
+                            {t('accounts.role.subtitle')}
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="account-new-role">
+                            {t('accounts.columns.role')}
+                        </Label>
+                        <Select
+                            value={form.data.role}
+                            onValueChange={(value) =>
+                                form.setData('role', value)
+                            }
+                        >
+                            <SelectTrigger
+                                id="account-new-role"
+                                className="w-full"
+                                data-test="new-role"
+                                aria-invalid={form.errors.role !== undefined}
+                            >
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {roles.map((role) => (
+                                    <SelectItem key={role} value={role}>
+                                        {roleLabel(t, role)}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <InputError message={form.errors.role} />
+                    </div>
+
+                    <DialogFooter>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            {t('accounts.cancel')}
+                        </Button>
+                        <Button type="submit" disabled={form.processing}>
+                            {t('accounts.save')}
                         </Button>
                     </DialogFooter>
                 </form>

@@ -46,6 +46,8 @@ return [
         'at' => 'التاريخ والوقت',
     ],
     'today' => 'النهاردة',
+    // Between the items of a list value, e.g. a role's permissions (D3-53).
+    'list_separator' => '، ',
     'system' => 'النظام',
     'automatic' => 'تلقائي',
     'empty' => 'مفيش نشاط بالفلاتر دي.',
@@ -68,6 +70,7 @@ return [
         'account_locked' => 'إيقاف مؤقت للحساب',
         'backup_failed' => 'فشل النسخ الاحتياطي',
         'accounts' => 'الحسابات',
+        'roles_and_permissions' => 'الأدوار والصلاحيات',
     ],
     'actions' => [
         'auth' => [
@@ -81,6 +84,13 @@ return [
             'created' => 'إنشاء حساب',
             'disabled' => 'إيقاف حساب',
             'enabled' => 'إعادة تفعيل حساب',
+            'role_changed' => 'تغيير دور حساب',
+        ],
+        'role' => [
+            'created' => 'إنشاء دور',
+            'permissions_changed' => 'تغيير صلاحيات دور',
+            'renamed' => 'إعادة تسمية دور',
+            'deleted' => 'حذف دور',
         ],
         'photo_number_prefix' => [
             'created' => 'إضافة بادئة',
@@ -110,6 +120,7 @@ return [
         'reason' => 'السبب',
         'locked_until' => 'موقوف لحد',
         'error' => 'الخطأ',
+        'permissions' => 'الصلاحيات',
     ],
     'values' => [
         'method' => [

@@ -10,9 +10,14 @@ use App\Enums\Theme;
 use App\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Spatie\Permission\PermissionRegistrar;
 
 class UserRepository implements UserRepositoryContract
 {
+    public function __construct(
+        private readonly PermissionRegistrar $registrar,
+    ) {}
+
     public function updateTheme(User $user, ?Theme $theme): void
     {
         $user->update(['theme' => $theme]);
@@ -81,7 +86,7 @@ class UserRepository implements UserRepositoryContract
         return User::query()->find($id);
     }
 
-    public function create(string $name, string $username, Role $role, LoginMethod $method, string $secret): User
+    public function create(string $name, string $username, string $role, LoginMethod $method, string $secret): User
     {
         $user = new User;
         $user->forceFill([
@@ -100,5 +105,11 @@ class UserRepository implements UserRepositoryContract
     public function setActive(User $user, bool $active): void
     {
         $user->forceFill(['is_active' => $active])->save();
+    }
+
+    public function changeRole(User $user, string $role): void
+    {
+        $user->syncRoles([$role]);
+        $this->registrar->forgetCachedPermissions();
     }
 }

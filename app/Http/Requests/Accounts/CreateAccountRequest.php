@@ -9,9 +9,12 @@ use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
+use Illuminate\Validation\Rules\In;
 
 /**
- * A new staff, studio owner or "عميل" account (PRD 03 D3-11, D3-14, D3-35).
+ * A new staff, studio owner, "عميل" or (super admin only) later-role account
+ * (PRD 03 D3-11, D3-14, D3-35, D3-39).
  * Staff can't create any account (D3-15). Usernames: English letters, digits,
  * `.`, `_`, `-`, saved in lowercase, unique (TDR-009).
  */
@@ -29,7 +32,8 @@ class CreateAccountRequest extends FormRequest
 
         $role = Role::tryFrom($this->string('role')->value());
 
-        // An unknown role is refused by the validation below.
+        // A role created later, or an unknown one, is checked by the
+        // validation below (D3-39).
         return $role === null || $user->can('create', [User::class, $role]);
     }
 
@@ -52,9 +56,20 @@ class CreateAccountRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'username' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9._-]+$/', Rule::unique('users', 'username')],
-            'role' => ['required', 'string', Rule::in([Role::Staff->value, Role::StudioOwner->value, Role::Client->value])],
+            'role' => ['required', 'string', $this->roleRule()],
             ...$this->secretRules($this->input('role') === Role::StudioOwner->value),
         ];
+    }
+
+    /**
+     * Staff, studio owner and "عميل" (their policy checks are in authorize());
+     * a role created later only for the super admin (PRD 03 D3-39, D3-56).
+     */
+    private function roleRule(): In|Exists
+    {
+        return ($this->user()?->can('createWithLaterRole', User::class) ?? false)
+            ? Rule::exists('roles', 'name')->whereNot('name', Role::SuperAdmin->value)
+            : Rule::in([Role::Staff->value, Role::StudioOwner->value, Role::Client->value]);
     }
 
     /**
@@ -79,7 +94,7 @@ class CreateAccountRequest extends FormRequest
         return new CreateAccountData(
             name: $this->string('name')->value(),
             username: $this->string('username')->value(),
-            role: Role::from($this->string('role')->value()),
+            role: $this->string('role')->value(),
             method: $this->loginMethod(),
             secret: $this->newSecret(),
         );

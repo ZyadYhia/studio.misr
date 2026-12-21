@@ -33,6 +33,7 @@ function row(overrides: Partial<Row> = {}): Row {
         ip: '192.168.1.10',
         userAgent: 'Mozilla/5.0 Chrome/131',
         subjectName: 'كريم عادل',
+        subjectRole: null,
         subjectLabel: null,
         photoNumbers: [],
         changes: [{ field: 'is_active', old: 'true', new: 'false' }],

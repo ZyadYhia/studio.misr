@@ -2,7 +2,10 @@ import type { TFunction } from 'i18next';
 import { roleLabel } from '@/lib/roles';
 import type { ActivityChange, ActivityGroup, ActivityRow } from './types';
 
-/** The action groups in the order of the Activity history design (PRD 03 D3-51). */
+/**
+ * The action groups in the order of the Activity history design, then the
+ * roles group added in T-017 (PRD 03 D3-51).
+ */
 export const ACTIVITY_GROUPS: readonly ActivityGroup[] = [
     'entry_created',
     'photo_number_added',
@@ -16,6 +19,7 @@ export const ACTIVITY_GROUPS: readonly ActivityGroup[] = [
     'account_locked',
     'backup_failed',
     'accounts',
+    'roles_and_permissions',
 ];
 
 const OUTLINE = '';
@@ -42,6 +46,7 @@ const GROUP_BADGE: Record<ActivityGroup, string> = {
     backup_failed:
         'border-transparent bg-status-failed-backup text-status-failed-backup-foreground',
     accounts: OUTLINE,
+    roles_and_permissions: OUTLINE,
 };
 
 export function badgeClass(group: ActivityGroup | null): string {
@@ -67,6 +72,11 @@ export function whoRole(t: TFunction, row: ActivityRow): string {
 export function subjectLabel(t: TFunction, row: ActivityRow): string {
     if (row.subjectName !== null) {
         return row.subjectName;
+    }
+
+    // A role row: the role's name, a built-in one translated (D3-53, T-017).
+    if (row.subjectRole !== null) {
+        return roleLabel(t, row.subjectRole);
     }
 
     return row.subjectLabel === null
@@ -100,7 +110,37 @@ export function valueLabel(
         return roleLabel(t, value);
     }
 
+    if (change.field === 'permissions') {
+        return permissionsLabel(t, value);
+    }
+
     return TRANSLATED_VALUES.has(change.field)
         ? t(`activity.values.${change.field}.${value}`, { defaultValue: value })
         : value;
+}
+
+/**
+ * A role's permission list, stored as a JSON list of permission names: each
+ * by its label from the Roles design, joined with «، » / ", " (D3-53, T-017).
+ */
+function permissionsLabel(t: TFunction, value: string): string {
+    let names: unknown;
+
+    try {
+        names = JSON.parse(value);
+    } catch {
+        return value;
+    }
+
+    if (!Array.isArray(names)) {
+        return value;
+    }
+
+    const labels = names
+        .filter((name): name is string => typeof name === 'string')
+        .map((name) => t(`roles.permissions.${name}`, { defaultValue: name }));
+
+    return labels.length === 0
+        ? '—'
+        : labels.join(t('activity.list_separator'));
 }
