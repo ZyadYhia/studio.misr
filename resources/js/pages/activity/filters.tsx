@@ -42,20 +42,38 @@ export function ActivityFiltersCard({
     onChange: (changes: Partial<ActivityQuery>) => void;
 }) {
     const { t } = useTranslation();
-    const [photoNumber, setPhotoNumber] = useState(filters.photoNumber ?? '');
+    const shownPhotoNumber = filters.photoNumber ?? '';
+    const [photoNumber, setPhotoNumber] = useState(shownPhotoNumber);
+    // The last value this field searched for, and the last value the page
+    // showed: the field stays as typed (and keeps its focus) when the page
+    // answers its own search, and follows the page when it changes from
+    // elsewhere (back / forward).
+    const [searched, setSearched] = useState(shownPhotoNumber);
+    const [known, setKnown] = useState(shownPhotoNumber);
+
+    if (shownPhotoNumber !== known) {
+        setKnown(shownPhotoNumber);
+
+        if (shownPhotoNumber !== searched) {
+            setPhotoNumber(shownPhotoNumber);
+            setSearched(shownPhotoNumber);
+        }
+    }
 
     useEffect(() => {
-        if (photoNumber.trim() === (filters.photoNumber ?? '')) {
+        const typed = photoNumber.trim();
+
+        if (typed === searched) {
             return;
         }
 
-        const timer = window.setTimeout(
-            () => onChange({ photo_number: photoNumber.trim() || undefined }),
-            TYPING_DELAY_MS,
-        );
+        const timer = window.setTimeout(() => {
+            setSearched(typed);
+            onChange({ photo_number: typed || undefined });
+        }, TYPING_DELAY_MS);
 
         return () => window.clearTimeout(timer);
-    }, [photoNumber, filters.photoNumber, onChange]);
+    }, [photoNumber, searched, onChange]);
 
     return (
         <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">

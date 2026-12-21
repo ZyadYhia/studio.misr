@@ -22,6 +22,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Config;
 use Spatie\Activitylog\Models\Activity;
 
 /**
@@ -31,8 +32,6 @@ use Spatie\Activitylog\Models\Activity;
 class ActivityHistoryService implements ActivityHistoryServiceContract
 {
     public const int PER_PAGE = 50;
-
-    private const string TIMEZONE = 'Africa/Cairo';
 
     public function __construct(
         private readonly ActivityLogRepositoryContract $activities,
@@ -46,8 +45,8 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
             causerId: $filters->userId,
             withoutCauser: $filters->systemOnly,
             actions: $filters->group?->actions(),
-            fromUtc: $filters->from?->setTimezone(self::TIMEZONE)->startOfDay()->utc(),
-            toUtc: $filters->to?->setTimezone(self::TIMEZONE)->endOfDay()->utc(),
+            fromUtc: $filters->from?->setTimezone($this->timezone())->startOfDay()->utc(),
+            toUtc: $filters->to?->setTimezone($this->timezone())->endOfDay()->utc(),
             photoNumber: $filters->photoNumber,
             entryId: $filters->entryId,
             newestFirst: $filters->sort === SortOrder::NewestFirst,
@@ -55,7 +54,7 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
             page: $filters->page,
         );
 
-        $today = CarbonImmutable::now(self::TIMEZONE)->toDateString();
+        $today = CarbonImmutable::now($this->timezone())->toDateString();
 
         return new ActivityPageData(
             rows: array_values(array_map(
@@ -92,7 +91,7 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
 
     private function row(Activity $activity, string $today): ActivityRowData
     {
-        $at = CarbonImmutable::instance($activity->created_at ?? CarbonImmutable::now())->setTimezone(self::TIMEZONE);
+        $at = CarbonImmutable::instance($activity->created_at ?? CarbonImmutable::now())->setTimezone($this->timezone());
         $causer = $activity->causer;
         $subject = $activity->subject;
         $action = (string) $activity->event;
@@ -196,7 +195,7 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
     private function fieldValue(string $field, mixed $value): ?string
     {
         if ($field === 'locked_until' && is_string($value)) {
-            return CarbonImmutable::parse($value)->setTimezone(self::TIMEZONE)->format('Y-m-d H:i');
+            return CarbonImmutable::parse($value)->setTimezone($this->timezone())->format('Y-m-d H:i');
         }
 
         return $this->stringValue($value);
@@ -212,5 +211,11 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
             $value instanceof CarbonInterface => $value->toIso8601String(),
             default => json_encode($value, JSON_UNESCAPED_UNICODE) ?: null,
         };
+    }
+
+    /** Cairo: every time shown and every day counted (config/app.php display_timezone). */
+    private function timezone(): string
+    {
+        return Config::string('app.display_timezone');
     }
 }

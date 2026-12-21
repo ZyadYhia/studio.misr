@@ -11,6 +11,7 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Validation\Rule;
 use Spatie\Activitylog\Models\Activity;
 
@@ -63,10 +64,9 @@ class ListActivityRequest extends FormRequest
         );
     }
 
-    public function filters(): ActivityFiltersData
+    /** The filters as the page shows them, from the data toData() gave. */
+    public function filters(ActivityFilterData $data): ActivityFiltersData
     {
-        $data = $this->toData();
-
         return new ActivityFiltersData(
             user: $this->filled('user') ? $this->string('user')->toString() : null,
             group: $data->group,
@@ -95,8 +95,8 @@ class ListActivityRequest extends FormRequest
             return null;
         }
 
-        $day = CarbonImmutable::createFromFormat('!Y-m-d', $this->string($key)->toString(), 'Africa/Cairo');
+        $day = CarbonImmutable::createFromFormat('!Y-m-d', $this->string($key)->toString(), Config::string('app.display_timezone'));
 
-        return $day === null ? null : $day;
+        return $day;
     }
 }

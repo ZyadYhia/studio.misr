@@ -93,7 +93,6 @@ export default function ActivityHistory({
                 </div>
 
                 <ActivityFiltersCard
-                    key={filters.photoNumber ?? ''}
                     filters={filters}
                     users={users}
                     entry={entry}

@@ -263,6 +263,57 @@ describe('ActivityHistory', () => {
         );
     });
 
+    it('keeps the photo number field as typed, and focused, when its search comes back', () => {
+        vi.useFakeTimers();
+
+        try {
+            const props = {
+                activities: page([row()]),
+                users: [],
+                entry: null,
+            };
+            const { rerender } = render(
+                <ActivityHistory {...props} filters={filters} />,
+            );
+            const field = screen.getByTestId('filter-photo-number');
+
+            field.focus();
+            fireEvent.change(field, { target: { value: 'IMG' } });
+            vi.advanceTimersByTime(300);
+
+            expect(router.get).toHaveBeenCalledWith(
+                '/activity?photo_number=IMG',
+                {},
+                expect.anything(),
+            );
+
+            // More typed while the search was on its way.
+            fireEvent.change(field, { target: { value: 'IMG_1' } });
+            rerender(
+                <ActivityHistory
+                    {...props}
+                    filters={{ ...filters, photoNumber: 'IMG' }}
+                />,
+            );
+
+            expect(screen.getByTestId('filter-photo-number')).toBe(field);
+            expect(field).toHaveFocus();
+            expect(field).toHaveValue('IMG_1');
+
+            // Back to an earlier page: the field follows it.
+            rerender(
+                <ActivityHistory
+                    {...props}
+                    filters={{ ...filters, photoNumber: '0482' }}
+                />,
+            );
+
+            expect(field).toHaveValue('0482');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('reloads its rows on new history rows', () => {
         renderHistory([row()]);
 
