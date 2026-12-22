@@ -167,6 +167,8 @@ describe('creating a role', function () {
 
     it('validates the name (D3-57)', function (string $name, string $message) {
         laterRoleModel('مصوّر');
+        laterRoleModel('Photographer');
+        laterRoleModel('équipe');
 
         actingAs(superAdmin())
             ->post(route('roles.store'), ['name' => $name])
@@ -177,8 +179,22 @@ describe('creating a role', function () {
         'a built-in key' => ['staff', 'فيه دور بالاسم ده.'],
         'a built-in Arabic label' => ['موظف', 'فيه دور بالاسم ده.'],
         'a built-in English label' => ['Studio owner', 'فيه دور بالاسم ده.'],
+        'taken in another letter case' => ['PHOTOGRAPHER', 'فيه دور بالاسم ده.'],
+        'taken in another letter case, accented' => ['ÉQUIPE', 'فيه دور بالاسم ده.'],
+        'a built-in key in another letter case' => ['Super_Admin', 'فيه دور بالاسم ده.'],
+        'a built-in English label in another letter case' => ['STAFF', 'فيه دور بالاسم ده.'],
         'too long' => [str_repeat('م', 256), 'الاسم طويل أوي.'],
     ]);
+
+    it('saves the name as typed, trimmed only (D3-57)', function () {
+        actingAs(superAdmin())->post(route('roles.store'), ['name' => '  Photo EDITOR '])->assertSessionHasNoErrors();
+
+        expect(RoleModel::query()->where('name', 'Photo EDITOR')->exists())->toBeTrue();
+    });
+
+    it('refuses a name that is not text', function () {
+        actingAs(superAdmin())->post(route('roles.store'), ['name' => ['Staff']])->assertSessionHasErrors('name');
+    });
 });
 
 describe('changing permissions', function () {
@@ -287,6 +303,27 @@ describe('renaming and removing', function () {
             ->assertSessionHasErrors(['name' => 'فيه دور بالاسم ده.']);
 
         actingAs(superAdmin())->patch(route('roles.update', $role->id), ['name' => 'مصوّر'])->assertSessionHasNoErrors();
+    });
+
+    it('refuses a new name that differs only in letter case (D3-57)', function (string $name) {
+        laterRoleModel('équipe');
+        $role = laterRoleModel('Photographer');
+
+        actingAs(superAdmin())
+            ->patch(route('roles.update', $role->id), ['name' => $name])
+            ->assertSessionHasErrors(['name' => 'فيه دور بالاسم ده.']);
+
+        expect($role->fresh()?->name)->toBe('Photographer');
+    })->with(['another role' => 'ÉQUIPE', 'a built-in label' => 'STAFF']);
+
+    it('changes only the letter case of a role\'s own name (D3-57)', function () {
+        $role = laterRoleModel('photographer');
+
+        actingAs(superAdmin())
+            ->patch(route('roles.update', $role->id), ['name' => 'Photographer'])
+            ->assertSessionHasNoErrors();
+
+        expect($role->fresh()?->name)->toBe('Photographer');
     });
 
     it('removes a later role no account has, and logs its name and permissions (D3-40)', function () {

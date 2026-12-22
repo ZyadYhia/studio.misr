@@ -90,19 +90,34 @@ test('staff can not open the history', async ({ page }) => {
 });
 
 test('an open history shows a new action live', async ({ page, browser }) => {
+    test.setTimeout(90_000);
     await logIn(page, 'test', 'password', /\/reports\/printing$/);
-    await page.goto('/activity');
+    // Only logins, so the rows other tests add don't push it off the page.
+    await page.goto('/activity?group=log_in_and_out');
     await page.waitForLoadState('networkidle');
     await expect(page.locator('[data-test="activity-paging"]')).toBeVisible();
-    const first = page.locator('tr[data-test^="activity-"]').first();
-    const before = await first.getAttribute('data-test');
+    // The staff account's newest login: other tests add rows of their own at
+    // the same time, so it isn't always the first row.
+    const login = page
+        .locator('tr[data-test^="activity-"]')
+        .filter({ hasText: 'Test Staff' })
+        .filter({
+            has: page.locator('[data-test="activity-action"]', {
+                hasText: 'تسجيل الدخول',
+            }),
+        })
+        .first();
+    const before =
+        (await login.count()) > 0 ? await login.getAttribute('data-test') : '';
 
     const staff = await browser.newPage();
     await logIn(staff, 'test-staff', '1234', /\/entries\/waiting$/);
     await staff.close();
 
-    await expect(first).not.toHaveAttribute('data-test', before ?? '');
-    await expect(first.locator('[data-test="activity-action"]')).toHaveText(
-        'تسجيل الدخول',
-    );
+    // The history reloads 1 second after the last new row (TDR-018), so while
+    // the other tests keep adding rows it waits for them to pause.
+    await expect(login).toBeVisible();
+    await expect(login).not.toHaveAttribute('data-test', before ?? '', {
+        timeout: 60_000,
+    });
 });

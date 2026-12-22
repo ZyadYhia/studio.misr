@@ -93,7 +93,7 @@ export default function ActivityHistory({
 
             <div className="flex flex-col gap-5 p-4 md:p-6">
                 <div className="flex flex-col gap-1">
-                    <h1 className="text-2xl font-semibold">{title}</h1>
+                    <h1 className="text-xl font-bold md:text-2xl">{title}</h1>
                     <p className="text-sm text-muted-foreground">
                         {t('activity.subtitle')}
                     </p>

@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-008, T-009, T-016, T-017 |
 | Related | T-032 (built screens match their designs, before the accounts, activity and roles screens were built) |
-| References | PRD 03 D3-40, D3-57, D3-58; architecture.md §4 "Roles & permissions", §6; design-system.md §1, §5, DS-11, DS-26, DS-34; TDR-004, TDR-013, TDR-014 |
+| References | PRD 03 D3-40, D3-57, D3-58; architecture.md §4 "Roles & permissions", §6; design-system.md §1, §5, DS-11, DS-26, DS-34; TDR-004, TDR-006, TDR-013, TDR-014 |
 | Design | [Roles & permissions](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Roles) · [Accounts](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Accounts) · [Activity history](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Activity) · [Settings](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Settings) — screen designs canvas. **Every state:** [T-017 · الأدوار والصلاحيات](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T017) — screens by task. **In the workflow:** [الحسابات والصلاحيات والإعدادات](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Admin) — screens by workflow. The designs exist already and don't change: this task makes the built screens match them (design-system.md DS-26, DS-31). The long role name has no frame; how it shows is decided in DS-34. |
 
 ## WHAT — the problem
@@ -39,7 +39,11 @@ The findings are fixed in one task because the user asked for that on 2026-12-22
 
 In:
 - B1 – b6 on the roles screen.
+- A long role name on the accounts screen (role column, role choice) and in the activity history (table, details) — added while building, see Decisions.
 - The shield icon on the accounts screen (b4).
+- The active menu item's icon in dark, in the sidebar — added in review, see Decisions.
+- The sidebar's look beside the design, and an end-to-end test that failed now and then — added in QA, see Decisions.
+- "database is locked" when two devices save at the same moment — added in review, see Decisions.
 - The page title, main button position and warning icon on the accounts, activity history and settings screens, where they have the same difference (b6, DS-34).
 
 Out:
@@ -87,18 +91,27 @@ All decided with the user on 2026-12-22:
 - **Long role name:** wraps, never cut — DS-34.
 - **One task** for all the findings.
 
+**Decided while building (2026-12-22, with the user):**
+
+- **Long role name on other screens** (step 5): the role choice on the accounts screen and the activity history also ran off the screen with a one-word long name, so they are fixed here too — DS-34. The role choice's box grows with the name.
+- **Locked ticked checkbox** (found in review): the built app shows it in faded red, the designs showed grey. Faded red stays, as a general rule for every design; the three design canvases were changed to match — DS-34.
+- **Icon of the chosen role and of the active menu item in dark** (found in review): `brand-400`, as the designs show, instead of `--primary` — DS-29.
+- **"database is locked"** (found in review, older than this task): when two devices saved at the same moment, one could fail at once; it also made the end-to-end tests fail now and then. Transactions now take the write lock when they start — TDR-006; tested in `BaseConfigurationTest`.
+- **Sidebar beside the design** (found in QA, older than this task): the marker of the active item, the row height, icon size, text weight, spacing, the lines under the header and above the footer, and the collapsed width now match the T017 frames; the small line under the chosen role is semi-bold, as in the design — DS-29.
+- **End-to-end test "an open history shows a new action live"** (found in QA): it failed 2 of 5 times, because the history reloads 1 second after the last new row (TDR-018) and the other tests kept adding rows. The test now looks at the logins only (so other rows don't push the login off the page) and waits up to 60 seconds for the reload; the app's behaviour doesn't change.
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] A role can't be created or renamed to a name that differs from another role's, or from a built-in role's label, only in letter case; the message is «فيه دور بالاسم ده.» / "A role with this name already exists." — tested.
-- [ ] A role can change the letter case of its own name, and names are saved as typed — tested.
-- [ ] Unticked checkboxes have a contrast of at least 3 : 1 with the card, in light and dark.
-- [ ] At 1280 px in Arabic, the hint and «حفظ الصلاحيات» are on one line — tested.
-- [ ] A role with a one-word name of 255 characters stays inside the list, the card and the delete dialog, and can be deleted — tested.
-- [ ] The shield with a check mark is on the built-in roles and on «الدور».
-- [ ] Page titles, main buttons and warning icons on the roles, accounts, activity history and settings screens match their designs, on PC and phone width.
-- [ ] Every T017 board state matches its frame, except the parts listed under "Out".
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] A role can't be created or renamed to a name that differs from another role's, or from a built-in role's label, only in letter case; the message is «فيه دور بالاسم ده.» / "A role with this name already exists." — tested. *(RolesTest "validates the name", "refuses a new name that differs only in letter case")*
+- [x] A role can change the letter case of its own name, and names are saved as typed — tested. *(RolesTest "changes only the letter case of a role's own name", "saves the name as typed")*
+- [x] Unticked checkboxes have a contrast of at least 3 : 1 with the card, in light and dark. *(measured on the local site: 4.76 : 1 light, 6.78 : 1 dark; the locked roles' disabled boxes stay at half opacity)*
+- [x] At 1280 px in Arabic, the hint and «حفظ الصلاحيات» are on one line — tested. *(e2e roles.spec.ts)*
+- [x] A role with a one-word name of 255 characters stays inside the list, the card and the delete dialog, and can be deleted — tested. *(e2e roles.spec.ts, also the accounts role choice and the activity history)*
+- [x] The shield with a check mark is on the built-in roles and on «الدور». *(checked on the local site)*
+- [x] Page titles, main buttons and warning icons on the roles, accounts, activity history and settings screens match their designs, on PC and phone width. *(measured on the local site at 1280 px and 390 px)*
+- [x] Every T017 board state matches its frame, except the parts listed under "Out". *(all nine frames compared with the built screen, after the two decisions made in review; the sidebar measured against the frame after QA)*
+- [x] Definition of Done (tasks/README.md) met. *(every step of composer check, npm run build, and Playwright six times in a row pass)*

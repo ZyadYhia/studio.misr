@@ -34,6 +34,13 @@ interface RoleRepositoryContract
      */
     public function namesExcept(array $builtInNames): array;
 
+    /**
+     * The name of every role but the given one, oldest first.
+     *
+     * @return list<string>
+     */
+    public function namesOfOthers(?int $exceptId): array;
+
     public function create(string $name): Role;
 
     public function rename(Role $role, string $name): void;

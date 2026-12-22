@@ -5,7 +5,7 @@ import {
     Check,
     KeyRound,
     Lock,
-    Shield,
+    ShieldCheck,
     TriangleAlert,
     Undo2,
     UserPlus,
@@ -108,9 +108,11 @@ export default function Accounts({ accounts, abilities, laterRoles }: Props) {
             <Head title={title} />
 
             <div className="flex flex-col gap-5 p-4 md:p-6">
-                <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex flex-wrap items-end justify-between gap-4">
                     <div className="flex flex-col gap-1">
-                        <h1 className="text-2xl font-semibold">{title}</h1>
+                        <h1 className="text-xl font-bold md:text-2xl">
+                            {title}
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             {t('accounts.subtitle')}
                         </p>
@@ -203,6 +205,11 @@ function RolesLiveReload() {
 
 const ROLES_LIVE_EVENTS = ['.roles.changed'];
 
+/** The role choice grows with a long role name instead of cutting it (DS-34). */
+const ROLE_TRIGGER =
+    'w-full min-h-control text-start wrap-anywhere whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none';
+const ROLE_OPTIONS = 'max-w-(--radix-select-trigger-width) wrap-anywhere';
+
 function Th({ children }: { children: string }) {
     return <th className="px-4 py-2.5 text-start font-medium">{children}</th>;
 }
@@ -253,7 +260,14 @@ function AccountRow({
                 </span>
             </td>
             <td className="px-4 py-2.5 max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end max-md:p-0">
-                <Badge variant="outline">{roleLabel(t, account.role)}</Badge>
+                <div className="md:min-w-28">
+                    <Badge
+                        variant="outline"
+                        className="shrink text-start wrap-anywhere whitespace-normal"
+                    >
+                        {roleLabel(t, account.role)}
+                    </Badge>
+                </div>
             </td>
             <td className="px-4 py-2.5 max-md:hidden">
                 <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -273,7 +287,7 @@ function AccountRow({
                             onClick={onChangeRole}
                             data-test="change-role"
                         >
-                            <Shield aria-hidden="true" />
+                            <ShieldCheck aria-hidden="true" />
                             {t('accounts.role.button')}
                         </Button>
                     )}
@@ -556,12 +570,12 @@ function CreateAccountDialog({
                         >
                             <SelectTrigger
                                 id="account-role"
-                                className="w-full"
+                                className={ROLE_TRIGGER}
                                 data-test="account-role"
                             >
                                 <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className={ROLE_OPTIONS}>
                                 {roles.map((role) => (
                                     <SelectItem key={role} value={role}>
                                         {roleLabel(t, role)}
@@ -665,13 +679,13 @@ function ChangeRoleDialog({
                         >
                             <SelectTrigger
                                 id="account-new-role"
-                                className="w-full"
+                                className={ROLE_TRIGGER}
                                 data-test="new-role"
                                 aria-invalid={form.errors.role !== undefined}
                             >
                                 <SelectValue />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className={ROLE_OPTIONS}>
                                 {roles.map((role) => (
                                     <SelectItem key={role} value={role}>
                                         {roleLabel(t, role)}
@@ -817,7 +831,7 @@ function DisableDialog({
             >
                 <div className="flex items-start gap-3">
                     <span
-                        className="flex size-10 shrink-0 items-center justify-center rounded-full bg-status-failed-backup text-status-failed-backup-foreground"
+                        className="flex size-8 shrink-0 items-center justify-center rounded-md bg-status-failed-backup text-status-failed-backup-foreground"
                         aria-hidden="true"
                     >
                         <TriangleAlert className="size-5" />

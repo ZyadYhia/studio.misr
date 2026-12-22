@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { MenuGroup } from '@/lib/navigation';
+import { cn } from '@/lib/utils';
 
 /** The sidebar's groups and items, translated (design-system.md DS-25). */
 export function NavMain({ groups }: { groups: MenuGroup[] }) {
@@ -18,25 +19,35 @@ export function NavMain({ groups }: { groups: MenuGroup[] }) {
     return groups.map((group) => (
         <SidebarGroup
             key={group.label}
-            className="px-2 py-0"
+            className="gap-0.5 px-2 py-0"
             data-test={`nav-group-${group.label}`}
         >
-            <SidebarGroupLabel>
+            <SidebarGroupLabel className="h-7.5 text-muted-foreground group-data-[collapsible=icon]:hidden">
                 {t(`navigation.groups.${group.label}`)}
             </SidebarGroupLabel>
-            <SidebarMenu>
+            <SidebarMenu className="gap-0.5">
                 {group.items.map((item) => {
                     const label = t(`navigation.screens.${item.label}`);
+                    const active = isCurrentUrl(item.href);
 
                     return (
-                        <SidebarMenuItem key={item.screen}>
+                        <SidebarMenuItem
+                            key={item.screen}
+                            // Active: a 3 px brand marker on the sidebar's
+                            // start edge, outside the row (DS-29).
+                            className={cn(
+                                active &&
+                                    'before:absolute before:inset-y-2 before:-start-2 before:w-[3px] before:rounded-full before:bg-brand',
+                            )}
+                        >
                             <SidebarMenuButton
                                 asChild
-                                isActive={isCurrentUrl(item.href)}
+                                isActive={active}
                                 tooltip={{ children: label }}
-                                // Active: accent background, primary icon and a
-                                // 3 px brand marker on the start side (DS-29).
-                                className="relative data-[active=true]:before:absolute data-[active=true]:before:inset-y-1.5 data-[active=true]:before:start-0 data-[active=true]:before:w-[3px] data-[active=true]:before:rounded-full data-[active=true]:before:bg-brand data-[active=true]:[&>svg]:text-primary"
+                                // 36 px rows with 20 px icons. Active: accent
+                                // background, semi-bold, primary icon (brand-400
+                                // in dark) (DS-29).
+                                className="h-9 gap-2.5 px-2.5 group-data-[collapsible=icon]:h-9! group-data-[collapsible=icon]:w-full! group-data-[collapsible=icon]:px-2.5! data-[active=true]:font-semibold [&>svg]:size-5 data-[active=true]:[&>svg]:text-primary dark:data-[active=true]:[&>svg]:text-brand-400"
                             >
                                 <Link
                                     href={item.href}

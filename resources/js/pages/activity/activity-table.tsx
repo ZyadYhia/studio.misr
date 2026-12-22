@@ -106,9 +106,9 @@ function ActivityTableRow({
                 </div>
             </td>
             <td className="px-4 py-3 max-md:block max-md:p-0">
-                <div className="flex flex-col">
+                <div className="flex flex-col md:min-w-24">
                     <span className="font-semibold">{whoLabel(t, row)}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs wrap-anywhere text-muted-foreground">
                         {whoRole(t, row)}
                     </span>
                 </div>
@@ -123,8 +123,10 @@ function ActivityTableRow({
                 </Badge>
             </td>
             <td className="px-4 py-3 max-md:block max-md:p-0">
-                <div className="flex flex-col items-start gap-0.5">
-                    <span>{subjectLabel(t, row)}</span>
+                <div className="flex flex-col items-start gap-0.5 md:min-w-32">
+                    <span className="wrap-anywhere">
+                        {subjectLabel(t, row)}
+                    </span>
                     {row.photoNumbers.map((number) => (
                         <span
                             key={number}
