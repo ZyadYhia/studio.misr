@@ -40,11 +40,11 @@ export function DeleteRoleDialog({
         >
             <AlertDialogContent data-test="delete-role-dialog">
                 <div className="flex items-start gap-3">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-status-failed-backup text-status-failed-backup-foreground">
+                    <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-status-failed-backup text-status-failed-backup-foreground">
                         <TriangleAlert className="size-5" aria-hidden="true" />
                     </span>
-                    <div className="flex flex-col gap-1.5">
-                        <AlertDialogTitle className="text-base">
+                    <div className="flex min-w-0 flex-col gap-1.5">
+                        <AlertDialogTitle className="text-base wrap-anywhere">
                             {t('roles.screen.delete_title', { name })}
                         </AlertDialogTitle>
                         <AlertDialogDescription>

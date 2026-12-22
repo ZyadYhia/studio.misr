@@ -2,14 +2,15 @@
 
 namespace App\Http\Requests\Roles\Concerns;
 
+use App\Contracts\Repositories\RoleRepositoryContract;
 use App\Enums\Locale;
 use App\Enums\Role as BuiltInRole;
 use Closure;
-use Illuminate\Validation\Rule;
 
 /**
  * A role's name: trimmed, required, at most 255 characters, unique among the
- * roles and not a built-in role's label in either language (PRD 03 D3-57).
+ * roles and not a built-in role's label in either language, whatever the
+ * letter case (PRD 03 D3-57).
  */
 trait ValidatesRoleName
 {
@@ -23,16 +24,26 @@ trait ValidatesRoleName
     /**
      * @return array<string, array<mixed>>
      */
-    protected function nameRules(?int $ignoreId = null): array
+    protected function nameRules(RoleRepositoryContract $roles, ?int $ignoreId = null): array
     {
         return [
             'name' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('roles', 'name')->ignore($ignoreId),
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    if (in_array($value, self::builtInLabels(), true)) {
+                // Compared here, not in SQL: SQLite's lower() only changes
+                // English letters (T-033).
+                function (string $attribute, mixed $value, Closure $fail) use ($roles, $ignoreId): void {
+                    if (! is_string($value)) {
+                        return;
+                    }
+
+                    $taken = array_map(
+                        mb_strtolower(...),
+                        [...$roles->namesOfOthers($ignoreId), ...self::builtInLabels()],
+                    );
+
+                    if (in_array(mb_strtolower($value), $taken, true)) {
                         $fail(__('roles.screen.validation.name_taken'));
                     }
                 },
@@ -49,7 +60,6 @@ trait ValidatesRoleName
             'name.required' => __('roles.screen.validation.name_required'),
             // The accounts screen's "too long" text (T-008).
             'name.max' => __('accounts.validation.name_max'),
-            'name.unique' => __('roles.screen.validation.name_taken'),
         ];
     }
 

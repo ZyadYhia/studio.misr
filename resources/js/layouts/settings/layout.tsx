@@ -12,7 +12,9 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
     return (
         <div className="mx-auto flex w-full max-w-[860px] flex-col gap-6 p-4 md:p-6">
             <header className="flex flex-col gap-1">
-                <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
+                <h1 className="text-xl font-bold md:text-2xl">
+                    {t('settings.title')}
+                </h1>
                 <p className="text-sm text-muted-foreground">
                     {t('settings.description')}
                 </p>

@@ -134,13 +134,17 @@ describe('NavMain', () => {
 
         expect(waiting).toHaveAttribute('href', '/entries/waiting');
         expect(waiting).toHaveAttribute('data-active', 'true');
-        // The 3 px brand marker on the start side and the primary icon (DS-29).
-        expect(waiting).toHaveClass(
-            'data-[active=true]:before:start-0',
-            'data-[active=true]:before:w-[3px]',
-            'data-[active=true]:before:bg-brand',
-            'data-[active=true]:[&>svg]:text-primary',
+        // The primary icon, and the 3 px brand marker on the sidebar's start
+        // edge, on the current screen only (DS-29).
+        expect(waiting).toHaveClass('data-[active=true]:[&>svg]:text-primary');
+        expect(waiting.closest('li')).toHaveClass(
+            'before:-start-2',
+            'before:w-[3px]',
+            'before:bg-brand',
         );
+        expect(
+            screen.getByRole('link', { name: 'Search' }).closest('li'),
+        ).not.toHaveClass('before:bg-brand');
     });
 
     it('names the collapse button in the user language', () => {

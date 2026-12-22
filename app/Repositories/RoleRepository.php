@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Contracts\Repositories\RoleRepositoryContract;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -32,6 +33,16 @@ class RoleRepository implements RoleRepositoryContract
     {
         return array_values(Role::query()
             ->whereNotIn('name', $builtInNames)
+            ->orderBy('id')
+            ->get()
+            ->map(fn (Role $role): string => $role->name)
+            ->all());
+    }
+
+    public function namesOfOthers(?int $exceptId): array
+    {
+        return array_values(Role::query()
+            ->when($exceptId !== null, fn (Builder $query) => $query->whereKeyNot($exceptId))
             ->orderBy('id')
             ->get()
             ->map(fn (Role $role): string => $role->name)

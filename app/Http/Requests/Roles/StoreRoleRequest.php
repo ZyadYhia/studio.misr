@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Roles;
 
+use App\Contracts\Repositories\RoleRepositoryContract;
 use App\DataTransferObjects\Input\CreateRoleData;
 use App\Http\Requests\Roles\Concerns\ValidatesRoleName;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -24,9 +25,9 @@ class StoreRoleRequest extends FormRequest
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(RoleRepositoryContract $roles): array
     {
-        return $this->nameRules();
+        return $this->nameRules($roles);
     }
 
     /**

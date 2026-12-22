@@ -110,3 +110,111 @@ test('a role an account has cannot be removed', async ({ page }) => {
     await page.locator(`[data-test="role-${roleName}"]`).click();
     await expect(page.locator('[data-test="delete-role"]')).toBeDisabled();
 });
+
+test('a one-word name of 255 characters stays on the screen, and its role can be removed (T-033)', async ({
+    page,
+}) => {
+    const longName = `e2e-role-${stamp}-`.padEnd(255, 'x');
+    const insideTable = async () =>
+        expect(
+            await page
+                .locator('table')
+                .evaluate(
+                    (el) => el.scrollWidth - el.parentElement!.clientWidth,
+                ),
+        ).toBeLessThanOrEqual(0);
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await logIn(page, 'test-admin', 'password');
+    await expect(page).toHaveURL(/\/reports\/printing$/);
+    // In Arabic: navigation.spec.ts turns this account to English for a moment.
+    await expect(async () => {
+        await page.goto('/roles');
+        await expect(page.locator('html')).toHaveAttribute('dir', 'rtl', {
+            timeout: 500,
+        });
+    }).toPass({ timeout: 15_000 });
+
+    // The save button is on the same line as its hint, at the end side (DS-34).
+    const save = page.locator('[data-test="save-permissions"]');
+    const hint = save.locator('xpath=preceding-sibling::span');
+    const saveBox = await save.boundingBox();
+    const hintBox = await hint.boundingBox();
+    expect(saveBox).not.toBeNull();
+    expect(hintBox).not.toBeNull();
+    expect(saveBox!.x + saveBox!.width).toBeLessThanOrEqual(hintBox!.x);
+    expect(saveBox!.y).toBeLessThan(hintBox!.y + hintBox!.height);
+
+    await page.locator('[data-test="create-role"]').click();
+    await page.locator('#role-name').fill(longName);
+    await page
+        .locator('[data-test="role-name-form"] button[type="submit"]')
+        .click();
+    await expect(page.locator('[data-test="role-name-form"]')).toBeHidden();
+
+    // The name wraps inside the list and the card.
+    const item = page.locator(`[data-test="role-${longName}"]`);
+    await expect(item).toBeVisible();
+
+    for (const box of [
+        item,
+        page.locator('[data-test="role-list"]'),
+        page.locator('[data-test="role-permissions"]'),
+    ]) {
+        expect(
+            await box.evaluate((el) => el.scrollWidth - el.clientWidth),
+        ).toBeLessThanOrEqual(0);
+    }
+
+    // On the accounts screen the role choice and the role column wrap it too
+    // (the account is the one the first test made).
+    const account = page.locator(`[data-test="account-${username}"]`);
+    await page.goto('/accounts');
+    await account.locator('[data-test="change-role"]').click();
+    const choice = page.locator('[data-test="new-role"]');
+    await choice.click();
+    await page.getByRole('option', { name: longName }).click();
+    await expect(choice).toContainText(longName);
+    const form = page.getByRole('dialog');
+    await expect(form).toBeInViewport({ ratio: 1 });
+    expect(
+        await form.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(0);
+    await form.locator('button[type="submit"]').click();
+    await expect(form).toBeHidden();
+    const badge = await account.getByText(longName).boundingBox();
+    expect(badge).not.toBeNull();
+    expect(badge!.x).toBeGreaterThanOrEqual(0);
+    expect(badge!.x + badge!.width).toBeLessThanOrEqual(1280);
+
+    // Give the account its first role back, so the long one can be removed.
+    await account.locator('[data-test="change-role"]').click();
+    await choice.click();
+    await page.getByRole('option', { name: roleName, exact: true }).click();
+    await form.locator('button[type="submit"]').click();
+    await expect(form).toBeHidden();
+    await expect(account).not.toContainText(longName);
+
+    // The dialog's buttons are on the screen and work.
+    await page.goto('/roles');
+    await item.click();
+    await page.locator('[data-test="delete-role"]').click();
+    const confirm = page.locator('[data-test="confirm-delete-role"]');
+    await expect(confirm).toBeInViewport({ ratio: 1 });
+    await confirm.click();
+    await expect(item).toBeHidden();
+
+    // The history shows the removed role's name inside its table and in the
+    // details of the row.
+    await page.goto('/activity');
+    const row = page.locator('tr').filter({ hasText: longName }).first();
+    await expect(row).toBeVisible();
+    await insideTable();
+    await row.locator('[data-test="activity-details-button"]').click();
+    const details = page.locator('[data-test="activity-details"]');
+    await expect(details).toContainText(longName);
+    expect(
+        await details.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(0);
+    await insideTable();
+});

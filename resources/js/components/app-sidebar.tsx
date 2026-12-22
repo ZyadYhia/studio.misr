@@ -38,10 +38,15 @@ export function AppSidebar() {
             aria-label={t('navigation.label')}
             data-test="app-sidebar"
         >
-            <SidebarHeader>
+            <SidebarHeader className="border-b border-sidebar-border px-1 py-3.5">
                 <SidebarMenu>
                     <SidebarMenuItem className="flex items-center gap-1">
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            // As tall as the logo (T-022), open or collapsed.
+                            className="h-11.5 group-data-[collapsible=icon]:h-11.5!"
+                        >
                             <Link href={home()} prefetch>
                                 <AppLogo subtitle={!isMobile} />
                             </Link>
@@ -62,11 +67,11 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="gap-4 py-2">
                 <NavMain groups={menuFor(navigation?.screens ?? [])} />
             </SidebarContent>
 
-            <SidebarFooter>
+            <SidebarFooter className="border-t border-sidebar-border">
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

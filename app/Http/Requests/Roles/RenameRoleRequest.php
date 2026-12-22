@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Roles;
 
+use App\Contracts\Repositories\RoleRepositoryContract;
 use App\DataTransferObjects\Input\RenameRoleData;
 use App\Http\Requests\Roles\Concerns\ChangesRole;
 use App\Http\Requests\Roles\Concerns\ValidatesRoleName;
@@ -26,9 +27,9 @@ class RenameRoleRequest extends FormRequest
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(RoleRepositoryContract $roles): array
     {
-        return $this->nameRules($this->roleId());
+        return $this->nameRules($roles, $this->roleId());
     }
 
     /**

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
     actionLabel,
     badgeClass,
@@ -81,7 +82,7 @@ export function ActivityDetails({
                                 </span>
                                 <div className="flex flex-wrap items-center gap-2 text-sm">
                                     <span
-                                        className="text-muted-foreground line-through"
+                                        className="min-w-0 wrap-anywhere text-muted-foreground line-through"
                                         data-test="change-old"
                                     >
                                         {valueLabel(t, change, change.old)}
@@ -91,7 +92,7 @@ export function ActivityDetails({
                                         aria-hidden="true"
                                     />
                                     <span
-                                        className="font-semibold"
+                                        className="min-w-0 font-semibold wrap-anywhere"
                                         data-test="change-new"
                                     >
                                         {valueLabel(t, change, change.new)}
@@ -145,7 +146,12 @@ function Item({
     return (
         <>
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className={plain ? 'font-normal' : 'font-semibold'}>
+            <dd
+                className={cn(
+                    'min-w-0 wrap-anywhere',
+                    plain ? 'font-normal' : 'font-semibold',
+                )}
+            >
                 {children}
             </dd>
         </>

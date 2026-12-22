@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Lock, Shield, User } from 'lucide-react';
+import { Lock, ShieldCheck, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { roleMeta, roleName } from './labels';
@@ -29,7 +29,7 @@ export function RoleList({ roles, selectedId, onSelect }: Props) {
                 const Icon: LucideIcon = role.fixed
                     ? Lock
                     : role.builtIn
-                      ? Shield
+                      ? ShieldCheck
                       : User;
 
                 return (
@@ -43,21 +43,26 @@ export function RoleList({ roles, selectedId, onSelect }: Props) {
                         className={cn(
                             'relative flex w-full items-start gap-2 rounded-md px-3 py-2.5 text-start text-sm outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
                             current &&
-                                'bg-accent before:absolute before:inset-y-1.5 before:start-0 before:w-[3px] before:rounded-full before:bg-brand',
+                                'bg-accent before:absolute before:inset-y-2 before:-start-2 before:w-[3px] before:rounded-full before:bg-brand',
                         )}
                     >
                         <Icon
                             className={cn(
                                 'mt-0.5 size-5 shrink-0',
-                                current && 'text-primary',
+                                current && 'text-primary dark:text-brand-400',
                             )}
                             aria-hidden="true"
                         />
                         <span className="flex min-w-0 grow flex-col">
-                            <span className="font-semibold">
+                            <span className="font-semibold wrap-anywhere">
                                 {roleName(t, role)}
                             </span>
-                            <span className="text-xs text-muted-foreground">
+                            <span
+                                className={cn(
+                                    'text-xs text-muted-foreground',
+                                    current && 'font-semibold',
+                                )}
+                            >
                                 {roleMeta(t, role)}
                             </span>
                         </span>

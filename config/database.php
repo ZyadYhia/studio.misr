@@ -41,7 +41,8 @@ return [
             'busy_timeout' => env('DB_BUSY_TIMEOUT', 5000),
             'journal_mode' => env('DB_JOURNAL_MODE', 'wal'),
             'synchronous' => null,
-            'transaction_mode' => 'DEFERRED',
+            // Take the write lock at the start, so the busy timeout applies (TDR-006).
+            'transaction_mode' => 'IMMEDIATE',
         ],
 
         'mysql' => [
