@@ -67,11 +67,19 @@ export type ActivityUserData = {
 id: number,
 name: string,
 };
+export type BackupNoticeData = {
+uploadWaiting: boolean,
+date: string,
+time: string,
+isPm: boolean,
+isToday: boolean,
+};
 export type BackupResultData = {
 status: App.Enums.BackupStatus,
 at: string,
 pendingUpload: boolean,
 error: string | null,
+copyMade: boolean,
 };
 export type LoginAccountData = {
 username: string,

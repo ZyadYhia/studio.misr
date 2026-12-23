@@ -2,6 +2,7 @@
 
 namespace App\Contracts\Services;
 
+use App\DataTransferObjects\Output\BackupNoticeData;
 use App\DataTransferObjects\Output\BackupResultData;
 
 /**
@@ -30,4 +31,12 @@ interface BackupServiceContract
      * The last stored result, if any backup ran yet.
      */
     public function lastResult(): ?BackupResultData;
+
+    /**
+     * The failed-backup banner (PRD 03 D3-42, design-system.md DS-36, T-026):
+     * shown while the last backup failed or a copy still waits to be
+     * uploaded; null when there is nothing to show. Who may see it is checked
+     * by the caller ("See backup status").
+     */
+    public function notice(): ?BackupNoticeData;
 }

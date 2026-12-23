@@ -5,7 +5,7 @@
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
 | Engine | SQLite (TDR-006): WAL, busy timeout, foreign keys on, auto-increment integer IDs on every table |
 | Time | All timestamps stored in **UTC**; shown and calculated in Egypt time (`Africa/Cairo`), see architecture.md |
-| Last updated | 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
+| Last updated | 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
 
 ## 1. Tables at a glance
 
@@ -105,7 +105,7 @@ The owner report counts `printed` rows per user and per period; reprints count e
 |---|---|---|
 | `id` | integer PK | |
 | `key` | string, unique | e.g. `last_backup` |
-| `value` | JSON | e.g. `{"status": "failed", "at": "…UTC", "pending_upload": true, "error": "…"}` |
+| `value` | JSON | e.g. `{"status": "failed", "at": "…UTC", "pending_upload": true, "copy_made": true, "error": "…"}`. `copy_made` (added 2026-12-23, T-026): false when that run's copy itself failed; a row without it is read as true (TDR-016) |
 | `updated_at` | timestamp | |
 
 Stored in the database (not the cache) so the failed-backup notice for owner / super admin survives a server restart (TDR-016).

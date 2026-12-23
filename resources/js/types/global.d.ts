@@ -21,6 +21,10 @@ declare module '@inertiajs/core' {
                 tablet: boolean;
             } | null;
             sidebarOpen: boolean;
+            /** The user has "See backup status" (PRD 03 D3-42, D3-43). */
+            backupStatus: boolean;
+            /** The failed-backup banner, or null (DS-36, T-026). */
+            backupNotice: App.DataTransferObjects.Output.BackupNoticeData | null;
             locale: App.Enums.Locale;
             theme: App.Enums.Theme | null;
             [key: string]: unknown;

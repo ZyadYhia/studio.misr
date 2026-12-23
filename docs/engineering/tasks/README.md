@@ -62,7 +62,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-023](T-023-certificate-renewal.md) | Local HTTPS certificate renewal | T-019 | To do |
 | [T-024](T-024-own-account-settings.md) | Own account settings: own name, username and (owner / super admin) login method | T-006, T-007 | To do |
 | [T-025](T-025-print-status.md) | Print status: mark printed / not printed, `print_events` for the report | T-007, T-010 | To do |
-| [T-026](T-026-failed-backup-notice.md) | Failed-backup notice for owner and super admin | T-007, T-018, T-021 | To do |
+| [T-026](T-026-failed-backup-notice.md) | Failed-backup notice for owner and super admin | T-007, T-018, T-021 | Done |
 | [T-027](T-027-ci-checks-on-pull-requests.md) | CI on every PR: separate Backend lint, Frontend lint, Tests and E2E (Playwright) checks, required to merge | T-002 | Done |
 | [T-028](T-028-pull-request-template.md) | Pull request description template: summary, task, type, changes, how to test, specs, checklist, screenshots, reviewer notes | T-002 | Done |
 | [T-029](T-029-manual-testing-by-the-user.md) | Manual tests the user must do by hand (testing plans in `docs/action-to-be-taken/`), starting with the T-018 backup and restore tests | T-018 | To do |

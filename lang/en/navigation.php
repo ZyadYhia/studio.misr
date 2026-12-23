@@ -26,6 +26,15 @@ return [
         'connected' => 'Connected — live updates',
         'disconnected' => 'Offline — reconnecting',
     ],
+    // The failed-backup banner at the top of every page (DS-36, T-026).
+    'backup' => [
+        'failed' => 'The last backup failed (:time). The system will try again automatically.',
+        'upload_waiting' => 'The last backup was made on this computer but is not uploaded to Google Drive yet. It uploads automatically when the internet is back.',
+        'today' => 'today :time',
+        'on_date' => ':date :time',
+        'am' => ':time AM',
+        'pm' => ':time PM',
+    ],
     'placeholder' => 'This screen is not ready yet.',
     'forbidden' => [
         'title' => 'Not allowed',

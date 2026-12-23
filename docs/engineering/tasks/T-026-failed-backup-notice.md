@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-007, T-018, T-021 |
 | Related | — |
@@ -54,13 +54,20 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 
 - **Where and who** (open question 1): a soft red banner at the top of every page in the app shell, for users with a new permission **"See backup status"** (studio owner and super admin). Recorded in PRD 03 D3-42, D3-43 and the permission table, and in TDR-016.
 
+**Decided while building (2026-12-23, with the user):**
+
+- **Banner texts** (step 4): the canvases disagreed (Main prototype: one combined text; System pages artboard: two texts). The banner uses the **two texts** of the System pages design: the copy itself failed (with its time), or the copy was made and only its upload waits. Recorded in design-system.md DS-36 and PRD 03 D3-42; the Main prototype's text is brought in line in the canvases.
+- **Time in the failed text** (step 4): Cairo time; «اليوم 3:00 ص» / "today 3:00 AM" for today, otherwise «2026-12-20 3:00 ص» / "2026-12-20 3:00 AM" (the D3-53 pattern). Recorded in DS-36.
+- **Telling the two cases apart** (step 1): T-018's `last_backup` couldn't (a failed copy with an older copy still waiting looked like a waiting upload). The backup service now also stores **`copy_made`**; a row without it is read as true. A small change to T-018's writer, moved into this task. Recorded in TDR-016 and schema.md.
+- **Live-update event** (step 6): `App\Events\BackupStatusChanged`, named `backup.status_changed`, on `backup-status`, with the `system_status` row ID, after **every** saved result (success too). Recorded in TDR-018.
+
 ## Open questions (answer before starting)
 
 None. All answered on 2026-12-12 (see above).
 
 ## Acceptance criteria
 
-- [ ] The notice shows to owner and super admin only, while the last backup failed or an upload is pending — tested.
-- [ ] It appears and disappears live, and clears after a successful run — tested.
-- [ ] The banner is on every page, controlled by "See backup status" — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] The notice shows to owner and super admin only, while the last backup failed or an upload is pending — tested (`tests/Feature/Backup/BackupNoticeTest.php`: per role and per result — failed, upload waiting, copy failed with an older copy waiting, success, no backup yet; channel authorisation per role in `tests/Feature/Broadcasting/ChannelAuthorizationTest.php`; Vitest `backup-notice.test.tsx`).
+- [x] It appears and disappears live, and clears after a successful run — tested (`tests/e2e/backup-notice.spec.ts` against Reverb; the broadcast after every saved result in `tests/Feature/Backup/BackupTest.php`).
+- [x] The banner is on every page, controlled by "See backup status" — tested (`BackupNoticeTest.php`: every menu screen and the 403 page, and a later-created role with only that permission; Playwright on two pages).
+- [x] Definition of Done (tasks/README.md) met: `composer check`, `npm run build` and `npm run test:e2e` pass (2026-12-23); every state on the T026 board checked on the local site (owner, super admin on accounts, staff, dark, English, phone width).
