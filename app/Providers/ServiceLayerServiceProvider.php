@@ -17,6 +17,7 @@ use App\Contracts\Services\ActivityLogServiceContract;
 use App\Contracts\Services\AuthenticationServiceContract;
 use App\Contracts\Services\BackupServiceContract;
 use App\Contracts\Services\EntryServiceContract;
+use App\Contracts\Services\OwnAccountServiceContract;
 use App\Contracts\Services\PhotoNumberPrefixServiceContract;
 use App\Contracts\Services\PhotoNumberServiceContract;
 use App\Contracts\Services\RoleServiceContract;
@@ -36,6 +37,7 @@ use App\Services\ActivityLogService;
 use App\Services\AuthenticationService;
 use App\Services\BackupService;
 use App\Services\EntryService;
+use App\Services\OwnAccountService;
 use App\Services\PhotoNumberPrefixService;
 use App\Services\PhotoNumberService;
 use App\Services\RoleService;
@@ -59,6 +61,7 @@ class ServiceLayerServiceProvider extends ServiceProvider
         AuthenticationServiceContract::class => AuthenticationService::class,
         BackupServiceContract::class => BackupService::class,
         EntryServiceContract::class => EntryService::class,
+        OwnAccountServiceContract::class => OwnAccountService::class,
         PhotoNumberPrefixServiceContract::class => PhotoNumberPrefixService::class,
         PhotoNumberServiceContract::class => PhotoNumberService::class,
         RoleServiceContract::class => RoleService::class,

@@ -91,6 +91,8 @@ return [
             'disabled' => 'إيقاف حساب',
             'enabled' => 'إعادة تفعيل حساب',
             'role_changed' => 'تغيير دور حساب',
+            'profile_updated' => 'تعديل بيانات الحساب',
+            'login_changed' => 'تغيير طريقة الدخول',
         ],
         'role' => [
             'created' => 'إنشاء دور',

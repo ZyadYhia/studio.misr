@@ -35,6 +35,8 @@ return [
         'am' => ':time ص',
         'pm' => ':time م',
     ],
+    // The user menu link to "My account settings" (T-024).
+    'my_account' => 'إعدادات حسابي',
     'placeholder' => 'هذه الشاشة قيد التنفيذ',
     'forbidden' => [
         'title' => 'غير مسموح',

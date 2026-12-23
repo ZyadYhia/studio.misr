@@ -83,6 +83,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Settings | Photo number prefixes, one default | owner, super admin | 02 D2-19, D2-22–D2-26 |
 | Accounts | Create/disable/re-enable staff, owner and "عميل" accounts, reset PINs / passwords; super admin accounts hidden from owners and never changed from the screen (2026-12-21, T-008) | owner, super admin | 03 D3-11, D3-14, D3-26, D3-28, D3-31 – D3-35, D3-47 – D3-50 |
 | Roles & permissions | Create roles from the 19 assignable permissions (D3-55); edit owner / staff / later roles; rename, remove unused; change an account's role on the accounts screen (D3-56) | super admin | 03 D3-9, D3-37–D3-40, D3-55 – D3-58 |
+| My account settings | Own name and username; own login method and new PIN / password (password for super admin / owner only); opened from the user menu; saved through `PATCH /account/profile` (`account.profile.update`) and `PUT /account/login` (`account.login.update`) (2026-12-23, T-024) | every role with an own-account permission (not عميل) | 03 D3-29, D3-30, D3-33, D3-60 |
 | Activity history | View every recorded action; newest first by default with a sort dropdown (2026-12-16), 50 per page; filters by user, action group (12 groups, 2026-12-21; 13 since T-017), date, photo number; filtered to one entry from the per-entry link (link built by T-013, T-014); super admin rows shown to the owner, super admin accounts not in the owner's user filter (2026-12-21, T-016) | owner, super admin | 03 D3-23, D3-24, D3-36, D3-51 – D3-53, 02 D2-45 |
 | Auth | Name dropdown (super admin hidden) + PIN / password, session rules per role | everyone | 03 D3-16–D3-22 |
 | Backups | Daily backup at 14:00 Cairo with catch-up; failed-backup banner on every page | system; notice to "See backup status" (owner, super admin) | TDR-016, 03 D3-42 |
@@ -102,6 +103,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Settings (prefixes) | `/settings/photo-number-prefixes` | `photo-number-prefixes.index` | `settings.manage` | T-009 |
 | Accounts | `/accounts` | `accounts.index` | `accounts.staff.manage` | T-008 |
 | Roles & permissions | `/roles` | `roles.index` | `roles.manage` | T-017 |
+| My account settings (user menu, not the sidebar; added 2026-12-23) | `/account` | `account.edit` | `own_account.profile` or `own_account.login_method` | T-024 |
 
 Until its feature task is built, a placeholder route checks its permission with Laravel's `can:` route middleware (it has no input and no controller); the feature task moves the check into its Form Request and policy (§6). A URL that matches no page gives a 404, except for "عميل", who is sent back to the customer form. `/` sends a logged-in user to their landing page (D3-41) and a guest to the login page; the starter kit's welcome and `/dashboard` pages are removed (T-021).
 

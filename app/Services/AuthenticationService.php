@@ -185,7 +185,7 @@ class AuthenticationService implements AuthenticationServiceContract
      * other role, including roles created later, uses a PIN (PRD 03 D3-18,
      * TDR-009).
      */
-    private function canUsePassword(User $user): bool
+    public function canUsePassword(User $user): bool
     {
         return $user->hasAnyRole([Role::SuperAdmin->value, Role::StudioOwner->value]);
     }

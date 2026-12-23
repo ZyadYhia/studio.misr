@@ -34,4 +34,11 @@ interface AuthenticationServiceContract
     public function findAccount(string $username): ?LoginAccountData;
 
     public function resetLogin(ResetLoginData $data): void;
+
+    /**
+     * Only the super admin and the studio owner may log in with a password;
+     * every other role, including roles created later, uses a PIN (PRD 03
+     * D3-18, TDR-009).
+     */
+    public function canUsePassword(User $user): bool;
 }

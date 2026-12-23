@@ -64,6 +64,9 @@ const LIVE_EVENTS = [
     '.account.enabled',
     '.account.login_reset',
     '.account.role_changed',
+    // A user changed their own account (T-024).
+    '.account.profile_updated',
+    '.account.login_changed',
 ];
 
 /**

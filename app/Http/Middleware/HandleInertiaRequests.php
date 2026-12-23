@@ -75,7 +75,7 @@ class HandleInertiaRequests extends Middleware
     }
 
     /**
-     * @return array{screens: list<string>, home: string|null, tablet: bool}
+     * @return array{screens: list<string>, home: string|null, tablet: bool, account: bool}
      */
     private function navigation(User $user): array
     {
@@ -85,6 +85,8 @@ class HandleInertiaRequests extends Middleware
             'screens' => array_map(fn ($screen) => $screen->value, $navigation->screens($user)),
             'home' => $navigation->landingUrl($user),
             'tablet' => $navigation->isTabletOnly($user),
+            // "My account settings" in the user menu (PRD 03 D3-60, T-024).
+            'account' => $navigation->hasOwnAccount($user),
         ];
     }
 }

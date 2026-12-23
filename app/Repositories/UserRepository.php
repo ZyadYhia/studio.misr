@@ -107,6 +107,11 @@ class UserRepository implements UserRepositoryContract
         $user->forceFill(['is_active' => $active])->save();
     }
 
+    public function updateProfile(User $user, string $name, string $username): void
+    {
+        $user->forceFill(['name' => $name, 'username' => $username])->save();
+    }
+
     public function changeRole(User $user, string $role): void
     {
         $user->syncRoles([$role]);

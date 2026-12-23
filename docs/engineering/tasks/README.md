@@ -60,7 +60,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-021](T-021-navigation-and-home-page.md) | App navigation and home page per role | T-005, T-006 | Done |
 | [T-022](T-022-studio-logo.md) | Studio logo and final brand red | T-005, T-006, T-021 | To do — high-res logo file still wanted (design-system.md §6) |
 | [T-023](T-023-certificate-renewal.md) | Local HTTPS certificate renewal | T-019 | To do |
-| [T-024](T-024-own-account-settings.md) | Own account settings: own name, username and (owner / super admin) login method | T-006, T-007 | To do |
+| [T-024](T-024-own-account-settings.md) | Own account settings: own name, username and (owner / super admin) login method | T-006, T-007 | Done |
 | [T-025](T-025-print-status.md) | Print status: mark printed / not printed, `print_events` for the report | T-007, T-010 | To do |
 | [T-026](T-026-failed-backup-notice.md) | Failed-backup notice for owner and super admin | T-007, T-018, T-021 | Done |
 | [T-027](T-027-ci-checks-on-pull-requests.md) | CI on every PR: separate Backend lint, Frontend lint, Tests and E2E (Playwright) checks, required to merge | T-002 | Done |

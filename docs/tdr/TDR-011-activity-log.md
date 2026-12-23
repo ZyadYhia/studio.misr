@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 (updated 2026-12-15: own display preferences not logged, T-005; login actions, T-006; 2026-12-21: account actions, T-008; prefix actions, T-009; action groups on the history screen, T-016; role actions, T-017) |
+| Date | 2026-12-09 (updated 2026-12-15: own display preferences not logged, T-005; login actions, T-006; 2026-12-21: account actions, T-008; prefix actions, T-009; action groups on the history screen, T-016; role actions, T-017; 2026-12-23: own account actions, T-024) |
 
 ## Context
 
@@ -25,6 +25,7 @@ The history records every action (entry created, photo number added/corrected, p
 - **Account actions (added 2026-12-21, T-008, decided with the user):** `account.created` (new values: name, username, role, login method), `account.disabled`, `account.enabled`, and a login reset from the accounts screen writes the same `auth.login_reset` as the server reset command (the method only). The subject is the account changed; the PIN or password is never written to the log.
 - **Prefix actions (added 2026-12-21, T-009, decided with the user):** `photo_number_prefix.created`, `photo_number_prefix.updated` (old and new value), `photo_number_prefix.deleted` (the value removed, and whether it was the default) and `photo_number_prefix.default_set` (the new default and the previous one, if any). These are the "settings changed" rows of PRD 03 D3-24. The first prefix created by the seeder (PRD 02 D2-48) is not a user action and writes no row.
 - **Role actions (added 2026-12-21, T-017, decided with the user):** `role.created` (new values: name, permissions), `role.permissions_changed` (old and new permission lists), `role.renamed` (old and new name), `role.deleted` (the name and permissions removed), with the role as the subject; and `account.role_changed` (old and new role) with the account as the subject. The four `role.*` actions are in the 13th group «الأدوار والصلاحيات» / "Roles & permissions"; `account.role_changed` is in «الحسابات» (PRD 03 D3-51).
+- **Own account actions (added 2026-12-23, T-024, decided with the user):** `account.profile_updated` «تعديل بيانات الحساب» / "Account details changed" (old and new values of only the name and / or username that changed; no row when nothing changed) and `account.login_changed` «تغيير طريقة الدخول» / "Login method changed" (old and new method, written on every save, also when only the PIN or password changes). The subject is the user's own account; the PIN or password is never written. Both are in the «الحسابات» / "Accounts" group (PRD 03 D3-51).
 - **Action groups (added 2026-12-21, T-016, decided with the user):** the history screen filters by the 12 action groups of PRD 03 D3-51. Every new action key gets a translation in `lang/ar/activity.php` and `lang/en/activity.php` and is put in its group (`App\Enums\ActivityGroup`) by the task that records it.
 - **Retention: keep everything for now.** No pruning of old log rows. To revisit if the log grows too large.
 

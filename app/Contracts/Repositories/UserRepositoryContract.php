@@ -65,4 +65,9 @@ interface UserRepositoryContract
     public function changeRole(User $user, string $role): void;
 
     public function setActive(User $user, bool $active): void;
+
+    /**
+     * Saves the account's own name and username (PRD 03 D3-33).
+     */
+    public function updateProfile(User $user, string $name, string $username): void;
 }

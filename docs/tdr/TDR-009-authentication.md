@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | Accepted |
-| Date | 2026-12-09 (updated 2026-12-15: login method, Fortify wiring, messages, sessions, seeder, reset command, T-006; 2026-12-21: disabled accounts logged out, usernames, accounts screen, T-008) |
+| Date | 2026-12-09 (updated 2026-12-15: login method, Fortify wiring, messages, sessions, seeder, reset command, T-006; 2026-12-21: disabled accounts logged out, usernames, accounts screen, T-008; 2026-12-23: own account settings, T-024) |
 
 ## Context
 
@@ -37,6 +37,10 @@ The project starts from Laravel's React starter kit, which ships **Laravel Forti
 - **A disabled account is logged out (PRD 03 D3-50):** a `LogOutDisabledAccounts` middleware, in the web group next to `ExpireIdleSessions`, logs out a user whose account is disabled on their next request (session invalidated, token regenerated) and sends them to the login page. This covers sessions that never expire (staff, "عميل", later roles).
 - **Usernames created on the accounts screen:** English letters, digits, dot, underscore and dash (`^[a-z0-9._-]+$`), no spaces, at most 255 characters, saved in lowercase like the seeder does, and unique ignoring case. The name is required, at most 255 characters.
 - **PIN and password on the accounts screen:** the same rules as the reset command: a PIN is exactly 4 English digits; a password follows `Password::defaults()` (at most 255 characters). Only the super admin and studio owner roles may get a password (above). Creating an account or resetting its login sets one of `pin` / `password` and clears the other, and a reset also removes any lock and the wrong-try count.
+
+### Added 2026-12-23 (T-024, decided with the user)
+
+- **Own account settings (PRD 03 D3-30, D3-33, D3-60):** a user changes their own name and username with the accounts screen's rules above (the username may stay their own). They set a new PIN or password with the same rules as the accounts screen (PIN exactly 4 English digits; password `Password::defaults()`, at most 255 characters), typed twice (`confirmed`). Only super admin and studio owner accounts may choose a password; a role created later with the "Change own login method" permission gets a PIN only. Saving sets the chosen secret, clears the other one and removes any lock, like a reset.
 
 ## Open points
 

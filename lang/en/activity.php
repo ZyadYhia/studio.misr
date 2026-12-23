@@ -91,6 +91,8 @@ return [
             'disabled' => 'Account disabled',
             'enabled' => 'Account re-enabled',
             'role_changed' => 'Account role changed',
+            'profile_updated' => 'Account details changed',
+            'login_changed' => 'Login method changed',
         ],
         'role' => [
             'created' => 'Role created',

@@ -90,6 +90,16 @@ export type LoginUserData = {
 username: string,
 name: string,
 };
+export type OwnAccountAbilitiesData = {
+editProfile: boolean,
+changeLogin: boolean,
+};
+export type OwnAccountData = {
+name: string,
+username: string,
+loginMethod: App.Enums.LoginMethod,
+canUsePassword: boolean,
+};
 export type PermissionGroupData = {
 group: App.Enums.PermissionGroup,
 permissions: App.Enums.Permission[],

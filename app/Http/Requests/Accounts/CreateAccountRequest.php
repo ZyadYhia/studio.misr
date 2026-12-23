@@ -5,6 +5,7 @@ namespace App\Http\Requests\Accounts;
 use App\DataTransferObjects\Input\CreateAccountData;
 use App\Enums\Role;
 use App\Http\Requests\Accounts\Concerns\ValidatesLoginSecret;
+use App\Http\Requests\Accounts\Concerns\ValidatesNameAndUsername;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,6 +22,7 @@ use Illuminate\Validation\Rules\In;
 class CreateAccountRequest extends FormRequest
 {
     use ValidatesLoginSecret;
+    use ValidatesNameAndUsername;
 
     public function authorize(): bool
     {
@@ -39,13 +41,7 @@ class CreateAccountRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (is_string($this->input('username'))) {
-            $this->merge(['username' => mb_strtolower(trim($this->input('username')))]);
-        }
-
-        if (is_string($this->input('name'))) {
-            $this->merge(['name' => trim($this->input('name'))]);
-        }
+        $this->prepareNameAndUsername();
     }
 
     /**
@@ -54,8 +50,7 @@ class CreateAccountRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9._-]+$/', Rule::unique('users', 'username')],
+            ...$this->nameAndUsernameRules(),
             'role' => ['required', 'string', $this->roleRule()],
             ...$this->secretRules($this->input('role') === Role::StudioOwner->value),
         ];
@@ -78,12 +73,7 @@ class CreateAccountRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => __('accounts.validation.name_required'),
-            'name.max' => __('accounts.validation.name_max'),
-            'username.required' => __('accounts.validation.username_required'),
-            'username.max' => __('accounts.validation.username_max'),
-            'username.regex' => __('accounts.validation.username_format'),
-            'username.unique' => __('accounts.validation.username_taken'),
+            ...$this->nameAndUsernameMessages(),
             'role.*' => __('accounts.validation.role'),
             ...$this->secretMessages(),
         ];

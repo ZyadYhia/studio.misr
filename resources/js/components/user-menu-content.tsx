@@ -1,5 +1,5 @@
-import { Link, router } from '@inertiajs/react';
-import { LogOut } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { LogOut, User as UserIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitch } from '@/components/language-switch';
 import { ThemeToggle } from '@/components/theme-toggle';
@@ -12,6 +12,7 @@ import {
 import { UserInfo } from '@/components/user-info';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
+import { edit as ownAccount } from '@/routes/account';
 import type { User } from '@/types';
 
 type Props = {
@@ -21,6 +22,7 @@ type Props = {
 export function UserMenuContent({ user }: Props) {
     const { t } = useTranslation();
     const cleanup = useMobileNavigation();
+    const { navigation } = usePage().props;
 
     const handleLogout = () => {
         cleanup();
@@ -51,6 +53,20 @@ export function UserMenuContent({ user }: Props) {
                 </div>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
+            {/* "My account settings" (PRD 03 D3-60, T-024). */}
+            {navigation?.account === true && (
+                <DropdownMenuItem asChild>
+                    <Link
+                        className="block w-full cursor-pointer"
+                        href={ownAccount()}
+                        onClick={cleanup}
+                        data-test="my-account-link"
+                    >
+                        <UserIcon className="me-2" />
+                        {t('navigation.my_account')}
+                    </Link>
+                </DropdownMenuItem>
+            )}
             <DropdownMenuItem asChild>
                 <Link
                     className="block w-full cursor-pointer"
