@@ -42,7 +42,12 @@ function BackupNoticeBar({ notice }: { notice: Notice }) {
     );
     const time = notice.isToday
         ? t('navigation.backup.today', { time: clock })
-        : t('navigation.backup.on_date', { date: notice.date, time: clock });
+        : t('navigation.backup.on_date', {
+              // Isolated as LTR (U+2066 … U+2069): inside the Arabic
+              // sentence the browser would draw it as 20-12-2026 (DS-36).
+              date: `\u2066${notice.date}\u2069`,
+              time: clock,
+          });
 
     return (
         <div

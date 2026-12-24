@@ -225,6 +225,51 @@ it('records that the copy failed even when an older copy still waits to be uploa
     expect(lastBackup())->toMatchArray(['status' => 'failed', 'pending_upload' => true, 'copy_made' => false]);
 });
 
+it('keeps a failed copy failed after a run that only uploads older copies (TDR-016, T-026)', function (bool $online) {
+    travelTo(cairo('2026-12-16 14:00'));
+    googleIsOffline();
+    backups()->backUp();
+
+    travelTo(cairo('2026-12-17 14:00'));
+    app()->instance(DatabaseSnapshotRepositoryContract::class, new class implements DatabaseSnapshotRepositoryContract
+    {
+        public function snapshotTo(string $path): void
+        {
+            throw new RuntimeException('disk I/O error');
+        }
+    });
+    backups()->backUp();
+
+    if ($online) {
+        Storage::fake('google');
+    }
+
+    travelTo(cairo('2026-12-18 13:30'));
+    backups()->backUpIfDue();
+
+    // The upload worked: the failed copy's own time and error stay. It failed
+    // too: this run's are stored, so it is tried again after an hour.
+    expect(lastBackup())->toMatchArray([
+        'status' => 'failed',
+        'at' => $online ? '2026-12-17T12:00:00Z' : '2026-12-18T11:30:00Z',
+        'pending_upload' => ! $online,
+        'copy_made' => false,
+    ])
+        ->and(lastBackup()['error'])->toContain($online ? 'disk I/O error' : 'Could not resolve host')
+        ->and(backups()->notice()?->uploadWaiting)->toBeFalse()
+        ->and(backups()->backUpIfDue())->toBeNull();
+
+    // A new copy, made and uploaded, clears it: at 14:00 when the upload
+    // worked, otherwise with the hourly retry.
+    Storage::fake('google');
+    app()->instance(DatabaseSnapshotRepositoryContract::class, new DatabaseSnapshotRepository(DB::connection('backup_source')));
+    travelTo(cairo($online ? '2026-12-18 14:00' : '2026-12-18 14:30'));
+    backups()->backUpIfDue();
+
+    expect(lastBackup())->toMatchArray(['status' => 'success', 'pending_upload' => false, 'copy_made' => true, 'error' => null])
+        ->and(backups()->notice())->toBeNull();
+})->with(['the upload works' => [true], 'still offline' => [false]]);
+
 it('broadcasts every saved result on the backup-status channel, success too (TDR-018, T-026)', function () {
     Events::fake([BackupStatusChanged::class]);
     travelTo(cairo('2026-12-16 14:00'));

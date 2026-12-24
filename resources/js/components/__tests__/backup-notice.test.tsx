@@ -65,11 +65,11 @@ describe('BackupNotice', () => {
     it.each([
         [
             'ar',
-            'فشلت آخر نسخة احتياطية (2026-12-20 2:05 م). سيعيد النظام المحاولة تلقائيًا.',
+            'فشلت آخر نسخة احتياطية (\u20662026-12-20\u2069 2:05 م). سيعيد النظام المحاولة تلقائيًا.',
         ],
         [
             'en',
-            'The last backup failed (2026-12-20 2:05 PM). The system will try again automatically.',
+            'The last backup failed (\u20662026-12-20\u2069 2:05 PM). The system will try again automatically.',
         ],
     ] as const)('shows the date for an earlier day (%s)', (language, text) => {
         showLanguage(language);

@@ -77,7 +77,7 @@ class BackupService implements BackupServiceContract
         }
 
         if ($last !== null && $last->pendingUpload) {
-            return $this->finish(null, copyMade: true);
+            return $this->finish(null, copyMade: $last->copyMade, uploadOnlyAfter: $last);
         }
 
         return null;
@@ -173,9 +173,14 @@ class BackupService implements BackupServiceContract
      * Uploads the waiting copies, removes old ones, stores the result and
      * broadcasts that it changed (TDR-018).
      *
-     * @param  bool  $copyMade  False when this run's own copy failed (T-026).
+     * A run that only uploads makes no new backup, so a copy that failed before
+     * it stays failed, with its own time and error, until a new copy is made
+     * (TDR-016, T-026).
+     *
+     * @param  bool  $copyMade  False when the last copy failed (T-026).
+     * @param  BackupResultData|null  $uploadOnlyAfter  The result before a run that only uploads.
      */
-    private function finish(?string $error, bool $copyMade): BackupResultData
+    private function finish(?string $error, bool $copyMade, ?BackupResultData $uploadOnlyAfter = null): BackupResultData
     {
         $local = $this->localDestination();
         $uploadError = $this->uploadWaitingCopies($local);
@@ -184,12 +189,14 @@ class BackupService implements BackupServiceContract
         $this->cleanUp($local, $pending, $uploadError === null);
 
         $error ??= $uploadError;
+        $uploaded = $error === null && $pending === [];
+        $earlierFailure = $uploaded && ! $copyMade ? $uploadOnlyAfter : null;
 
         $result = new BackupResultData(
-            status: $error === null && $pending === [] ? BackupStatus::Success : BackupStatus::Failed,
-            at: CarbonImmutable::now(),
+            status: $uploaded && $copyMade ? BackupStatus::Success : BackupStatus::Failed,
+            at: $earlierFailure->at ?? CarbonImmutable::now(),
             pendingUpload: $pending !== [],
-            error: $error,
+            error: $earlierFailure->error ?? $error,
             copyMade: $copyMade,
         );
 

@@ -164,3 +164,41 @@ test('a failed backup shows live to the owner, never to staff, and a successful 
     });
     await expect(ownerNotice).toHaveCount(0);
 });
+
+test('the date of an earlier failure is drawn year first in Arabic (DS-36)', async ({
+    page,
+}) => {
+    saveBackupResult({
+        status: 'failed',
+        at: '2026-12-20T01:00:00Z',
+        pending_upload: false,
+        copy_made: false,
+        error: 'disk I/O error',
+    });
+    await logIn(page, 'test', 'password', /\/reports\/printing$/);
+
+    const text = page.locator('[data-test="backup-notice"] span');
+    await expect(text).toContainText('2026-12-20');
+    await expect(text).toContainText('فشلت آخر نسخة احتياطية');
+
+    // Where each part is drawn, not the order of the characters in the text.
+    const [year, month, day] = await text.evaluate((element) => {
+        const node = element.firstChild as Text;
+        const start = node.data.indexOf('2026-12-20');
+
+        return [
+            [0, 4],
+            [5, 7],
+            [8, 10],
+        ].map(([from = 0, to = 0]) => {
+            const range = document.createRange();
+            range.setStart(node, start + from);
+            range.setEnd(node, start + to);
+
+            return range.getBoundingClientRect().left;
+        });
+    });
+
+    expect(year).toBeLessThan(month ?? 0);
+    expect(month).toBeLessThan(day ?? 0);
+});

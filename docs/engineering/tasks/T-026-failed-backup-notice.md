@@ -61,6 +61,10 @@ Open questions answered with the user on 2026-12-12 and recorded in the specs:
 - **Telling the two cases apart** (step 1): T-018's `last_backup` couldn't (a failed copy with an older copy still waiting looked like a waiting upload). The backup service now also stores **`copy_made`**; a row without it is read as true. A small change to T-018's writer, moved into this task. Recorded in TDR-016 and schema.md.
 - **Live-update event** (step 6): `App\Events\BackupStatusChanged`, named `backup.status_changed`, on `backup-status`, with the `system_status` row ID, after **every** saved result (success too). Recorded in TDR-018.
 
+**Decided in the review of PR #33 (2026-12-24, with the user):**
+
+- **An upload-only run after a failed copy** (step 1): it is not a "fully successful run". The banner keeps the failed text until a new copy is made and uploaded. Recorded in TDR-016 and schema.md.
+
 ## Open questions (answer before starting)
 
 None. All answered on 2026-12-12 (see above).
