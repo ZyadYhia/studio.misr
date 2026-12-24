@@ -26,6 +26,15 @@ return [
         'connected' => 'متصل — التحديث مباشر',
         'disconnected' => 'غير متصل — جاري إعادة الاتصال',
     ],
+    // The failed-backup banner at the top of every page (DS-36, T-026).
+    'backup' => [
+        'failed' => 'فشلت آخر نسخة احتياطية (:time). سيعيد النظام المحاولة تلقائيًا.',
+        'upload_waiting' => 'آخر نسخة احتياطية اتعملت على الجهاز لكن لسه ما اترفعتش على Google Drive. هتترفع تلقائيًا لما الإنترنت يرجع.',
+        'today' => 'اليوم :time',
+        'on_date' => ':date :time',
+        'am' => ':time ص',
+        'pm' => ':time م',
+    ],
     'placeholder' => 'هذه الشاشة قيد التنفيذ',
     'forbidden' => [
         'title' => 'غير مسموح',

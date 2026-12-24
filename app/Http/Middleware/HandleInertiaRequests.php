@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Contracts\Services\BackupServiceContract;
+use App\Enums\Permission;
 use App\Models\User;
 use App\Navigation\Navigation;
 use Illuminate\Http\Request;
@@ -38,6 +40,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
+        $seesBackupStatus = $user instanceof User && $user->can(Permission::SeeBackupStatus->value);
 
         return [
             ...parent::share($request),
@@ -59,6 +62,15 @@ class HandleInertiaRequests extends Middleware
             'locale' => app()->getLocale(),
             'theme' => $user instanceof User ? $user->theme?->value : null,
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            // Whether the user sees the failed-backup banner and receives its
+            // live updates ("See backup status", PRD 03 D3-42, D3-43).
+            'backupStatus' => $seesBackupStatus,
+            // The banner itself, or null when there is nothing to show
+            // (design-system.md DS-36). Reloaded on its own by the
+            // `backup.status_changed` live update (TDR-018, T-026).
+            'backupNotice' => fn () => $seesBackupStatus
+                ? app(BackupServiceContract::class)->notice()
+                : null,
         ];
     }
 

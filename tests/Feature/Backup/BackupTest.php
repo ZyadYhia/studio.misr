@@ -3,6 +3,7 @@
 use App\Contracts\Repositories\DatabaseSnapshotRepositoryContract;
 use App\Contracts\Services\BackupServiceContract;
 use App\Enums\BackupStatus;
+use App\Events\BackupStatusChanged;
 use App\Models\SystemStatus;
 use App\Repositories\DatabaseSnapshotRepository;
 use Carbon\CarbonImmutable;
@@ -10,6 +11,7 @@ use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event as Events;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\PendingCommand;
@@ -142,6 +144,7 @@ it('uploads the copy to Google Drive and records a success', function () {
             'status' => 'success',
             'at' => '2026-12-16T12:00:00Z',
             'pending_upload' => false,
+            'copy_made' => true,
             'error' => null,
         ])
         ->and(Activity::query()->count())->toBe(0);
@@ -159,6 +162,7 @@ it('keeps the local copy when the upload fails, records it and logs backup.uploa
             'status' => 'failed',
             'at' => '2026-12-16T12:00:00Z',
             'pending_upload' => true,
+            'copy_made' => true,
         ])
         ->and(lastBackup()['error'])->toContain('Could not resolve host');
 
@@ -199,8 +203,93 @@ it('records backup.failed when the copy itself cannot be made', function () {
     expect($result->status)->toBe(BackupStatus::Failed)
         ->and($result->error)->toBe('disk I/O error')
         ->and(Storage::disk('backups')->allFiles())->toBe([])
-        ->and(lastBackup())->toMatchArray(['status' => 'failed', 'pending_upload' => false, 'error' => 'disk I/O error'])
+        ->and(lastBackup())->toMatchArray(['status' => 'failed', 'pending_upload' => false, 'copy_made' => false, 'error' => 'disk I/O error'])
         ->and(Activity::query()->sole()->event)->toBe('backup.failed');
+});
+
+it('records that the copy failed even when an older copy still waits to be uploaded (T-026)', function () {
+    travelTo(cairo('2026-12-16 14:00'));
+    googleIsOffline();
+    backups()->backUp();
+
+    travelTo(cairo('2026-12-17 14:00'));
+    app()->instance(DatabaseSnapshotRepositoryContract::class, new class implements DatabaseSnapshotRepositoryContract
+    {
+        public function snapshotTo(string $path): void
+        {
+            throw new RuntimeException('disk I/O error');
+        }
+    });
+    backups()->backUp();
+
+    expect(lastBackup())->toMatchArray(['status' => 'failed', 'pending_upload' => true, 'copy_made' => false]);
+});
+
+it('keeps a failed copy failed after a run that only uploads older copies (TDR-016, T-026)', function (bool $online) {
+    travelTo(cairo('2026-12-16 14:00'));
+    googleIsOffline();
+    backups()->backUp();
+
+    travelTo(cairo('2026-12-17 14:00'));
+    app()->instance(DatabaseSnapshotRepositoryContract::class, new class implements DatabaseSnapshotRepositoryContract
+    {
+        public function snapshotTo(string $path): void
+        {
+            throw new RuntimeException('disk I/O error');
+        }
+    });
+    backups()->backUp();
+
+    if ($online) {
+        Storage::fake('google');
+    }
+
+    travelTo(cairo('2026-12-18 13:30'));
+    backups()->backUpIfDue();
+
+    // The upload worked: the failed copy's own time and error stay. It failed
+    // too: this run's are stored, so it is tried again after an hour.
+    expect(lastBackup())->toMatchArray([
+        'status' => 'failed',
+        'at' => $online ? '2026-12-17T12:00:00Z' : '2026-12-18T11:30:00Z',
+        'pending_upload' => ! $online,
+        'copy_made' => false,
+    ])
+        ->and(lastBackup()['error'])->toContain($online ? 'disk I/O error' : 'Could not resolve host')
+        ->and(backups()->notice()?->uploadWaiting)->toBeFalse()
+        ->and(backups()->backUpIfDue())->toBeNull();
+
+    // A new copy, made and uploaded, clears it: at 14:00 when the upload
+    // worked, otherwise with the hourly retry.
+    Storage::fake('google');
+    app()->instance(DatabaseSnapshotRepositoryContract::class, new DatabaseSnapshotRepository(DB::connection('backup_source')));
+    travelTo(cairo($online ? '2026-12-18 14:00' : '2026-12-18 14:30'));
+    backups()->backUpIfDue();
+
+    expect(lastBackup())->toMatchArray(['status' => 'success', 'pending_upload' => false, 'copy_made' => true, 'error' => null])
+        ->and(backups()->notice())->toBeNull();
+})->with(['the upload works' => [true], 'still offline' => [false]]);
+
+it('broadcasts every saved result on the backup-status channel, success too (TDR-018, T-026)', function () {
+    Events::fake([BackupStatusChanged::class]);
+    travelTo(cairo('2026-12-16 14:00'));
+    googleIsOffline();
+    backups()->backUp();
+
+    Storage::fake('google');
+    travelTo(cairo('2026-12-16 15:00'));
+    backups()->backUpIfDue();
+
+    $id = SystemStatus::query()->where('key', 'last_backup')->sole()->id;
+
+    Events::assertDispatchedTimes(BackupStatusChanged::class, 2);
+    Events::assertDispatched(
+        BackupStatusChanged::class,
+        fn (BackupStatusChanged $event): bool => $event->broadcastAs() === 'backup.status_changed'
+            && $event->broadcastOn()->name === 'private-backup-status'
+            && $event->broadcastWith() === ['ids' => [$id]],
+    );
+    expect(lastBackup()['status'])->toBe('success');
 });
 
 it('keeps only the last 30 days on Google Drive and locally', function () {

@@ -4,7 +4,7 @@
 |---|---|
 | Status | Accepted |
 | Date | 2026-12-09 |
-| Last updated | 2026-12-16 (copy method, local copies, retries, no e-mails, command; T-018) |
+| Last updated | 2026-12-24 (a failed copy stays failed after an upload-only run, T-026); 2026-12-23 (notice texts and `copy_made`, T-026); 2026-12-16 (copy method, local copies, retries, no e-mails, command; T-018) |
 
 ## Context
 
@@ -24,7 +24,7 @@ All data lives in one SQLite file on the host (TDR-006, TDR-007). Nothing is eve
 - **Retries (decided with the user on 2026-12-16, T-018):** the scheduler checks every minute whether a backup is due. When a backup or an upload fails, it is tried again **every hour** until it succeeds (a waiting upload is retried at any hour, not only after 14:00).
 - **No e-mails (decided with the user on 2026-12-16, T-018):** the package's e-mail notifications are turned off; a failed backup is shown only by the in-app notice (T-026) and the activity history (TDR-011).
 - **One command (decided with the user on 2026-12-16, T-018):** `php artisan backup:database` makes a backup now (used before every update, TDR-017 step 1); `php artisan backup:database --scheduled` (run by the scheduler every minute) only makes it when it is due under the rules above.
-- **If the upload fails** (e.g. no internet): the backup is **kept locally on the host** and uploaded on the next run, so no day is lost. A **notice is shown inside the system** to the super admin and studio owner that a backup failed: a soft red banner at the top of every page, for users with the "See backup status" permission (PRD 03 D3-42, D3-43; T-026).
+- **If the upload fails** (e.g. no internet): the backup is **kept locally on the host** and uploaded on the next run, so no day is lost. A **notice is shown inside the system** to the super admin and studio owner that a backup failed: a soft red banner at the top of every page, for users with the "See backup status" permission (PRD 03 D3-42, D3-43; T-026). **Added (2026-12-23, decided with the user, T-026):** the banner has two texts (design-system.md DS-36): one when the copy itself failed, one when the copy was made and only its upload waits. So that they can be told apart, every result in `system_status.last_backup` also stores **`copy_made`** (false when that run's `VACUUM INTO` copy or zip failed, true otherwise; a run that only uploads waiting copies keeps the value of the run before it); a row written before T-026 without it is read as `true`. After every saved result the backup service broadcasts `backup.status_changed` (TDR-018), so open screens show or hide the banner at once. **A failed copy stays failed until a new copy is made and uploaded (decided with the user on 2026-12-24, T-026, PR #33 review):** a run that only uploads older waiting copies makes no new backup, so after a failed copy it neither clears the banner nor changes it to the upload-waiting text: `status` stays `failed` and `copy_made` stays false. When its upload works, the failed copy's `at` and `error` are kept, so the banner still shows when the copy failed and the 14:00 backup is not held back by the hourly retry; when its upload fails too, `at` and `error` are those of that run, so it is tried again after an hour.
 
 ## Consequences / notes
 

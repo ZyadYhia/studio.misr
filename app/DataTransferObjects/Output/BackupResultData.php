@@ -13,15 +13,17 @@ use Spatie\LaravelData\Data;
 class BackupResultData extends Data
 {
     /**
-     * @param  CarbonImmutable  $at  When the run ended (UTC).
+     * @param  CarbonImmutable  $at  When the run ended (UTC); kept from the failed copy when a later run only uploaded older ones (TDR-016).
      * @param  bool  $pendingUpload  A local copy still waits to be uploaded to Google Drive.
      * @param  string|null  $error  Why the run failed, if it did.
+     * @param  bool  $copyMade  False when the last copy failed, so the notice can say which case it is (T-026, TDR-016).
      */
     public function __construct(
         public BackupStatus $status,
         public CarbonImmutable $at,
         public bool $pendingUpload,
         public ?string $error,
+        public bool $copyMade,
     ) {}
 
     public function failed(): bool

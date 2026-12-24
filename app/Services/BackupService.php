@@ -6,8 +6,11 @@ use App\Backup\KeepRecentBackups;
 use App\Contracts\Repositories\DatabaseSnapshotRepositoryContract;
 use App\Contracts\Repositories\SystemStatusRepositoryContract;
 use App\Contracts\Services\BackupServiceContract;
+use App\DataTransferObjects\Output\BackupNoticeData;
 use App\DataTransferObjects\Output\BackupResultData;
 use App\Enums\BackupStatus;
+use App\Events\BackupStatusChanged;
+use App\Services\Concerns\RunsInTransactions;
 use Carbon\CarbonImmutable;
 use Exception;
 use Illuminate\Contracts\Config\Repository as ConfigRepository;
@@ -32,13 +35,16 @@ use Throwable;
  * 3. copies older than 30 days are removed from both places, but a local copy
  *    is never removed before it is uploaded;
  * 4. the result is stored in `system_status.last_backup` for the failed-backup
- *    notice (T-026).
+ *    notice (T-026), and broadcast on the `backup-status` channel so open
+ *    screens show or hide the notice at once (TDR-018).
  *
  * Failures are announced with the package's BackupHasFailed event; the
  * RecordFailedBackup listener writes them to the activity history (TDR-011).
  */
 class BackupService implements BackupServiceContract
 {
+    use RunsInTransactions;
+
     public const STATUS_KEY = 'last_backup';
 
     public function __construct(
@@ -54,7 +60,7 @@ class BackupService implements BackupServiceContract
     {
         $error = $this->makeLocalCopy();
 
-        return $this->finish($error);
+        return $this->finish($error, copyMade: $error === null);
     }
 
     public function backUpIfDue(): ?BackupResultData
@@ -71,7 +77,7 @@ class BackupService implements BackupServiceContract
         }
 
         if ($last !== null && $last->pendingUpload) {
-            return $this->finish(null);
+            return $this->finish(null, copyMade: $last->copyMade, uploadOnlyAfter: $last);
         }
 
         return null;
@@ -94,6 +100,27 @@ class BackupService implements BackupServiceContract
             at: CarbonImmutable::parse(is_string($at) ? $at : 'now'),
             pendingUpload: (bool) ($value['pending_upload'] ?? false),
             error: is_string($error) ? $error : null,
+            // Rows written before T-026 have no copy_made (TDR-016).
+            copyMade: (bool) ($value['copy_made'] ?? true),
+        );
+    }
+
+    public function notice(): ?BackupNoticeData
+    {
+        $last = $this->lastResult();
+
+        if ($last === null || (! $last->failed() && ! $last->pendingUpload)) {
+            return null;
+        }
+
+        $at = $last->at->setTimezone($this->config->string('app.display_timezone'));
+
+        return new BackupNoticeData(
+            uploadWaiting: $last->copyMade && $last->pendingUpload,
+            date: $at->toDateString(),
+            time: $at->format('g:i'),
+            isPm: $at->format('A') === 'PM',
+            isToday: $at->isSameDay(CarbonImmutable::now($at->getTimezone())),
         );
     }
 
@@ -143,9 +170,17 @@ class BackupService implements BackupServiceContract
     }
 
     /**
-     * Uploads the waiting copies, removes old ones and stores the result.
+     * Uploads the waiting copies, removes old ones, stores the result and
+     * broadcasts that it changed (TDR-018).
+     *
+     * A run that only uploads makes no new backup, so a copy that failed before
+     * it stays failed, with its own time and error, until a new copy is made
+     * (TDR-016, T-026).
+     *
+     * @param  bool  $copyMade  False when the last copy failed (T-026).
+     * @param  BackupResultData|null  $uploadOnlyAfter  The result before a run that only uploads.
      */
-    private function finish(?string $error): BackupResultData
+    private function finish(?string $error, bool $copyMade, ?BackupResultData $uploadOnlyAfter = null): BackupResultData
     {
         $local = $this->localDestination();
         $uploadError = $this->uploadWaitingCopies($local);
@@ -154,20 +189,26 @@ class BackupService implements BackupServiceContract
         $this->cleanUp($local, $pending, $uploadError === null);
 
         $error ??= $uploadError;
+        $uploaded = $error === null && $pending === [];
+        $earlierFailure = $uploaded && ! $copyMade ? $uploadOnlyAfter : null;
 
         $result = new BackupResultData(
-            status: $error === null && $pending === [] ? BackupStatus::Success : BackupStatus::Failed,
-            at: CarbonImmutable::now(),
+            status: $uploaded && $copyMade ? BackupStatus::Success : BackupStatus::Failed,
+            at: $earlierFailure->at ?? CarbonImmutable::now(),
             pendingUpload: $pending !== [],
-            error: $error,
+            error: $earlierFailure->error ?? $error,
+            copyMade: $copyMade,
         );
 
-        $this->status->put(self::STATUS_KEY, [
+        $row = $this->status->put(self::STATUS_KEY, [
             'status' => $result->status->value,
             'at' => $result->at->utc()->toIso8601ZuluString(),
             'pending_upload' => $result->pendingUpload,
+            'copy_made' => $result->copyMade,
             'error' => $result->error,
         ]);
+
+        $this->broadcastAfterCommit(new BackupStatusChanged($row->id));
 
         return $result;
     }
