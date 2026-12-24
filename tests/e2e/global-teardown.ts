@@ -6,6 +6,8 @@ import { execFileSync } from 'node:child_process';
  * their sessions, roles and activity rows (TDR-014). The roles the tests
  * create (`e2e-role-…`, T-017) go too, with their activity rows, once no
  * account has them; so do the rows of a role a test removed itself (T-033).
+ * The customer entries the tests save (name «تجربة آلية …», T-010) go with
+ * their photo numbers and activity rows.
  * It runs `php artisan` in this project, so it cleans the database the
  * project's `.env` points at.
  */
@@ -27,6 +29,13 @@ export default function globalTeardown(): void {
             ->where(fn ($q) => $q->whereIn('subject_id', $roles->modelKeys())->orWhere('attribute_changes', 'like', '%"name":"e2e-role-%'))
             ->delete();
         $roles->each->delete();
+        $entries = App\\Models\\Entry::query()->where('name', 'like', 'تجربة آلية%')->get();
+        Spatie\\Activitylog\\Models\\Activity::query()
+            ->where('subject_type', (new App\\Models\\Entry())->getMorphClass())
+            ->whereIn('subject_id', $entries->modelKeys())
+            ->delete();
+        App\\Models\\PhotoNumber::query()->whereIn('entry_id', $entries->modelKeys())->delete();
+        $entries->each->delete();
         app(Spatie\\Permission\\PermissionRegistrar::class)->forgetCachedPermissions();
     `;
 

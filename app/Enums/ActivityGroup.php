@@ -37,8 +37,8 @@ enum ActivityGroup: string
     public function actions(): array
     {
         return match ($this) {
-            self::EntryCreated,
-            self::PhotoNumberAdded,
+            self::EntryCreated => ['entry.created'],
+            self::PhotoNumberAdded => ['photo_number.added'],
             self::PhotoNumberCorrected,
             self::EntryEdited,
             self::MarkedPrinted,

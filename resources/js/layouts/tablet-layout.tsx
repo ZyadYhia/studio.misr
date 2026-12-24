@@ -5,7 +5,8 @@ import { ThemeToggle } from '@/components/theme-toggle';
 import { TemporaryLanguage } from '@/hooks/use-language';
 
 /**
- * The "عميل" tablet's layout (the customer form, T-010): larger controls and
+ * The "عميل" tablet's layout (the customer form, T-010, which sets its own
+ * padding as the Tablet design): larger controls and
  * text (DS-11), and a header with a 4 px brand line on top, «Misr Studio»
  * (the logo goes before it in T-022) and, on the end side, the language
  * switch — never saved to the account (PRD 01 D1-24, TDR-013) — and the
@@ -30,7 +31,7 @@ export default function TabletLayout({ children }: { children: ReactNode }) {
                         <ThemeToggle iconOnly />
                     </div>
                 </header>
-                <main className="flex-1 p-6">{children}</main>
+                <main className="flex-1">{children}</main>
             </div>
         </TemporaryLanguage>
     );

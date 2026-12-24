@@ -108,6 +108,9 @@
     --color-status-failed-backup-foreground: var(
         --status-failed-backup-foreground
     );
+    /* The post-save message on the customer form (DS-37): bg-success text-success-foreground. */
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
 
     /* Live-connection dot (DS-27): bg-live-connected, bg-live-disconnected. */
     --color-live-connected: var(--live-connected);
@@ -168,6 +171,8 @@
     --status-locked-account-foreground: var(--color-orange-800);
     --status-failed-backup: var(--color-red-100);
     --status-failed-backup-foreground: var(--color-red-800);
+    --success: var(--color-green-100);
+    --success-foreground: var(--color-green-800);
 
     /* Live-connection dot, the same in light and dark (DS-27). */
     --live-connected: var(--color-green-600);
@@ -227,6 +232,8 @@
     --status-locked-account-foreground: var(--color-orange-300);
     --status-failed-backup: var(--color-red-950);
     --status-failed-backup-foreground: var(--color-red-300);
+    --success: var(--color-green-950);
+    --success-foreground: var(--color-green-300);
 
     --live-connected: var(--color-green-600);
     --live-disconnected: var(--color-amber-500);
@@ -237,6 +244,42 @@
     --control-height: calc(var(--spacing) * 13);
     --control-text: var(--text-lg);
     --control-leading: var(--text-lg--line-height);
+}
+
+/* The customer form's field label, hint and error texts (T-010): 14 / 13 / 13 px on
+   the PC, the control size / 15 / 15 px on the tablet, as the Tablet design. */
+@utility entry-label {
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: 1;
+
+    .size-tablet & {
+        font-size: var(--control-text);
+    }
+}
+
+@utility entry-hint {
+    color: var(--muted-foreground);
+    font-size: 13px;
+    line-height: 1.4;
+
+    .size-tablet & {
+        font-size: 15px;
+    }
+}
+
+@utility entry-error {
+    color: var(--destructive);
+    font-size: 13px;
+    line-height: 1.4;
+
+    .dark & {
+        color: var(--color-red-400);
+    }
+
+    .size-tablet & {
+        font-size: 15px;
+    }
 }
 
 /* English UI font: Noto Sans first (DS-8). */

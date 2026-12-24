@@ -73,6 +73,12 @@ return [
         'roles_and_permissions' => 'Roles & permissions',
     ],
     'actions' => [
+        'entry' => [
+            'created' => 'Entry created',
+        ],
+        'photo_number' => [
+            'added' => 'Photo number added',
+        ],
         'auth' => [
             'logged_in' => 'Logged in',
             'logged_out' => 'Logged out',
@@ -121,6 +127,11 @@ return [
         'locked_until' => 'Locked until',
         'error' => 'Error',
         'permissions' => 'Permissions',
+        'mobile' => 'Mobile number',
+        'extra_1' => 'Extra info 1',
+        'extra_2' => 'Extra info 2',
+        'photos_expected' => 'Number of photos',
+        'full_number' => 'Photo number',
     ],
     'values' => [
         'method' => [

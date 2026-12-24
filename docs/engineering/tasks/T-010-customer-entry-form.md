@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-005, T-006, T-007, T-009 |
 | Related | T-005 (tablet language and sizes), T-014 (editing a saved entry) |
@@ -75,6 +75,13 @@ Open question answered with the user on 2026-12-16 and recorded in the specs:
 
 - **English letters in extra info** (decided with the user on 2026-12-17): customers write values like "KG2", so extra info accepts English letters, kept as typed, plus the symbols `:` `.` `،` `,` `(` `)` `_` on top of `/` `\` `-`. The name stays Arabic only. This task was still To do, so the change is made here rather than in a new task. Recorded in PRD 01 D1-5, D1-15, D1-24, D1-37, PRD 00 D5 and architecture.md §5.
 - **Post-save message** (open question 1): still two messages. Without a photo number a thank-you is added: "شكرًا لك، اتفضل للمصور"; with a photo number the simple thank-you stays. Recorded in PRD 01 D1-20.
+- **Decided while building (2026-12-24, with the user):** the number part of a photo number is English digits 0–9 only, kept as typed; anything else is refused with «اكتب الأرقام بالإنجليزي (0–9)», and a number without a prefix with «اختار البادئة» (PRD 02 D2-49; T-011 and T-014 use the same rule).
+- **Decided while building (2026-12-24, with the user):** the duplicate-today warning shows under the field while typing, before saving, against today's full photo numbers (a page prop for users with "Add photo number", refreshed live on the entries channel) and the other fields of the same form; it never blocks the save (PRD 02 D2-50).
+- **Decided while building (2026-12-24, with the user):** the photo number part shows only to users with "Add photo number", and the server refuses photo numbers from anyone else; without it the subtitle is «سجّل بيانات العميل.». One field per photo with the same caption, one under each photo with different captions; all optional (PRD 01 D1-17).
+- **Decided while building (2026-12-24, with the user):** with several photos, «شكرًا لك» alone shows only when every photo got a number; otherwise «شكرًا لك، اتفضل للمصور». The message keeps the language the form was in at "تأكيد" (PRD 01 D1-20).
+- **Decided while building (2026-12-24, with the user):** a failed save closes the modal, keeps the data and shows the red «البيانات متحفظتش، حاول تاني» alert (PRD 01 D1-38); the post-save message is a new green `success` Alert variant (design-system.md DS-37).
+- **Decided while building (2026-12-24, with the user):** "Arabic letters" in the name and extra info are ء–غ, ف–ي and ڤ چ پ گ, as the design checks them (PRD 01 D1-11, D1-15).
+- **Decided while building (2026-12-24, with the user):** the branch starts from `main`; the studio logo in the tablet header belongs to T-022 (not merged yet), and the dark field background and select text size belong to T-034 (DS-35), so the design check lists those differences under those tasks.
 
 ## Open questions (answer before starting)
 
@@ -82,16 +89,16 @@ None. Answered on 2026-12-16 (see above).
 
 ## Acceptance criteria
 
-- [ ] "عميل" can open only the entry form; staff / owner / super admin get the staff version — tested.
-- [ ] Every validation rule from PRD 01 is enforced on the server and shown instantly in the UI — tested.
-- [ ] Extra info accepts English letters and the symbols of D1-15 (e.g. "KG2", "KG.2 (أ)", "10:30") and keeps their case; it still rejects Arabic digits and any other symbol; the name still rejects English letters — tested (Pest and Vitest).
-- [ ] Same caption → one entry with `photos_expected` = N; different caption → N entries in one transaction with mobile pre-fill — tested.
-- [ ] Staff form can add photo numbers with the prefix dropdown (default selected); duplicate-today warning shown, save still allowed — tested.
-- [ ] The check banner is shown above the form in the page's language, bold, information style — tested.
-- [ ] "حفظ" opens the confirmation modal with name, mobile and extra info (empty ones hidden, one block per photo); "رجوع للتعديل" keeps the data and saves nothing; "تأكيد" saves — tested.
-- [ ] After "تأكيد": form clears immediately and the right message appears; Cancel clears; tablet returns to Arabic — tested (Playwright).
-- [ ] Activity log rows and live broadcast for every saved entry — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] "عميل" can open only the entry form; staff / owner / super admin get the staff version — tested: `CreateEntryTest` "opening the form" (tablet layout, staff roles, no permission, guest), `NavigationTest` (the tablet kept on the form), Playwright `entries.spec.ts` (the tablet lands on the form).
+- [x] Every validation rule from PRD 01 is enforced on the server and shown instantly in the UI — tested: `CreateEntryTest` validation datasets (name, extra info, mobile, Arabic digits, counts, English messages); Vitest `caption-rules.test.ts` and `create.test.tsx` (messages while typing, save blocked).
+- [x] Extra info accepts English letters and the symbols of D1-15 (e.g. "KG2", "KG.2 (أ)", "10:30") and keeps their case; it still rejects Arabic digits and any other symbol; the name still rejects English letters — tested (Pest and Vitest): `CreateEntryTest` "accepts extra info … as typed" / "refuses …", `caption-rules.test.ts`.
+- [x] Same caption → one entry with `photos_expected` = N; different caption → N entries in one transaction with mobile pre-fill — tested: `CreateEntryTest` "saves the same caption …", "saves a different caption per photo …", "saves all the entries of one save or none of them"; Vitest and Playwright (mobile pre-fill).
+- [x] Staff form can add photo numbers with the prefix dropdown (default selected); duplicate-today warning shown, save still allowed — tested: `CreateEntryTest` "photo numbers on the staff form" and "lists the full photo numbers used today, a Cairo day"; Vitest `create.test.tsx` "staff PC"; Playwright staff flow (warning, then saved).
+- [x] The check banner is shown above the form in the page's language, bold, information style — tested: Vitest `confirm-entry-dialog.test.tsx` and `create.test.tsx`; Playwright (Arabic and English).
+- [x] "حفظ" opens the confirmation modal with name, mobile and extra info (empty ones hidden, one block per photo); "رجوع للتعديل" keeps the data and saves nothing; "تأكيد" saves — tested: Vitest `confirm-entry-dialog.test.tsx`, `create.test.tsx`; Playwright tablet flow.
+- [x] After "تأكيد": form clears immediately and the right message appears; Cancel clears; tablet returns to Arabic — tested (Playwright): `entries.spec.ts` (four flows); Vitest `create.test.tsx` (message rule, 5 seconds, save failed).
+- [x] Activity log rows and live broadcast for every saved entry — tested: `CreateEntryTest` "history and live updates" (rows, groups, causer, broadcast, none on refusal).
+- [x] Definition of Done (tasks/README.md) met — `composer check`, `npm run build` and `npm run test:e2e` pass; every state on the T-010 board checked on the local site (role, language, theme, width).
 
 ## Change log
 
