@@ -19,6 +19,6 @@ T-021 built the PC sidebar, the landing page per role, the placeholder screens, 
 When a task is groomed, tick it here and record the answers in its file and the specs, as `groom-task` does.
 
 - [ ] T-010
-- [ ] T-022
+- [x] T-022
 - [x] T-024 — answered while building T-024 (2026-12-23): `/account`, «إعدادات حسابي» / "My account settings" (architecture.md §4, PRD 03 D3-60).
 - [ ] T-026

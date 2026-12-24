@@ -200,7 +200,9 @@ test('a page the user may not open shows the 403 page with a way back', async ({
     await expect(page).toHaveURL(/\/entries\/waiting$/);
 });
 
-test('in English the sidebar sits on the left', async ({ page }) => {
+test('in English the sidebar and its logo sit on the left', async ({
+    page,
+}) => {
     await logIn(page, 'test-admin', 'password');
     await expect(page).toHaveURL(/\/reports\/printing$/);
 
@@ -226,6 +228,21 @@ test('in English the sidebar sits on the left', async ({ page }) => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await expectSidebarOn(page, 'left');
     await expect(menuItems(page).first()).toHaveText('Customer entry');
+
+    // The logo stays on the start side, now the left, before the name
+    // (T-022, DS-2).
+    const header = page.locator(
+        '[data-slot="sidebar"] [data-sidebar="header"]',
+    );
+    const logoBox = await header
+        .locator('[data-test="studio-logo"]')
+        .boundingBox();
+    const nameBox = await header.getByText('Misr Studio').boundingBox();
+
+    await expect(
+        header.getByRole('img', { name: 'Misr Studio' }),
+    ).toBeVisible();
+    expect(logoBox!.x + logoBox!.width).toBeLessThanOrEqual(nameBox!.x);
 
     // Put the saved language back to Arabic.
     await chooseLanguage('ar');

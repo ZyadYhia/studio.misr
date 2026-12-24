@@ -130,4 +130,19 @@ describe('TabletLayout', () => {
 
         expect(screen.queryByTestId('live-indicator')).not.toBeInTheDocument();
     });
+
+    it('shows the logo before the app name, 48 × 62 px (DS-2)', () => {
+        render(<TabletLayout>form</TabletLayout>);
+
+        const logo = screen.getByRole('img', { name: 'Misr Studio' });
+
+        expect(screen.getByTestId('tablet-header')).toContainElement(logo);
+        expect(logo).toHaveClass(
+            'h-[62px]',
+            'w-12',
+            'dark:rounded-lg',
+            'dark:p-[3px]',
+        );
+        expect(logo.nextElementSibling).toHaveTextContent('Misr Studio');
+    });
 });

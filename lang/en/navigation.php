@@ -4,6 +4,7 @@
 return [
     'label' => 'Menu',
     'app_subtitle' => 'Photo captions system',
+    'logo_alt' => 'Misr Studio',
     'close' => 'Close',
     'toggle' => 'Toggle menu',
     'groups' => [

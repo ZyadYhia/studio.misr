@@ -46,7 +46,7 @@ The app works on the studio network without internet; internet is only used for 
 - Colours follow the studio logo: **mostly white, with red as the primary colour** (a `brand` red scale measured from the logo: logo red `#ED312D`, buttons `brand-600` `#DE1B1E`; logo orange `#F04E28` as a decorative accent only), slate neutrals, and fixed status colours (printed green, not printed slate, waiting for photo number violet, duplicate warning amber, locked account orange, failed backup red). See [design-system.md](docs/engineering/design-system.md) DS-5, DS-16, DS-17 and §5. The logo itself is in `docs/brand/`.
 - Red is both the brand and the danger colour: primary actions use solid red buttons; destructive actions use the destructive style with a warning icon and a confirmation step.
 - Fonts: Noto Sans Arabic + Noto Sans. Screens are Arabic (RTL) by default; each user can switch to English.
-- **Waiting on:** a high-resolution logo file (the current one was cut out of the business card and is small).
+- **Waiting on:** ~~a high-resolution logo file (the current one was cut out of the business card and is small).~~ **Changed (2026-12-24, T-022 grooming):** nothing blocks the work; the current logo file is used, and a high-resolution file replaces it when the studio sends it (design-system.md §6).
 
 ## Changes from the meeting with the studio owner (2026-12-11)
 
