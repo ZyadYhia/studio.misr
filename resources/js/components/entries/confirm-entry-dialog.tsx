@@ -58,16 +58,22 @@ export function ConfirmEntryDialog({
         <AlertDialog
             open={open}
             onOpenChange={(next) => {
-                if (!next) {
+                // Not while the save runs: going back would lose what is
+                // typed when it lands (D1-34).
+                if (!next && !saving) {
                     onBack();
                 }
             }}
         >
             <AlertDialogContent
+                // Rendered outside the tablet layout, so it sets the tablet
+                // sizes itself (DS-11, DS-23). Above the overlay (z-50): opened
+                // again while it still fades out, the overlay is added after
+                // it and would cover the buttons.
                 className={cn(
-                    'max-h-[calc(100svh-2rem)] overflow-auto rounded-[14px] bg-card text-control',
+                    'z-51 max-h-[calc(100svh-2rem)] overflow-auto rounded-[14px] bg-card text-control',
                     tablet
-                        ? 'gap-5 p-8 data-[size=default]:sm:max-w-[640px]'
+                        ? 'size-tablet gap-5 p-8 data-[size=default]:sm:max-w-[640px]'
                         : 'gap-4 p-6 data-[size=default]:sm:max-w-[520px]',
                 )}
                 data-test="confirm-dialog"
@@ -117,7 +123,9 @@ export function ConfirmEntryDialog({
                     <Button
                         type="button"
                         variant="outline"
+                        className="[.size-tablet_&]:px-6"
                         onClick={onBack}
+                        disabled={saving}
                         data-test="confirm-back"
                     >
                         <Pencil aria-hidden="true" />
@@ -125,6 +133,7 @@ export function ConfirmEntryDialog({
                     </Button>
                     <Button
                         type="button"
+                        className="[.size-tablet_&]:px-6"
                         onClick={onConfirm}
                         disabled={saving}
                         data-test="confirm-save"

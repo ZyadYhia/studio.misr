@@ -1,6 +1,7 @@
 import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PhotoNumberField } from '@/components/photo-number-field';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
 import type { Caption, CaptionField } from '@/lib/caption-rules';
 import { cn } from '@/lib/utils';
@@ -220,22 +221,19 @@ export function CaptionCard({
                                         />
                                     )}
                                     {slot.duplicate && (
-                                        <div
+                                        <Alert
                                             role="status"
-                                            className="flex items-start gap-3 rounded-[10px] bg-status-duplicate-photo-number px-4 py-3 text-sm text-status-duplicate-photo-number-foreground"
+                                            className="rounded-[10px] border-0 bg-status-duplicate-photo-number text-status-duplicate-photo-number-foreground"
                                             data-test="duplicate-warning"
                                         >
-                                            <TriangleAlert
-                                                className="mt-0.5 size-4 shrink-0"
-                                                aria-hidden="true"
-                                            />
-                                            <span>
+                                            <TriangleAlert aria-hidden="true" />
+                                            <AlertDescription className="text-current">
                                                 {t(
                                                     'entries.photo_numbers.duplicate',
                                                     { number: full },
                                                 )}
-                                            </span>
-                                        </div>
+                                            </AlertDescription>
+                                        </Alert>
                                     )}
                                 </div>
                             );

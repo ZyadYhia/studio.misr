@@ -112,6 +112,46 @@ describe('confirmation modal', () => {
         expect(onConfirm).toHaveBeenCalledOnce();
     });
 
+    it.each([true, false])(
+        'has the tablet sizes on the tablet only (tablet: %s)',
+        (tablet) => {
+            render(
+                <ConfirmEntryDialog
+                    open
+                    captions={[{ ...emptyCaption, name: 'يوسف' }]}
+                    perPhoto={false}
+                    tablet={tablet}
+                    onBack={vi.fn()}
+                    onConfirm={vi.fn()}
+                />,
+            );
+
+            // It is outside the tablet layout, so it needs its own (DS-23).
+            expect(
+                screen.getByTestId('confirm-save').closest('.size-tablet') !==
+                    null,
+            ).toBe(tablet);
+        },
+    );
+
+    it('stays above its overlay, also when it is opened again while closing', () => {
+        render(
+            <ConfirmEntryDialog
+                open
+                captions={[{ ...emptyCaption, name: 'يوسف' }]}
+                perPhoto={false}
+                onBack={vi.fn()}
+                onConfirm={vi.fn()}
+            />,
+        );
+
+        expect(screen.getByTestId('confirm-dialog')).toHaveClass('z-51');
+        expect(screen.getByTestId('confirm-dialog')).not.toHaveClass('z-50');
+        expect(
+            document.querySelector('[data-slot="alert-dialog-overlay"]'),
+        ).toHaveClass('z-50');
+    });
+
     it('is in English when the page is', () => {
         showLanguage('en');
         render(

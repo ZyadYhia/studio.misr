@@ -26,16 +26,20 @@ type VisitOptions = {
 const inertia = vi.hoisted(() => ({
     tablet: false,
     post: vi.fn(),
+    reload: vi.fn(),
 }));
 
 const useLiveReload = vi.hoisted(() => vi.fn());
 
-vi.mock('@/hooks/use-live-reload', () => ({ useLiveReload }));
+vi.mock('@/hooks/use-live-reload', () => ({
+    useLiveReload,
+    LIVE_UPDATE_HEADER: 'X-Live-Update',
+}));
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
     setLayoutProps: vi.fn(),
-    router: { post: inertia.post },
+    router: { post: inertia.post, reload: inertia.reload },
     usePage: () => ({
         url: '/entries/create',
         props: { errors: {}, navigation: { tablet: inertia.tablet } },
@@ -327,6 +331,49 @@ describe('customer form', () => {
         ]);
     });
 
+    it("keeps following photo 1's mobile after another field of the photo is typed", () => {
+        renderTablet();
+
+        fireEvent.click(screen.getByTestId('photo-count-more'));
+        fireEvent.click(screen.getByTestId('caption-mode-different'));
+        type(fields('mobile')[0], '01012344821');
+        type(fields('name')[0], 'يوسف');
+        type(fields('name')[1], 'مريم');
+
+        // Corrected after photo 2's name was typed (D1-28).
+        type(fields('mobile')[0], '01112345678');
+        expect(fields('mobile')[1]).toHaveValue('01112345678');
+
+        fireEvent.click(screen.getByTestId('save'));
+        fireEvent.click(screen.getByRole('button', { name: 'تأكيد' }));
+
+        expect(
+            (lastVisit().data.captions as { mobile: string }[]).map(
+                ({ mobile }) => mobile,
+            ),
+        ).toEqual(['01112345678', '01112345678']);
+    });
+
+    it('cannot go back to edit while the save runs', () => {
+        renderTablet();
+
+        type(fields('name')[0], 'يوسف');
+        fireEvent.click(screen.getByTestId('save'));
+        fireEvent.click(screen.getByRole('button', { name: 'تأكيد' }));
+
+        expect(screen.getByTestId('confirm-back')).toBeDisabled();
+        fireEvent.keyDown(screen.getByTestId('confirm-dialog'), {
+            key: 'Escape',
+        });
+        expect(screen.getByTestId('confirm-dialog')).toBeVisible();
+
+        act(() => {
+            lastVisit().options.onSuccess?.();
+            lastVisit().options.onFinish?.();
+        });
+        expect(screen.queryByTestId('confirm-dialog')).toBeNull();
+    });
+
     describe('staff PC', () => {
         it('shows one photo number field per photo, on the default prefix', () => {
             renderStaff();
@@ -365,6 +412,36 @@ describe('customer form', () => {
                 ['.entry.created'],
                 ['photoNumbersToday'],
             );
+        });
+
+        it("reloads today's numbers when a new Cairo day starts", () => {
+            vi.useFakeTimers();
+            // 23:58 in Cairo (UTC+2 in winter).
+            vi.setSystemTime(new Date('2026-12-25T21:58:00Z'));
+            renderStaff(true, ['IMG_0482']);
+
+            act(() => {
+                vi.advanceTimersByTime(60_000);
+            });
+            expect(inertia.reload).not.toHaveBeenCalled();
+
+            act(() => {
+                vi.advanceTimersByTime(2 * 60_000);
+            });
+            expect(inertia.reload).toHaveBeenCalledOnce();
+            const options = inertia.reload.mock.calls[0][0] as VisitOptions;
+            expect(options).toMatchObject({
+                only: ['photoNumbersToday'],
+                async: true,
+                headers: { 'X-Live-Update': '1' },
+            });
+
+            // Once a day.
+            act(() => {
+                options.onSuccess?.();
+                vi.advanceTimersByTime(5 * 60_000);
+            });
+            expect(inertia.reload).toHaveBeenCalledOnce();
         });
 
         it('hides the photo number part without "Add photo number"', () => {

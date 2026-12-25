@@ -8,6 +8,7 @@ import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useResetLanguage } from '@/hooks/use-language';
 import { useLiveReload } from '@/hooks/use-live-reload';
+import { useNewDayReload } from '@/hooks/use-new-day-reload';
 import { usePageTitleBreadcrumb } from '@/hooks/use-page-title-breadcrumb';
 import type {
     Caption,
@@ -184,7 +185,9 @@ export default function CreateEntry({
                 { length: Math.max(current.length, index + 1) },
                 (_, i) => current[i] ?? emptyCaption,
             );
-            next[index] = { ...captionAt(index), [field]: value };
+            // The stored caption, not captionAt(): a mobile only shown from
+            // photo 1 is not copied, so it keeps following it (D1-28).
+            next[index] = { ...next[index], [field]: value };
 
             return next;
         });
@@ -337,7 +340,7 @@ export default function CreateEntry({
                     <h1
                         className={cn(
                             'leading-tight font-bold',
-                            tablet ? 'text-[30px]' : 'text-2xl',
+                            tablet ? 'text-[30px]' : 'text-xl md:text-2xl',
                         )}
                     >
                         {title}
@@ -443,12 +446,13 @@ export default function CreateEntry({
 
 /**
  * Keeps the prefixes and today's photo numbers current while the staff form
- * is open (TDR-018; PRD 02 D2-50). Rendered only for users with "Add photo
- * number", who may join those channels ("عميل" joins none).
+ * is open, also when a new day starts (TDR-018; PRD 02 D2-50). Rendered only
+ * for users with "Add photo number", who may join those channels ("عميل" joins none).
  */
 function PhotoNumberLiveUpdates() {
     useLiveReload('settings', ['.prefixes.changed'], ['prefixes']);
     useLiveReload('entries', ['.entry.created'], ['photoNumbersToday']);
+    useNewDayReload(['photoNumbersToday']);
 
     return null;
 }
