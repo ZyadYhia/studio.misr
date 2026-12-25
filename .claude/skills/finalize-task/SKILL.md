@@ -74,7 +74,9 @@ Calling this skill is the user's request to commit, push, open a PR and merge it
      — then go straight to step 4 to watch it.
 4. Find the task: from the branch name (`task-T005` → T-005) or the user's message. Read its task file
    and its row in `docs/engineering/tasks/README.md`. If its status is not `Done`, tell the user and ask
-   whether to finalize anyway (implement-task marks it Done only after every check passed).
+   whether to finalize anyway (implement-task marks it Done only after every check passed). Check that
+   every workflow file that lists the task (`grep -l "T-XXX-" docs/engineering/workflow-tests/WF-*.md`)
+   shows the same status; if one doesn't, correct it to match and commit it with the task.
 
 ### 2. Commit and push
 
@@ -233,6 +235,7 @@ can't merge), tell the user what is missing and leave the PR open.
 ## Self-check before finishing
 
 - [ ] `gh auth status` passed before anything was committed.
+- [ ] The task's status is the same in its file, the index and every workflow file that lists it.
 - [ ] Only the task's files were committed, on its branch, never on `main`; nothing force-pushed.
 - [ ] PR opened from the template with the real task link; Auto-fix turned on (or the user told why not).
 - [ ] Every CI failure fixed at its cause, with no check skipped or weakened; failures outside the PR

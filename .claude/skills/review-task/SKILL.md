@@ -109,7 +109,8 @@ changes a generated file, report it (the change isn't complete without it) — d
 Go through the change file by file, then as a whole:
 - **Task and specs:** each HOW step done as written; each acceptance criterion met and proven by a test;
   nothing outside Scope "In"; every rule in the cited PRDs and TDRs respected; new decisions recorded
-  in their spec (Definition of Done item 6).
+  in their spec (Definition of Done item 6); the task's status the same in its file, the index and every
+  workflow file that lists it (`docs/engineering/workflow-tests/`).
 - **Correctness:** logic, error paths, null and empty cases, boundaries, transactions
   (`RunsInTransactions`), concurrency, migrations (reversible, matching `schema.md`).
 - **Security and access:** Form Requests, policies and roles (PRD 03, TDR-009, TDR-010), activity log

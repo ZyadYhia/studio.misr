@@ -6,8 +6,8 @@
 | Type | Feature |
 | Depends on | T-011, T-025 |
 | Related | T-013 (search, the other place the print-status action appears) |
-| References | PRD 00 D14; PRD 02 D2-15, D2-18, D2-41, D2-42, D2-45, D2-51, D2-52; PRD 03 permission table ("Mark printed / set back to not printed"); architecture.md §4 "Ready for printing", §5 (time), §6; schema.md `entries`, `photo_numbers`; design-system.md §5 status colours, DS-24, DS-38; TDR-018 |
-| Design | [Ready for printing](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Ready) — screen designs canvas, added 2026-12-17. **Every state:** [T-012 · جاهز للطباعة](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T012) — screens by task (each state, dark, English, phone width). **In the workflow:** [أرقام الصور والطباعة](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Photos) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). **Changed 2026-12-25:** the buttons that change the whole list, their confirmations and messages, and the empty list were added to all three. Approved by the user on 2026-12-25. |
+| References | PRD 00 D14; PRD 02 D2-15, D2-18, D2-41, D2-42, D2-45, D2-51 – D2-53; PRD 03 permission table ("Mark printed / set back to not printed"); architecture.md §4 "Ready for printing", §5 (time), §6; schema.md `entries`, `photo_numbers`; design-system.md §5 status colours, DS-24, DS-38, DS-39; TDR-018 |
+| Design | [Ready for printing](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Ready) — screen designs canvas, added 2026-12-17. **Every state:** [T-012 · جاهز للطباعة](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T012) — screens by task (each state, dark, English, phone width). **In the workflow:** [أرقام الصور والطباعة](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Photos) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). **Changed 2026-12-25:** the buttons that change the whole list, their confirmations and messages, and the empty list were added to all three. Approved by the user on 2026-12-25. **Changed again 2026-12-25 (D2-53):** entries with several photos (partly printed row, photo dialog); approved by the user on 2026-12-25. |
 
 ## WHAT — the problem
 
@@ -57,6 +57,12 @@ None. Reads `entries` and `photo_numbers` (schema.md).
 8. **Empty list** (added 2026-12-25, D2-52, DS-38): when the chosen day has no rows, the empty state replaces the table.
 9. Tests: Pest for the list query (complete + not printed, chosen Cairo day by the last photo number's time — e.g. saved yesterday, completed today → today's list, oldest first by `entries.created_at` by default, newest first when chosen), day switching (sort kept), permissions; Vitest for the list; Playwright for: entry becomes ready → staff marks printed → ~~it leaves the list → set back to not printed → it returns~~ **(changed 2026-12-25)** it stays with the printed badge → set back from the list → marked again → page refreshed → it is gone → set back from search → it returns. **Added (2026-12-25):** Vitest for both buttons (shown / disabled, number in the dialog, cancel sends nothing, only the rows shown are sent, toast with and without skipped), rows kept through a live reload and dropped on a day change, and the empty list; Playwright for: mark all → confirm → all printed → set all back → confirm → all not printed.
 
+**Added (2026-12-25, PRD 02 D2-53) — entries with several photos:**
+
+10. A row whose photos are only partly printed is **not printed**: it stays in the list, also after a refresh, with «طُبع 1 من 3» under its badge. The control on a row with several photos opens T-025's photo dialog. Step 2's "not printed" means "not all photos printed".
+11. «تمت طباعة الكل» marks every photo not printed yet, with no dialog. «رجوع الكل لـ «لم تُطبع»» sends, for each row shown as printed, only the photo numbers **this user marked on this screen**; partly printed rows are not included. The page keeps those photo numbers together with the rows it keeps (step 6).
+12. Tests: Pest for the list query with a partly printed entry; Vitest for the partly printed row, the dialog opening for several photos only, and what each button sends (a photo printed earlier is not set back); Playwright for: 3 photos → untick 2 → save → row stays with «طُبع 1 من 3» → refresh → still there → mark all → printed.
+
 **Added (2026-12-17, T-021):** the route `/entries/ready` (name `entries.ready`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
 
 ## Decisions taken while planning
@@ -82,6 +88,7 @@ None. The design changes of 2026-12-25 were approved by the user the same day (s
 - [ ] Sort dropdown switches oldest / newest first by entry time, kept while switching days — tested.
 - [ ] ~~Marking printed from the list (T-025) removes the entry; setting it back returns it~~ **Changed (2026-12-25):** an entry marked printed from the list stays with the printed badge and can be set back there; it leaves on a page refresh or a day change; one printed on another screen leaves at once (D2-52) — tested.
 - [ ] «تمت طباعة الكل» marks every not-printed entry of the chosen day, and «رجوع الكل لـ «لم تُطبع»» sets back only the rows still shown as printed; both only after confirming (D2-51) — tested.
+- [ ] An entry with several photos stays until all are printed, with the number printed on its row; marking all marks every photo, and setting all back leaves photos printed earlier (D2-51, D2-53) — tested.
 - [ ] Entries changed by someone else meanwhile are skipped, and the message shows how many were changed and skipped — tested.
 - [ ] A day with nothing ready shows the empty list — tested.
 - [ ] The list updates live — tested.
@@ -89,6 +96,7 @@ None. The design changes of 2026-12-25 were approved by the user the same day (s
 
 ## Change log
 
+- **2026-12-25** — Entries with several photos (steps 10 – 12). Requested by the user. Specs: PRD 02 D2-51 – D2-53; design-system.md DS-39.
 - **2026-12-25** — Added the two buttons that change the whole list, with their confirmations and messages (steps 7, 9), and the empty list (step 8); a printed row now stays until a refresh or a day change (step 6). Requested by the user. Specs: PRD 02 D2-51, D2-52; architecture.md §4, §5; design-system.md DS-38. The action for several entries is in T-025 step 11.
 - **2026-12-16** — Added the sort dropdown; oldest first stays the default; the order is by the time the data was entered (`entries.created_at`) (step 3). Specs: PRD 02 D2-18, D2-45; design-system.md DS-24.
 

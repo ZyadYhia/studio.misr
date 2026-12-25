@@ -1,0 +1,103 @@
+# WF-06 — Fix a customer's data or photo number
+
+**تعديل بيانات العميل وتصحيح رقم الصورة**
+
+| | |
+|---|---|
+| Category | Search and editing (البحث والتعديل) |
+| Workflow board | [البحث والتعديل](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Search) — screens by workflow |
+| Who | staff, studio owner, super admin |
+| Starts when | Someone notices a mistake in a saved entry. |
+| Ends when | The entry is right on every screen, and the old and new values are in the history. |
+| References | PRD 01 D1-8, D1-10 – D1-15, D1-32 – D1-37; PRD 02 D2-4, D2-10, D2-35 – D2-37, D2-42 – D2-44, D2-53; PRD 03 D3-4 – D3-7, D3-23, D3-36; architecture.md §5; design-system.md DS-22, DS-23, DS-30 |
+
+## Goal
+
+A mistake in a saved entry is corrected by staff within 10 minutes, or by the owner at any time, without anyone's change being lost.
+
+## Tasks it depends on
+
+The workflow can be tested only when **every** task here is **Done** in the [task index](../tasks/README.md). The Status column repeats the index and changes together with it (rule 5 in the [README](README.md)).
+
+| Task | What the workflow needs from it | Status |
+|---|---|---|
+| [T-006](../tasks/T-006-authentication.md) | Login | Done |
+| [T-007](../tasks/T-007-realtime-foundation.md) | Live updates | Done |
+| [T-010](../tasks/T-010-customer-entry-form.md) | The shared form, banner and confirmation | Done |
+| [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | The waiting list the entry can return to | To do |
+| [T-012](../tasks/T-012-ready-for-printing-list.md) | The ready list it leaves | To do |
+| [T-013](../tasks/T-013-search-and-copy.md) | Finding the entry | To do |
+| [T-014](../tasks/T-014-editing-entries.md) | Editing and correcting | To do |
+| [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
+| [T-025](../tasks/T-025-print-status.md) | Print status on the edit screen | To do |
+| [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | To do |
+
+## Steps
+
+| # | Who | Does | Sees |
+|---|---|---|---|
+| 1 | Staff | Finds the entry in search and presses «تعديل» | The edit screen with the time left |
+| 2 | Staff | Corrects the data, «حفظ», reads the dialog, «تأكيد» | «تم حفظ التعديلات» |
+| 3 | Staff | After 10 minutes: can't edit, tells the owner | The screen says editing is for the owner |
+| 4 | Owner | Edits any field, photo number, number of photos or print status, at any time | Saved and shown on every open screen |
+| 5 | Owner | Opens the entry's history | Old and new values, who and when |
+
+## Acceptance criteria
+
+| # | Criterion | Source | Proved by |
+|---|---|---|---|
+| AC-1 | Any staff member can edit an entry's data within 10 minutes of saving, and not after | PRD 01 D1-8; PRD 02 D2-10 | TC-01, TC-02, TC-03, TC-04 |
+| AC-2 | Staff correct only a photo number they added, within 10 minutes of adding it | PRD 02 D2-4; PRD 03 D3-5 | TC-04, TC-05, TC-06 |
+| AC-3 | Owner and super admin edit everything at any time | PRD 02 D2-35 | TC-07, TC-12 |
+| AC-4 | Saving goes through the same rules, banner and confirmation as a new entry | PRD 01 D1-36 | TC-01, TC-08 |
+| AC-5 | When two people edit the same entry, the second save is refused and nothing is lost silently | PRD 02 D2-37 | TC-09 |
+| AC-6 | The number of photos never goes below the numbers added; raising it sends a complete entry back to waiting | PRD 02 D2-44 | TC-10, TC-11, TC-13 |
+| AC-7 | Every edit is in the history; no entry or photo number can be removed | PRD 02 D2-36, D2-43; PRD 03 D3-7 | TC-14, TC-15 |
+| AC-8 | The owner changes the print status of each photo on its own | PRD 02 D2-35, D2-53 | TC-11, TC-12 |
+
+## Test cases
+
+| ID | Case | Setup | Steps | Expected | Source | Method |
+|---|---|---|---|---|---|---|
+| TC-01 | Staff edit in time | Staff; an entry just saved on the tablet | 1. Search<br>2. «تعديل»<br>3. Correct the name<br>4. «حفظ»<br>5. «تأكيد» | The banner shows; the dialog shows the new data; «تم حفظ التعديلات»; search shows the new name | PRD 01 D1-8, D1-36 | Browser |
+| TC-02 | Staff after 10 minutes | Staff; a QA entry saved 11 minutes ago | 1. Look at the result<br>2. Open its edit address | Editing isn't offered; the edit screen says it is for the studio owner now, and nothing can be saved | PRD 02 D2-10 | Browser |
+| TC-03 | Time runs out on the open screen | Staff; a QA entry saved 9 minutes ago | 1. Open the edit screen<br>2. Wait past 10 minutes<br>3. Save | The save is refused and the entry is unchanged | PRD 02 D2-10 | Browser |
+| TC-04 | The 10-minute limits exactly | None | 1. Run T-014's tests for 9:59 and 10:01 | They pass | T-014 AC 1, 2 | Automated test |
+| TC-05 | Correct my own number | Staff who just added a number | 1. Edit<br>2. Change the number<br>3. Save | The new full number is saved and found by search; the old one isn't found | PRD 02 D2-4 | Browser |
+| TC-06 | Correct a colleague's number | Another staff account, number added by the first | 1. Open the edit screen | The number can't be changed | PRD 03 D3-5 | Browser |
+| TC-07 | Owner edits an old entry | Owner; a QA entry from last week | 1. Change name, extra info, mobile, a photo number and the print status<br>2. Save | All saved | PRD 02 D2-35 | Browser |
+| TC-08 | Same rules as entry | Staff, edit screen | 1. Try an English name<br>2. Arabic digits in the mobile<br>3. Fix both, «حفظ»<br>4. «رجوع للتعديل» | The same messages as the form; going back saves nothing and keeps the changes | PRD 01 D1-34, D1-36 | Browser |
+| TC-09 | Two people, one entry | Owner and staff on the same edit screen; staff cut off from live updates | 1. Owner saves<br>2. Staff save<br>3. Staff save again | The first staff save is refused: «البيانات اتغيّرت» and the owner's version shows; saving again works | PRD 02 D2-37 | Two browsers |
+| TC-10 | Raise the number of photos | Owner; a complete entry in the ready list | 1. Set 2 photos instead of 1<br>2. Save<br>3. Open both lists | It left «جاهز للطباعة» and is in «في انتظار رقم الصورة» as 1 of 2 | PRD 02 D2-44 | Browser |
+| TC-11 | Raise it after printing | Owner; a printed QA entry with 2 photos | 1. Set 3 photos<br>2. Save<br>3. Find it in search<br>4. Add the third number | It waits for a photo number and is not printed; after the third number it is ready with «طُبع 2 من 3» | PRD 02 D2-42, D2-44, D2-53 | Browser |
+| TC-12 | Status of one photo | Owner; a QA entry with 3 photos | 1. On the edit screen set the first photo to «تمت الطباعة»<br>2. Save<br>3. Correct its number<br>4. Save | One control per photo number; the entry shows «طُبع 1 من 3»; the corrected number stays printed | PRD 02 D2-35, D2-53; schema.md | Browser |
+| TC-13 | Lower the number of photos too far | Owner; an entry with 2 numbers added | 1. Try to set 1 | Refused with a clear message | PRD 02 D2-44 | Browser |
+| TC-14 | Nothing can be removed | Owner, then super admin | 1. Look for a way to delete the entry or a photo number | There is none | PRD 02 D2-43; PRD 03 D3-7 | Browser |
+| TC-15 | History | Owner, after TC-01 and TC-05 | 1. Open the entry's history | A «تعديل بيانات» row and a «تصحيح رقم صورة» row with old value, new value, who and when | PRD 02 D2-36; PRD 03 D3-51 | Browser |
+
+## Design states
+
+Each frame on the workflow board is one check: open the built screen in the same state and compare it with the frame (design-system.md DS-26, DS-31). The task board in *screens by task* has the exact starting data.
+
+| ID | Frame | Board section | Role | Display |
+|---|---|---|---|---|
+| DC-01 | تعديل خلال الـ 10 دقايق — موظف | T-014 · تعديل البيانات وتصحيح رقم الصورة | staff | Arabic, light, PC |
+| DC-02 | «راجع البيانات» — قبل الحفظ | T-014 · تعديل البيانات وتصحيح رقم الصورة | staff | Arabic, light, PC |
+| DC-03 | الوقت خلص — الموظف ما يقدرش يعدّل | T-014 · تعديل البيانات وتصحيح رقم الصورة | staff | Arabic, light, PC |
+| DC-04 | حد تاني عدّل في نفس الوقت | T-014 · تعديل البيانات وتصحيح رقم الصورة | staff | Arabic, light, PC |
+| DC-05 | بعد الحفظ | T-014 · تعديل البيانات وتصحيح رقم الصورة | staff | Arabic, light, PC |
+| DC-06 | صاحب الاستوديو — في أي وقت + حالة الطباعة | T-014 · تعديل البيانات وتصحيح رقم الصورة | owner | Arabic, light, PC |
+| DC-07 | شاشة التعديل — أكتر من صورة — حالة لكل رقم صورة | T-014 · تعديل البيانات وتصحيح رقم الصورة | owner | Arabic, light, PC |
+| DC-08 | الوضع الداكن | T-014 · تعديل البيانات وتصحيح رقم الصورة | staff | Arabic, dark, PC |
+| DC-09 | English (LTR) | T-014 · تعديل البيانات وتصحيح رقم الصورة | staff | English, light, PC |
+| DC-10 | عرض الموبايل | T-014 · تعديل البيانات وتصحيح رقم الصورة | staff | Arabic, light, phone |
+| DC-11 | شاشة التعديل — صاحب الاستوديو يختار الحالة | T-025 · حالة الطباعة | owner | Arabic, light, PC |
+| DC-12 | شاشة التعديل — أكتر من صورة — حالة لكل رقم صورة | T-025 · حالة الطباعة | owner | Arabic, light, PC |
+
+## Not covered here
+
+- The history screen itself: [WF-08](WF-08-trace-an-action-in-the-history.md).
+
+## Open questions
+
+None.
