@@ -138,10 +138,10 @@ describe('TabletLayout', () => {
 
         expect(screen.getByTestId('tablet-header')).toContainElement(logo);
         expect(logo).toHaveClass(
-            'h-[62px]',
+            'h-15.5',
             'w-12',
             'dark:rounded-lg',
-            'dark:p-[3px]',
+            'dark:p-0.75',
         );
         expect(logo.nextElementSibling).toHaveTextContent('Misr Studio');
     });

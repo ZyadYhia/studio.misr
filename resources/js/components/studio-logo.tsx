@@ -1,7 +1,6 @@
 import { cva } from 'class-variance-authority';
 import { useTranslation } from 'react-i18next';
 import logo from '../../images/misr-studio-logo.png';
-import { cn } from '@/lib/utils';
 
 /**
  * The logo's box at each place it shows (design-system.md DS-2), and the
@@ -13,7 +12,7 @@ const studioLogoVariants = cva('shrink-0 object-contain dark:bg-white', {
             // Sidebar header and phone menu sheet: 36 × 46 px.
             sidebar: 'h-11.5 w-9 dark:rounded-md dark:p-0.5',
             // "عميل" tablet header: 48 × 62 px.
-            tablet: 'h-[62px] w-12 dark:rounded-lg dark:p-[3px]',
+            tablet: 'h-15.5 w-12 dark:rounded-lg dark:p-0.75',
             // Login card: 88 × 112 px.
             login: 'h-28 w-22 dark:rounded-lg dark:p-1.5',
         },
@@ -38,7 +37,7 @@ export default function StudioLogo({
         <img
             src={logo}
             alt={t('navigation.logo_alt')}
-            className={cn(studioLogoVariants({ size }))}
+            className={studioLogoVariants({ size })}
             data-test="studio-logo"
         />
     );

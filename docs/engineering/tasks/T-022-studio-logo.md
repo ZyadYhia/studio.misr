@@ -55,7 +55,7 @@ None.
 5. **Primary red** (DS-5, DS-17): done in the spec — the `brand` scale, `--primary`, `--ring`, `--brand` and `--brand-orange` are recorded in design-system.md §5. Here only check that T-005's tokens match those values (checked while grooming on 2026-12-24: `resources/css/app.css:17-216` matches §5).
 6. **DS-15 review:** look at spacing, radius, shadows and motion with the logo in place; record any change in design-system.md, or record "no change". Done 2026-12-24: no change, recorded in DS-15.
 7. **Favicon** (DS-20): ~~generate the favicon from the logo, bundled locally (no external request); replace the starter kit's icon.~~ **Changed (2026-12-24, grooming, DS-20):** the whole logo centred in a transparent square, made once from the logo and committed (no package): `public/favicon.ico`, `public/favicon.png` (32 × 32) and `public/apple-touch-icon.png`. Remove the starter kit's `public/favicon.svg` and its `<link>` in `resources/views/app.blade.php`, and link `favicon.png` there.
-8. Tests: Vitest for the sidebar header (open and collapsed), the tablet header and the login card rendering the logo with its alt text; Playwright screenshots of the login screen in light / dark and Arabic / English, and a check that the favicon links point to local files.
+8. Tests: Vitest for the sidebar header (open and collapsed), the tablet header and the login card rendering the logo with its alt text; Playwright screenshots of the login screen in light / dark ~~and Arabic / English~~, and a check that the favicon links point to local files. **Changed (2026-12-25, review):** the login screen is always in Arabic, since a guest gets the default language (PRD 00 D21), so English (LTR) is checked on the sidebar and the tablet header instead.
 
 ## Decisions taken while planning
 
@@ -79,7 +79,7 @@ None. Answered on 2026-12-12 and 2026-12-24 (see above).
 
 ## Acceptance criteria
 
-- [x] ~~Logo shows in the header and on the login screen, in light and dark, RTL and LTR.~~ Logo shows in the sidebar header (alone when collapsed), the phone menu sheet header, the "عميل" tablet header and the login card, at the designed sizes, in light and dark, RTL and LTR (Vitest + Playwright). Proof: `studio-logo.test.tsx`, `tablet-layout.test.tsx`; `tests/e2e/logo.spec.ts` (login light and dark, sidebar open and collapsed, phone sheet, tablet in Arabic and English) and `navigation.spec.ts` (sidebar logo in English, LTR).
+- [x] ~~Logo shows in the header and on the login screen, in light and dark, RTL and LTR.~~ Logo shows in the sidebar header (alone when collapsed), the phone menu sheet header, the "عميل" tablet header and the login card, at the designed sizes, in light and dark, RTL and LTR (Vitest + Playwright). Proof: `studio-logo.test.tsx`, `tablet-layout.test.tsx`; `tests/e2e/logo.spec.ts` (login, sidebar open and collapsed, phone sheet, tablet in Arabic and English; the dark badge in all four places) and `navigation.spec.ts` (sidebar logo in English, LTR).
 - [x] Logo is bundled locally; no external request. Proof: imported from `resources/images/` and built by Vite; `studio-logo.test.tsx` checks the src is not an `http(s)` link.
 - [x] Primary red matches the logo; final values recorded in design-system.md §5; contrast still readable (spec side done 2026-12-12, DS-17).
 - [x] Favicon is the whole logo in a square, bundled locally as `favicon.ico`, `favicon.png` and `apple-touch-icon.png`; `favicon.svg` and its link removed (DS-20). Proof: `logo.spec.ts` "favicon" test (the three links, each served as an image; `/favicon.svg` is 404).

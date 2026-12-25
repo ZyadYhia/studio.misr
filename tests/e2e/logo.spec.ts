@@ -50,6 +50,18 @@ async function expectLogo(
     expect(box?.height).toBeCloseTo(height, 0);
 }
 
+/**
+ * In dark mode only, a white badge behind the logo (DS-19). The test accounts
+ * follow the device's light/dark setting (DS-7). Ends in dark, for a
+ * screenshot.
+ */
+async function expectBadgeInDarkOnly(page: Page, logo: Locator): Promise<void> {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(logo).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(logo).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+}
+
 async function attachScreenshot(
     page: Page,
     testInfo: TestInfo,
@@ -130,8 +142,9 @@ test('the sidebar header shows the logo, alone when collapsed to icons', async (
     ).toBeCloseTo(12, 0);
     await attachScreenshot(page, testInfo, 'sidebar-collapsed');
 
-    // Put it back for the other tests (the state is kept in a cookie).
-    await page.locator('[data-sidebar="trigger"]').click();
+    await expectBadgeInDarkOnly(page, logo);
+    await expectLogo(logo, 36, 46);
+    await attachScreenshot(page, testInfo, 'sidebar-collapsed-dark');
 });
 
 test('the phone menu sheet shows the logo in its header', async ({
@@ -145,9 +158,15 @@ test('the phone menu sheet shows the logo in its header', async ({
 
     const sheet = '[data-mobile="true"]';
 
-    await expectLogo(logoIn(page, sheet), 36, 46);
+    const logo = logoIn(page, sheet);
+
+    await expectLogo(logo, 36, 46);
     await expect(page.locator(sheet)).toContainText('Misr Studio');
     await attachScreenshot(page, testInfo, 'phone-sheet');
+
+    await expectBadgeInDarkOnly(page, logo);
+    await expectLogo(logo, 36, 46);
+    await attachScreenshot(page, testInfo, 'phone-sheet-dark');
 });
 
 test('the tablet header shows the logo before the name, in Arabic and English', async ({
@@ -174,6 +193,10 @@ test('the tablet header shows the logo before the name, in Arabic and English', 
 
     expect(logoBox!.x).toBeLessThan(nameBox!.x);
     await attachScreenshot(page, testInfo, 'tablet-en');
+
+    await expectBadgeInDarkOnly(page, logo);
+    await expectLogo(logo, 48, 62);
+    await attachScreenshot(page, testInfo, 'tablet-en-dark');
 });
 
 test('the favicon is the logo, served by the app itself', async ({
