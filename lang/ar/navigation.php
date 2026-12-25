@@ -4,6 +4,7 @@
 return [
     'label' => 'القائمة',
     'app_subtitle' => 'نظام بيانات الصور',
+    'logo_alt' => 'Misr Studio',
     'close' => 'إغلاق',
     'toggle' => 'إظهار أو إخفاء القائمة',
     'groups' => [

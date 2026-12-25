@@ -58,7 +58,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-019](T-019-studio-host-setup.md) | Studio host setup: Sail, Nginx + mkcert, Reverb, scheduler, LAN | T-001, T-006, T-007, T-018 | To do |
 | [T-020](T-020-deployment-and-maintenance-message.md) | Updates on the studio host and the maintenance message | T-018, T-019 | To do |
 | [T-021](T-021-navigation-and-home-page.md) | App navigation and home page per role | T-005, T-006 | Done |
-| [T-022](T-022-studio-logo.md) | Studio logo and final brand red | T-005, T-006, T-021 | To do — high-res logo file still wanted (design-system.md §6) |
+| [T-022](T-022-studio-logo.md) | Studio logo and final brand red | T-005, T-006, T-021 | Done |
 | [T-023](T-023-certificate-renewal.md) | Local HTTPS certificate renewal | T-019 | To do |
 | [T-024](T-024-own-account-settings.md) | Own account settings: own name, username and (owner / super admin) login method | T-006, T-007 | Done |
 | [T-025](T-025-print-status.md) | Print status: mark printed / not printed, `print_events` for the report | T-007, T-010 | To do |

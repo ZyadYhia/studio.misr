@@ -23,7 +23,7 @@ import { home } from '@/routes';
  * icons (design-system.md DS-18, DS-29), with only the screens the user may
  * open (DS-25). `side="left"` is the start side: the sidebar places it with
  * logical classes, so it lands on the right in Arabic. At phone width it is
- * a sheet with the app name and a close button (DS-29).
+ * a sheet with the logo, the app name and a close button (DS-2, DS-29).
  */
 export function AppSidebar() {
     const { t } = useTranslation();
@@ -44,8 +44,9 @@ export function AppSidebar() {
                         <SidebarMenuButton
                             size="lg"
                             asChild
-                            // As tall as the logo (T-022), open or collapsed.
-                            className="h-11.5 group-data-[collapsible=icon]:h-11.5!"
+                            // As tall as the logo, open or collapsed; collapsed
+                            // it keeps the logo 12 px from the edge (DS-29).
+                            className="h-11.5 gap-2.5 group-data-[collapsible=icon]:h-11.5! group-data-[collapsible=icon]:w-12! group-data-[collapsible=icon]:ps-2!"
                         >
                             <Link href={home()} prefetch>
                                 <AppLogo subtitle={!isMobile} />
