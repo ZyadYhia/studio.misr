@@ -53,7 +53,7 @@ enum ActivityGroup: string
             self::FailedLogin => ['auth.login_failed'],
             self::AccountLocked => ['auth.locked'],
             self::BackupFailed => ['backup.failed', 'backup.upload_failed'],
-            self::Accounts => ['account.created', 'account.disabled', 'account.enabled', 'auth.login_reset', 'account.role_changed'],
+            self::Accounts => ['account.created', 'account.disabled', 'account.enabled', 'auth.login_reset', 'account.role_changed', 'account.profile_updated', 'account.login_changed'],
             self::RolesAndPermissions => ['role.created', 'role.permissions_changed', 'role.renamed', 'role.deleted'],
         };
     }

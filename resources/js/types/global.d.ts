@@ -19,6 +19,8 @@ declare module '@inertiajs/core' {
                 home: string | null;
                 /** The "عميل" tablet account: customer form only (D1-23). */
                 tablet: boolean;
+                /** "My account settings" in the user menu (PRD 03 D3-60). */
+                account: boolean;
             } | null;
             sidebarOpen: boolean;
             /** The user has "See backup status" (PRD 03 D3-42, D3-43). */

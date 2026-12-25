@@ -5,6 +5,7 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivityController;
 use App\Http\Controllers\EntryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\OwnAccountController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\RoleController;
 use App\Models\User;
@@ -23,6 +24,14 @@ Route::middleware(['auth'])->group(function () {
         ->name('preferences.theme.update');
     Route::patch('preferences/locale', [PreferenceController::class, 'updateLocale'])
         ->name('preferences.locale.update');
+
+    // "My account settings": the logged-in user's own name, username and
+    // login (PRD 03 D3-30, D3-33, D3-60, T-024). Opened from the user menu.
+    Route::get('account', [OwnAccountController::class, 'edit'])->name('account.edit');
+    Route::patch('account/profile', [OwnAccountController::class, 'updateProfile'])
+        ->name('account.profile.update');
+    Route::put('account/login', [OwnAccountController::class, 'changeLogin'])
+        ->name('account.login.update');
 
     // The accounts screen (PRD 03, T-008, T-017). `{account}` is bound here, since
     // controllers never receive models (architecture.md §6). Accounts are never deleted, so

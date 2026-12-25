@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-006, T-007 |
 | Related | T-008 (accounts screen: the owner / super admin change other people's accounts), T-021 (user menu links here) |
@@ -56,14 +56,23 @@ None. Writes `users.name`, `users.username`, `users.pin`, `users.password` for t
 
 None. Every rule in this task comes from the referenced specs.
 
+**Decided while building (2026-12-23, with the user):**
+- **URL and label:** `GET /account` (`account.edit`), `PATCH /account/profile` (`account.profile.update`), `PUT /account/login` (`account.login.update`); the user-menu item, breadcrumb and title read «إعدادات حسابي» / "My account settings", as the design shows (architecture.md §4, PRD 03 D3-60).
+- **Confirmation field:** built as the design shows; the server refuses a mismatch with «التأكيد مش زي اللي كتبته.» / "The confirmation doesn't match." (D3-60, TDR-009).
+- **Activity and live events:** `account.profile_updated` (only the changed name / username, old and new) and `account.login_changed` (old and new method, every save), in the «الحسابات» group; the same names are broadcast on the `accounts` channel (TDR-011, TDR-018).
+- **By permission:** the screen opens with either own-account permission; each card shows with its own permission; a password is offered only to super admin and studio owner accounts; without the login permission the staff note is shown (D3-60, TDR-009).
+- **Name and username rules:** the accounts screen's rules and messages (TDR-009).
+- **Password length:** at most 255 characters, as TDR-009 (not the design's 128).
+- **From the review (2026-12-25):** a typed PIN or password is not trimmed and never flashed to the session (TDR-009); a live reload that arrives after logout doesn't change the page after login (TDR-018).
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] Staff, owner and super admin edit their own name and username; usernames stay unique; "عميل" has no account settings — tested.
-- [ ] Owner and super admin switch between PIN and password, and log in with the chosen method — tested.
-- [ ] Staff can't change their own PIN — tested.
-- [ ] Every change is in the activity log (no secrets in it); open accounts screens update live — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Staff, owner and super admin edit their own name and username; usernames stay unique; "عميل" has no account settings — tested (`tests/Feature/Accounts/OwnAccountTest.php`: "name and username", "the screen").
+- [x] Owner and super admin switch between PIN and password, and log in with the chosen method — tested (`OwnAccountTest.php` "login method"; `tests/e2e/own-account.spec.ts`).
+- [x] Staff can't change their own PIN — tested (`OwnAccountTest.php` "refuses staff changing their own PIN"; Vitest `pages/account/__tests__/edit.test.tsx`).
+- [x] Every change is in the activity log (no secrets in it); open accounts screens update live — tested (`OwnAccountTest.php` activity and broadcast tests; Vitest `pages/accounts/__tests__/index.test.tsx` "live updates").
+- [x] Definition of Done (tasks/README.md) met: `composer check`, `npm run build` and `npm run test:e2e` pass (2026-12-23); every state of the T-024 board checked against the design.

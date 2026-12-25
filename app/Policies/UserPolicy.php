@@ -52,6 +52,33 @@ class UserPolicy
     }
 
     /**
+     * Opening "My account settings": either own-account permission
+     * (PRD 03 D3-33, D3-30, D3-60).
+     */
+    public function viewOwnAccount(User $user): bool
+    {
+        return $this->editOwnProfile($user) || $this->changeOwnLogin($user);
+    }
+
+    /**
+     * Editing one's own name and username (PRD 03 D3-33).
+     */
+    public function editOwnProfile(User $user): bool
+    {
+        return $user->hasPermissionTo(Permission::EditOwnProfile);
+    }
+
+    /**
+     * Choosing one's own login method and setting a new PIN or password
+     * (PRD 03 D3-30). Whether a password is allowed is the account's role
+     * (D3-18, TDR-009), checked with the validation.
+     */
+    public function changeOwnLogin(User $user): bool
+    {
+        return $user->hasPermissionTo(Permission::ChangeOwnLoginMethod);
+    }
+
+    /**
      * Resetting the login of, disabling and re-enabling an account: studio
      * owner accounts by the super admin only (D3-28, D3-31, D3-34); staff,
      * "عميل" and later-role accounts like staff (D3-26, D3-32, D3-47).

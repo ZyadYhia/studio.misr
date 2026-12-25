@@ -63,6 +63,15 @@ class Navigation
         return $screens[0] ?? null;
     }
 
+    /**
+     * Whether the user menu shows "My account settings": either own-account
+     * permission (PRD 03 D3-60). "عميل" has none (D3-33).
+     */
+    public function hasOwnAccount(User $user): bool
+    {
+        return ! $this->isTabletOnly($user) && $user->can('viewOwnAccount', User::class);
+    }
+
     public function landingUrl(User $user): ?string
     {
         $landing = $this->landing($user);

@@ -116,6 +116,9 @@
     --color-live-connected: var(--live-connected);
     --color-live-disconnected: var(--live-disconnected);
 
+    /* Saved note next to a save button (design-system.md §5, T-024): text-saved. */
+    --color-saved: var(--saved);
+
     /* Control height and base text, PC vs tablet (DS-11): h-control, text-control. */
     --spacing-control: var(--control-height);
     --text-control: var(--control-text);
@@ -178,6 +181,9 @@
     --live-connected: var(--color-green-600);
     --live-disconnected: var(--color-amber-500);
 
+    /* Saved note: green-600 in light, green-400 in dark (T-024). */
+    --saved: var(--color-green-600);
+
     /* PC screens: 40 px controls, 16 px base text (DS-11). */
     --control-height: calc(var(--spacing) * 10);
     --control-text: var(--text-base);
@@ -237,6 +243,8 @@
 
     --live-connected: var(--color-green-600);
     --live-disconnected: var(--color-amber-500);
+
+    --saved: var(--color-green-400);
 }
 
 /* The tablet layout ("عميل" customer form): 52 px controls, 18 px base text (DS-11). */

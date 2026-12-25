@@ -35,6 +35,8 @@ return [
         'am' => ':time AM',
         'pm' => ':time PM',
     ],
+    // The user menu link to "My account settings" (T-024).
+    'my_account' => 'My account settings',
     'placeholder' => 'This screen is not ready yet.',
     'forbidden' => [
         'title' => 'Not allowed',

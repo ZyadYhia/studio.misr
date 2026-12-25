@@ -178,3 +178,25 @@ describe('Accounts — the role choice (T-017)', () => {
         );
     });
 });
+
+describe('Accounts — live updates', () => {
+    beforeEach(() => {
+        showLanguage('ar');
+        useLiveReload.mockClear();
+    });
+
+    it('reloads the list when a user changes their own account (T-024)', () => {
+        render(
+            <Accounts accounts={accounts} abilities={owner} laterRoles={[]} />,
+        );
+
+        expect(useLiveReload).toHaveBeenCalledWith(
+            'accounts',
+            expect.arrayContaining([
+                '.account.profile_updated',
+                '.account.login_changed',
+            ]),
+            ['accounts'],
+        );
+    });
+});

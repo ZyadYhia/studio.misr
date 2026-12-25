@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.1 — logo received and brand colours taken from it (2026-12-12); a high-resolution logo file is still wanted (§6) |
-| Last updated | 2026-12-24 (DS-37 customer form alerts, T-010); 2026-12-23 (DS-36 failed-backup banner, T-026); 2026-12-22 (DS-35 tables, fields and badges, T-034; DS-34 checkboxes, page titles, warning icons and long role names, DS-29 active icon in dark and menu sizes, T-033); 2026-12-21 (DS-33 roles group badge, T-017; DS-33 activity history badges, T-016; DS-32 prefix delete confirmation and edit error, T-009); 2026-12-19 (DS-29 phone sheet and breadcrumb, T-032; DS-31 the three design canvases; DS-9 tablet theme control, T-032); 2026-12-17 (DS-26 screen designs; DS-27 – DS-29, T-030, T-031; DS-30 photo number field) |
+| Last updated | 2026-12-24 (DS-37 customer form alerts, T-010); 2026-12-23 (saved-note colour token, T-024; DS-36 failed-backup banner, T-026); 2026-12-22 (DS-35 tables, fields and badges, T-034; DS-34 checkboxes, page titles, warning icons and long role names, DS-29 active icon in dark and menu sizes, T-033); 2026-12-21 (DS-33 roles group badge, T-017; DS-33 activity history badges, T-016; DS-32 prefix delete confirmation and edit error, T-009); 2026-12-19 (DS-29 phone sheet and breadcrumb, T-032; DS-31 the three design canvases; DS-9 tablet theme control, T-032); 2026-12-17 (DS-26 screen designs; DS-27 – DS-29, T-030, T-031; DS-30 photo number field) |
 
 ## 1. Tools (decided)
 
@@ -149,6 +149,8 @@ Violet is used for "waiting" so it has its own clear colour.
 **Success (added 2026-12-24, DS-37, T-010):** `--success` / `--success-foreground` = green-100 / green-800 in light, green-950 / green-300 in dark (the "Printed" values), for the customer form's post-save message only; classes `bg-success text-success-foreground`.
 
 **Live-connection dot (added 2026-12-17, DS-27, T-031):** `--live-connected` = green-600, `--live-disconnected` = amber-500, the same in light and dark.
+
+**Saved note (added 2026-12-23, T-024):** the green «تم الحفظ» line next to a save button (My account settings) uses `--saved` = green-600 in light, green-400 in dark (class `text-saved`).
 
 **Red is both the brand colour and the "danger" colour.** To keep them apart: primary actions (save, add) use solid red buttons; destructive actions (disable an account, delete a prefix) always use the destructive style with a warning icon and a confirmation step; the "failed backup" status is a soft red badge (light background), never a solid button colour.
 
