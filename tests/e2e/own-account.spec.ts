@@ -32,14 +32,22 @@ async function logIn(
     await page.locator('[data-test="login-button"]').click();
 }
 
+/** A login can take over 5 s when the whole suite runs at once. */
+async function expectOwnerLandingPage(page: Page): Promise<void> {
+    await expect(page).toHaveURL(/\/reports\/printing$/, { timeout: 15_000 });
+}
+
 const username = `e2e-owner-${Date.now()}`;
 
 test('an owner switches from PIN to password, logs out and logs in with it', async ({
     page,
 }) => {
+    // Four logins and two logouts: over 30 s when the whole suite runs at once.
+    test.setTimeout(90_000);
+
     // A new studio owner account with a PIN (T-008).
     await logIn(page, 'test', 'password');
-    await expect(page).toHaveURL(/\/reports\/printing$/);
+    await expectOwnerLandingPage(page);
     await page.goto('/accounts');
     await page.locator('[data-test="create-account"]').click();
     await page.locator('#account-name').fill('صاحب تجربة');
@@ -61,7 +69,7 @@ test('an owner switches from PIN to password, logs out and logs in with it', asy
 
     // The new owner opens "My account settings" from the user menu.
     await logIn(page, username, '1357');
-    await expect(page).toHaveURL(/\/reports\/printing$/);
+    await expectOwnerLandingPage(page);
     await page.locator('[data-test="sidebar-menu-button"]').click();
     await page.locator('[data-test="my-account-link"]').click();
     await expect(page).toHaveURL(/\/account$/);
@@ -95,7 +103,12 @@ test('an owner switches from PIN to password, logs out and logs in with it', asy
 
     // The old PIN no longer works; the new password does.
     await logIn(page, username, '1357');
+    await expect(
+        page.getByText(
+            /بيانات الدخول غير صحيحة|The login details are not correct/,
+        ),
+    ).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL(/\/login$/);
     await logIn(page, username, 'new-owner-pass');
-    await expect(page).toHaveURL(/\/reports\/printing$/);
+    await expectOwnerLandingPage(page);
 });

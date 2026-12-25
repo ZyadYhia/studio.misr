@@ -9,8 +9,8 @@ use Illuminate\Validation\Rules\Password;
 /**
  * The login method and the new PIN or password, the same rules as the server
  * reset command: a PIN is exactly 4 English digits; a password follows
- * Password::defaults(); only a studio owner account may use a password
- * (PRD 03 D3-18, D3-48, TDR-009).
+ * Password::defaults(); only a super admin or studio owner account may use a
+ * password (PRD 03 D3-18, D3-48, TDR-009).
  */
 trait ValidatesLoginSecret
 {

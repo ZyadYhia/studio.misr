@@ -70,6 +70,23 @@ it('does not count a live-update reload as use', function (Role $role) {
     assertGuest();
 })->with([Role::SuperAdmin, Role::StudioOwner]);
 
+it('never opens the page of a late live reload after the next login (TDR-018, D3-41)', function () {
+    $staff = User::factory()->create(['username' => 'karim', 'pin' => '1234'])->assignRole(Role::Staff);
+
+    // The owner has logged out; their accounts screen's live reload lands now.
+    withHeader('X-Live-Update', '1')->get(route('accounts.index'))->assertRedirect(route('login'));
+    expect(session()->has('url.intended'))->toBeFalse();
+
+    post(route('login.store'), ['username' => 'karim', 'password' => '1234'])->assertRedirect('/');
+    assertAuthenticatedAs($staff);
+});
+
+it('still opens the page a logged-out user asked for after login', function () {
+    get(route('accounts.index'))->assertRedirect(route('login'));
+
+    expect(session('url.intended'))->toBe(route('accounts.index'));
+});
+
 it('does not count joining a live-update channel as use', function (Role $role) {
     $user = User::factory()->create()->assignRole($role);
 

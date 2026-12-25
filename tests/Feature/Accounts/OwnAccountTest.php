@@ -336,6 +336,30 @@ describe('login method', function () {
         'no confirmation' => [['method' => 'pin', 'secret' => '1234'], 'secret_confirmation', 'التأكيد مش زي اللي كتبته.'],
     ]);
 
+    it('takes a password with a space at its start or end exactly as typed (TDR-009)', function () {
+        $owner = ownAccountUser(Role::StudioOwner, ['username' => 'mahmoud']);
+
+        actingAs($owner)
+            ->put(route('account.login.update'), ['method' => 'password', 'secret' => ' my pass phrase ', 'secret_confirmation' => ' my pass phrase '])
+            ->assertSessionHasNoErrors();
+
+        auth()->logout();
+        post(route('login.store'), ['username' => 'mahmoud', 'password' => ' my pass phrase ']);
+        expect(auth()->user()?->is($owner))->toBeTrue();
+    });
+
+    it('never keeps a refused PIN or password in the session (TDR-009)', function () {
+        actingAs(ownAccountUser(Role::StudioOwner))
+            ->put(route('account.login.update'), ['method' => 'password', 'secret' => 'first-secret', 'secret_confirmation' => 'other-secret'])
+            ->assertSessionHasErrors('secret_confirmation', errorBag: 'login');
+
+        $session = (string) json_encode(session()->all());
+
+        expect(session()->getOldInput())->toBe(['method' => 'password'])
+            ->and($session)->not->toContain('first-secret')
+            ->and($session)->not->toContain('other-secret');
+    });
+
     it('logs the method only, never the secret, and broadcasts after commit (TDR-011)', function () {
         Event::fake([AccountLoginChanged::class]);
         $owner = withPassword(ownAccountUser(Role::StudioOwner));

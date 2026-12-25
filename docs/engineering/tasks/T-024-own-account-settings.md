@@ -63,6 +63,7 @@ None. Every rule in this task comes from the referenced specs.
 - **By permission:** the screen opens with either own-account permission; each card shows with its own permission; a password is offered only to super admin and studio owner accounts; without the login permission the staff note is shown (D3-60, TDR-009).
 - **Name and username rules:** the accounts screen's rules and messages (TDR-009).
 - **Password length:** at most 255 characters, as TDR-009 (not the design's 128).
+- **From the review (2026-12-25):** a typed PIN or password is not trimmed and never flashed to the session (TDR-009); a live reload that arrives after logout doesn't change the page after login (TDR-018).
 
 ## Open questions (answer before starting)
 

@@ -5,6 +5,7 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\KeepTabletOnCustomerForm;
 use App\Http\Middleware\LogOutDisabledAccounts;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['sidebar_state']);
 
+        // A new PIN or password is saved exactly as typed, like the login
+        // form's `password` is read (TDR-009).
+        $middleware->trimStrings(except: ['secret', 'secret_confirmation']);
+
         $middleware->web(append: [
             LogOutDisabledAccounts::class,
             ExpireIdleSessions::class,
@@ -36,6 +41,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // A refused PIN or password is never kept in the session (TDR-009).
+        $exceptions->dontFlash(['secret', 'secret_confirmation']);
+
+        // A live reload that arrives after logout goes to the login page
+        // without becoming the page opened after login (TDR-018, PRD 03
+        // D3-41).
+        $exceptions->render(fn (AuthenticationException $exception, Request $request) => $request->hasHeader(ExpireIdleSessions::LIVE_UPDATE_HEADER)
+            ? redirect()->route('login')
+            : null);
 
         // A logged-in user who opens a page they may not use gets the 403
         // page inside the app shell, in their language, with a way back to

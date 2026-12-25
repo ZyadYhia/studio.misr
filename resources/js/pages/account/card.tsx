@@ -20,7 +20,7 @@ export function AccountCard({
             data-test={id}
         >
             <div className="flex flex-col gap-0.5 border-b px-5 py-4">
-                <h2 id={id} className="text-base font-semibold">
+                <h2 id={id} className="text-lg font-semibold">
                     {title}
                 </h2>
                 {description !== undefined && (
