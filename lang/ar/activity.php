@@ -73,6 +73,12 @@ return [
         'roles_and_permissions' => 'الأدوار والصلاحيات',
     ],
     'actions' => [
+        'entry' => [
+            'created' => 'إدخال عميل',
+        ],
+        'photo_number' => [
+            'added' => 'إضافة رقم صورة',
+        ],
         'auth' => [
             'logged_in' => 'تسجيل الدخول',
             'logged_out' => 'تسجيل الخروج',
@@ -121,6 +127,11 @@ return [
         'locked_until' => 'موقوف لحد',
         'error' => 'الخطأ',
         'permissions' => 'الصلاحيات',
+        'mobile' => 'رقم الموبايل',
+        'extra_1' => 'معلومة إضافية 1',
+        'extra_2' => 'معلومة إضافية 2',
+        'photos_expected' => 'عدد الصور',
+        'full_number' => 'رقم الصورة',
     ],
     'values' => [
         'method' => [

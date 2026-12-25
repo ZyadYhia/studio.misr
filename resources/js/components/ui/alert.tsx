@@ -11,6 +11,11 @@ const alertVariants = cva(
         default: "bg-background text-foreground",
         destructive:
           "text-destructive bg-card border-destructive/50 [&>svg]:text-current *:data-[slot=alert-description]:text-destructive/90",
+        // The customer form's post-save message (design-system.md DS-37).
+        success: "bg-success text-success-foreground border-transparent [&>svg]:text-current",
+        // The customer form's "not saved" message, in the failed-backup
+        // status colours (design-system.md DS-37).
+        danger: "bg-status-failed-backup text-status-failed-backup-foreground border-transparent [&>svg]:text-current",
       },
     },
     defaultVariants: {

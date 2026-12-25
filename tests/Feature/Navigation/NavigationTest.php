@@ -200,7 +200,7 @@ describe('"عميل" tablet account', function () {
             ->get(route(Screen::CustomerEntry->value))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('placeholder')
+                ->component('entries/create')
                 ->where('navigation.tablet', true)
                 ->where('navigation.screens', []));
     });

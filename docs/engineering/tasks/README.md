@@ -46,7 +46,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-007](T-007-realtime-foundation.md) | Real-time foundation: Reverb + Echo, private channels, safe broadcasting | T-004, T-006 | Done |
 | [T-008](T-008-accounts-management.md) | Accounts management: create / disable / re-enable other accounts, reset PINs | T-006, T-007 | Done |
 | [T-009](T-009-settings-photo-number-prefixes.md) | Settings: photo number prefixes, one default | T-004, T-007 | Done |
-| [T-010](T-010-customer-entry-form.md) | Customer entry form (tablet and staff PC) | T-005, T-006, T-007, T-009 | To do |
+| [T-010](T-010-customer-entry-form.md) | Customer entry form (tablet and staff PC) | T-005, T-006, T-007, T-009 | Done |
 | [T-011](T-011-waiting-list-add-photo-numbers.md) | "Waiting for photo number" list and adding photo numbers | T-007, T-009, T-010 | To do |
 | [T-012](T-012-ready-for-printing-list.md) | "Ready for printing" list, day by day | T-011, T-025 | To do |
 | [T-013](T-013-search-and-copy.md) | Search and copy | T-011, T-025 | To do |

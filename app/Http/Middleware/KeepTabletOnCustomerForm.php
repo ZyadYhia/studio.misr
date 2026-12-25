@@ -12,8 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The "عميل" tablet account can open only the customer form (PRD 01 D1-23,
  * PRD 03 D3-8): any other URL redirects to it. The allow-list is the form,
- * logout and the light/dark save of the tablet layout (DS-9); the form's save
- * route is added by T-010 (TDR-010).
+ * logout, the light/dark save of the tablet layout (DS-9) and the form's save
+ * (T-010, TDR-010).
  */
 class KeepTabletOnCustomerForm
 {
@@ -22,6 +22,7 @@ class KeepTabletOnCustomerForm
      */
     public const array ALLOWED_ROUTES = [
         Screen::CustomerEntry->value,
+        'entries.store',
         'logout',
         'preferences.theme.update',
     ];

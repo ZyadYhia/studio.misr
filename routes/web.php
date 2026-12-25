@@ -3,6 +3,7 @@
 use App\Enums\Screen;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\ActivityController;
+use App\Http\Controllers\EntryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\RoleController;
@@ -59,6 +60,13 @@ Route::middleware(['auth'])->group(function () {
     // never changed or removed, so this is its only route (TDR-010).
     Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
 
+    // The customer form, on the tablet ("عميل") and the staff PC (PRD 01,
+    // T-010). The URL and name come from T-021 (architecture.md §4). No
+    // route changes or removes an entry here: editing is T-014, and entries
+    // are never deleted (PRD 00 D12).
+    Route::get('entries/create', [EntryController::class, 'create'])->name('entries.create');
+    Route::post('entries', [EntryController::class, 'store'])->name('entries.store');
+
     // Screens not built yet: their URL, name and permission are fixed here
     // with a placeholder page; each feature task replaces the placeholder
     // and keeps the URL and name (architecture.md §4 "Screen URLs", T-021).
@@ -68,7 +76,6 @@ Route::middleware(['auth'])->group(function () {
             ->name($screen->value);
     };
 
-    $placeholder('entries/create', Screen::CustomerEntry);
     $placeholder('entries/waiting', Screen::WaitingForPhotoNumber);
     $placeholder('entries/ready', Screen::ReadyForPrinting);
     $placeholder('search', Screen::Search);
