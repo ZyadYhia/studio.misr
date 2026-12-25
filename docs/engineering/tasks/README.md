@@ -48,7 +48,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-009](T-009-settings-photo-number-prefixes.md) | Settings: photo number prefixes, one default | T-004, T-007 | Done |
 | [T-010](T-010-customer-entry-form.md) | Customer entry form (tablet and staff PC) | T-005, T-006, T-007, T-009 | Done |
 | [T-011](T-011-waiting-list-add-photo-numbers.md) | "Waiting for photo number" list and adding photo numbers | T-007, T-009, T-010 | To do |
-| [T-012](T-012-ready-for-printing-list.md) | "Ready for printing" list, day by day | T-011, T-025 | To do |
+| [T-012](T-012-ready-for-printing-list.md) | "Ready for printing" list, day by day, with buttons to mark the whole day printed or set it back | T-011, T-025 | To do |
 | [T-013](T-013-search-and-copy.md) | Search and copy | T-011, T-025 | To do |
 | [T-014](T-014-editing-entries.md) | Editing entries and correcting photo numbers | T-011, T-012, T-013, T-025 | To do |
 | [T-015](T-015-owner-printing-report.md) | Owner printing report | T-025 | To do |
@@ -61,7 +61,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-022](T-022-studio-logo.md) | Studio logo and final brand red | T-005, T-006, T-021 | Done |
 | [T-023](T-023-certificate-renewal.md) | Local HTTPS certificate renewal | T-019 | To do |
 | [T-024](T-024-own-account-settings.md) | Own account settings: own name, username and (owner / super admin) login method | T-006, T-007 | Done |
-| [T-025](T-025-print-status.md) | Print status: mark printed / not printed, `print_events` for the report | T-007, T-010 | To do |
+| [T-025](T-025-print-status.md) | Print status: mark printed / not printed, one entry or several at once, `print_events` for the report | T-007, T-010 | To do |
 | [T-026](T-026-failed-backup-notice.md) | Failed-backup notice for owner and super admin | T-007, T-018, T-021 | Done |
 | [T-027](T-027-ci-checks-on-pull-requests.md) | CI on every PR: separate Backend lint, Frontend lint, Tests and E2E (Playwright) checks, required to merge | T-002 | Done |
 | [T-028](T-028-pull-request-template.md) | Pull request description template: summary, task, type, changes, how to test, specs, checklist, screenshots, reviewer notes | T-002 | Done |

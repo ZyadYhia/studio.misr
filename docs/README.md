@@ -70,6 +70,12 @@ The app works on the studio network without internet; internet is only used for 
 | After saving without a photo number the message is now "شكرًا لك، اتفضل للمصور" (with a photo number: thank-you, unchanged) | PRD 01 D1-20; T-010 |
 | "آخر 7 أيام" = today + the 7 days before; "عرض الأقدم" disappears while a date is chosen; the sort choice returns to the default when a screen is opened again | PRD 02 D2-27, D2-45 – D2-47; T-013 |
 
+## Requirement changes (2026-12-25)
+
+| Change | Where it is recorded |
+|---|---|
+| "Ready for printing" list: one button marks the whole day printed («تمت طباعة الكل»), another sets the rows still shown back to not printed («رجوع الكل لـ «لم تُطبع»»), both after a confirmation; a row marked printed stays until the page refreshes or the day changes | PRD 02 D2-51, D2-52; architecture.md §4, §5; design-system DS-38; TDR-018; T-012, T-025 |
+
 ## Documentation
 
 **Product (business rules only)** — `docs/prd/`

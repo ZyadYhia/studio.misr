@@ -6,8 +6,8 @@
 | Type | Feature |
 | Depends on | T-007, T-010 |
 | Related | T-012 (ready list shows the action), T-013 (action from a search result), T-014 (owner print-status edits), T-015 (reads `print_events`) |
-| References | PRD 00 D11, D14, D16; PRD 02 D2-9, D2-15, D2-31 – D2-34, D2-42; PRD 03 permission table ("Mark printed / set back to not printed"), D3-24; architecture.md §4 "Print status", §5, §6; schema.md `entries.print_status`, `entries.version`, `print_events`; design-system.md DS-13, §5 status colours; TDR-011, TDR-018 |
-| Design | [Print control in Ready for printing](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Ready) · [Print control and badge in Search](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Search) — screen designs canvas, added 2026-12-17. **Every state:** [T-025 · حالة الطباعة](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T025) — screens by task (each state, dark, English, phone width). **In the workflow:** [أرقام الصور والطباعة](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Photos) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
+| References | PRD 00 D11, D14, D16; PRD 02 D2-9, D2-15, D2-31 – D2-34, D2-42, D2-51; PRD 03 permission table ("Mark printed / set back to not printed"), D3-24; architecture.md §4 "Print status", §5, §6; schema.md `entries.print_status`, `entries.version`, `print_events`; design-system.md DS-13, §5 status colours; TDR-011, TDR-018 |
+| Design | [Print control in Ready for printing](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Ready) · [Print control and badge in Search](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Search) — screen designs canvas, added 2026-12-17. **Every state:** [T-025 · حالة الطباعة](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T025) — screens by task (each state, dark, English, phone width). **In the workflow:** [أرقام الصور والطباعة](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Photos) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). **Changed 2026-12-25:** the Ready screen on these boards now also shows the buttons that change the whole list; those buttons are built in T-012, this task builds only the action behind them. |
 
 ## WHAT — the problem
 
@@ -32,9 +32,10 @@ From any screen that shows an entry and offers the action, staff mark it printed
 In:
 - One shared print-status action (backend and a reusable frontend control) and the printed / not printed status badge.
 - `print_events` rows, optimistic locking, activity log, live updates.
+- The same action for several entries at once (backend only, D2-51; added 2026-12-25).
 
 Out:
-- The "ready for printing" list (T-012).
+- The "ready for printing" list, and its buttons, confirmations and messages for the whole list (T-012).
 - The print-status filter and the action's place in search results (T-013).
 - The owner's report (T-015).
 
@@ -57,11 +58,23 @@ None. Writes `entries.print_status`, `entries.version` and `print_events` (schem
 
 **Added (2026-12-21, T-016):** the action keys this task records get translations in `lang/ar/activity.php` / `lang/en/activity.php` and are put in their groups (PRD 03 D3-51; `App\Enums\ActivityGroup`, built in T-016): marked printed in «تمت الطباعة» / "Marked printed", set back in «رجوع لـ «لم تُطبع»» / "Set back to not printed".
 
+**Added (2026-12-25, PRD 02 D2-51):**
+
+11. **Several entries at once:** a second method on `PrintStatusService` (and its contract) takes the target status and a list of entries, each with its ID and `version`, through its own Form Request (same permission as step 1) and route. In **one transaction**, for each entry: when its version is stale, its status is already the target, or it is not allowed to change (step 2), it is **skipped** and left as it is; otherwise it changes exactly as in steps 3–5 and 8 (`print_status`, `version` +1, its own `print_events` row and its own activity row). An unexpected error rolls everything back. It returns the entries changed (with their new version) and the number skipped.
+12. **Broadcast** (TDR-018): one event on the entries channel with the IDs of all the entries changed, and one `activity.recorded` with the IDs of all the new activity rows. `ActivityRecorded` takes one ID today and `ActivityLogService` sends it per row, so both need a way to send one event for several rows. Nothing is broadcast when every entry was skipped.
+13. Tests (Pest): all changed both ways; one `print_events` row and one activity row per changed entry and none for a skipped one; stale version, already-changed and incomplete entries skipped while the rest are saved; an error rolls everything back; "عميل" refused; one event per channel carrying all the IDs.
+
 ## Decisions taken while planning
 
 Open questions answered with the user on 2026-12-12 and recorded in the specs:
 
 - **Entries without all their photo numbers** (open question 1, option A): only entries with all their photo numbers can be marked printed; the control isn't offered otherwise and the server refuses. Setting a printed entry back to not printed is always allowed. Recorded in PRD 02 D2-42.
+
+Decided with the user on 2026-12-25 (T-012 has the full list):
+
+- **Several entries at once:** an entry someone else changed meanwhile is skipped and the rest are changed, instead of refusing the whole change. Recorded in PRD 02 D2-51, architecture.md §5.
+
+Technical decision taken while planning on 2026-12-25: one broadcast per channel for the whole change, not one per entry. Recorded in TDR-018.
 
 ## Open questions (answer before starting)
 
@@ -74,4 +87,9 @@ None. All answered on 2026-12-12 (see above).
 - [ ] Concurrent change refused with the warning and fresh data — tested.
 - [ ] Only entries with all their photo numbers can be marked printed (D2-42), enforced on the server — tested.
 - [ ] Activity rows and live updates — tested.
+- [ ] Several entries can be changed at once: each one counts on its own, those changed by someone else are skipped, and the numbers changed and skipped are returned (D2-51) — tested.
 - [ ] Definition of Done (tasks/README.md) met.
+
+## Change log
+
+- **2026-12-25** — Added the action for several entries at once (steps 11–13), used by the T-012 buttons that change the whole list. Requested by the user. Specs: PRD 02 D2-51; architecture.md §4, §5; TDR-018.
