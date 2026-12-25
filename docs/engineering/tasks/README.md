@@ -31,6 +31,8 @@ A task never introduces a feature, screen, table, column, package or rule that i
 
 **QA testing a task (added 2026-12-22):** use the `qa-task` skill (`.claude/skills/qa-task/SKILL.md`) after `implement-task` (usually after `review-task` and before `finalize-task`), or later on a task that is already Done. It first writes the full test plan from the task, its PRDs and TDRs and its designs (every acceptance criterion, test scenario and design state) and gives the user a short brief of the task and the plan, then runs every case in the browser on the local site and reports what goes against them as **Major** or **Minor**, with steps to reproduce and screenshots. Anything the documents don't settle is asked, never assumed. It changes nothing unless the user asks.
 
+**QA testing a workflow (added 2026-12-25):** the workflows the tasks make together are in [`docs/engineering/workflow-tests/`](../workflow-tests/README.md), one file each, with their steps, test cases, acceptance criteria and the tasks they depend on. The `qa-workflow` skill (`.claude/skills/qa-workflow/SKILL.md`) tests one from start to finish in the browser, **only when every task it depends on is Done**. A task that changes a workflow updates its file in the same change. **A task's status is written in three places that change together:** its own file, the index below, and every workflow file that lists it.
+
 **Finalizing a task:** use the `finalize-task` skill (`.claude/skills/finalize-task/SKILL.md`) after `implement-task`. It checks `gh` is signed in, commits the work on the `task-TXXX` branch, pushes it, opens a pull request from the template and turns on Auto-fix: every CI failure and review comment is fixed with a new commit on the same branch. When every CI check is green, a reviewer has approved and the account may merge, it squash-merges the PR into `main` and tells the user.
 
 ## Index
@@ -61,7 +63,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-022](T-022-studio-logo.md) | Studio logo and final brand red | T-005, T-006, T-021 | Done |
 | [T-023](T-023-certificate-renewal.md) | Local HTTPS certificate renewal | T-019 | To do |
 | [T-024](T-024-own-account-settings.md) | Own account settings: own name, username and (owner / super admin) login method | T-006, T-007 | Done |
-| [T-025](T-025-print-status.md) | Print status: mark printed / not printed, one entry or several at once, `print_events` for the report | T-007, T-010 | To do |
+| [T-025](T-025-print-status.md) | Print status: mark each photo printed / not printed (a dialog when the entry has several), one entry or several at once, `print_events` for the report | T-007, T-010, T-036, T-037 | To do |
 | [T-026](T-026-failed-backup-notice.md) | Failed-backup notice for owner and super admin | T-007, T-018, T-021 | Done |
 | [T-027](T-027-ci-checks-on-pull-requests.md) | CI on every PR: separate Backend lint, Frontend lint, Tests and E2E (Playwright) checks, required to merge | T-002 | Done |
 | [T-028](T-028-pull-request-template.md) | Pull request description template: summary, task, type, changes, how to test, specs, checklist, screenshots, reviewer notes | T-002 | Done |
@@ -72,6 +74,8 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-033](T-033-fix-roles-screen-qa-findings.md) | Fix the T-017 QA findings: role names that differ only in letter case are refused; unticked checkboxes visible in dark and light; roles, accounts, activity and settings screens match their designs; long role names stay inside their card and dialog (PRD 03 D3-57, D3-58; DS-34) | T-008, T-009, T-016, T-017 | Done |
 | [T-034](T-034-match-tables-fields-and-badges-to-designs.md) | Accounts, activity history and settings match their designs: card background and corners of tables, account row on a phone, prefixes card title, select text size, field background in dark, badges (DS-35) | T-008, T-009, T-016, T-033 | To do |
 | [T-035](T-035-keep-role-changes-when-seeding-again.md) | Running the roles seeder again keeps the super admin's changes to the studio owner and staff permissions (PRD 03 D3-59) | T-004, T-017 | To do |
+| [T-036](T-036-print-status-per-photo-in-the-database.md) | Print status per photo in the database: moved from `entries` to `photo_numbers`, and `print_events` points to the photo | T-003, T-010 | To do |
+| [T-037](T-037-one-live-event-for-several-history-rows.md) | One live `activity.recorded` event when one action writes several activity history rows | T-004, T-007, T-016 | To do |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

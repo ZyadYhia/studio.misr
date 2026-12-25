@@ -130,7 +130,8 @@ When it needs one:
    look at them. Until they say in this conversation that the design is approved, the task's status is
    `To do — design awaiting approval` (in the file and the index), so `implement-task` won't start it.
    Change requests are made in the canvases and shown again. When they approve, write in the Design row
-   `Approved by the user on YYYY-MM-DD.` and set the status to `To do` (or `To do — N open questions`).
+   `Approved by the user on YYYY-MM-DD.` and set the status to `To do` (or `To do — N open questions`),
+   also in the workflow files (step 8b).
    Never treat silence, or your own judgement, as approval.
 
 ### 6. Update the specs (always, before writing the task)
@@ -179,6 +180,20 @@ In `docs/engineering/tasks/README.md`, add one row per new task to the Index tab
 `| [T-XXX](T-XXX-file.md) | one-line description | depends on | status |`.
 The one-line description says what the task solves, so an agent can scan the index and know whether a
 task is relevant without opening it. Status is `To do`, `To do — N open questions`, or `Blocked — reason`.
+
+### 8b. Update the workflow files
+
+The workflows in `docs/engineering/workflow-tests/` (rules in its `README.md`) list the tasks they depend on, with
+each task's status.
+
+1. For each new task, find the workflows it belongs to: it adds or changes a step, a rule, a screen or a
+   state they test. Add a row to "Tasks it depends on" in each of those files (task link, what the
+   workflow needs from it, the same status as in the index) and add the task to its row in the README
+   index.
+2. If the task changes what a workflow does or shows, update its steps, acceptance criteria and test
+   cases to the new rule, with its source.
+3. A new flow that no file covers: ask the user whether to add a workflow file for it. A task that
+   belongs to no workflow (tooling, for example) is said so in the report.
 
 ### 9. Report back
 
@@ -254,3 +269,5 @@ n. Tests: Pest / Vitest / Playwright, naming the cases (TDR-014).
 - [ ] WHAT, WHY, HOW all present and in order.
 - [ ] No statement without a source; every gap is an open question.
 - [ ] ID is the next in sequence; file name matches; index row added with a one-line description.
+- [ ] Every workflow the task belongs to lists it with its status (step 8b), or the report says it
+      belongs to none.

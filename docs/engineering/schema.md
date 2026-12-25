@@ -5,7 +5,7 @@
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
 | Engine | SQLite (TDR-006): WAL, busy timeout, foreign keys on, auto-increment integer IDs on every table |
 | Time | All timestamps stored in **UTC**; shown and calculated in Egypt time (`Africa/Cairo`), see architecture.md |
-| Last updated | 2026-12-24 (`copy_made` after an upload-only run, T-026); 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
+| Last updated | 2026-12-25 (print status per photo: `photo_numbers.print_status`, `print_events.photo_number_id`, T-036); 2026-12-24 (`copy_made` after an upload-only run, T-026); 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
 
 ## 1. Tables at a glance
 
@@ -51,7 +51,7 @@ Role is assigned through spatie tables, not a column. The login dropdown lists e
 | `extra_1` | text, nullable | PRD 01 D1-15 |
 | `extra_2` | text, nullable | |
 | `photos_expected` | integer, default 1 | Number of photos for this entry; it leaves the waiting list when this many photo numbers exist (PRD 02 D2-15) |
-| `print_status` | string `not_printed` / `printed`, default `not_printed` | PRD 02 D2-9 |
+| ~~`print_status`~~ | | **Removed (2026-12-25, T-036):** moved to `photo_numbers.print_status` (PRD 02 D2-53). An entry is **printed** when it has all its photo numbers (count = `photos_expected`) and every one of them is `printed`; this is worked out from the rows, never stored |
 | `created_by` | FK → `users.id` | The staff member, or the "عميل" account for tablet entries. No separate "source" column: an entry made by the "عميل" account came from the tablet. |
 | `version` | integer, default 1 | Optimistic locking: +1 on every save; a save based on an older version is refused (architecture.md) |
 | `created_at`, `updated_at` | timestamps | `created_at` drives the 10-minute staff edit window and "today" lists |
@@ -70,6 +70,7 @@ No `deleted_at`: entries are never deleted (PRD 00 D12).
 | `number` | string | Number part exactly as typed, `0045` ≠ `45` |
 | `full_number` | string | `prefix` + `number`, written once, never recomputed |
 | `assigned_by` | FK → `users.id` | Drives "same staff member can correct within 10 minutes" (PRD 02 D2-4) |
+| `print_status` | string `not_printed` / `printed`, default `not_printed` | Each photo's own print status (PRD 02 D2-9, D2-53). Correcting the number doesn't change it. Added 2026-12-25, T-036 |
 | `created_at`, `updated_at` | timestamps | `created_at` drives the 10-minute correction window |
 
 Indexes: `entry_id`; `number` (search). Note: a "contains" search (`LIKE '%45%'`) cannot use a normal index; fine at studio scale.
@@ -92,12 +93,12 @@ Removing a prefix doesn't affect old photo numbers, because each photo number st
 | Column | Type | Notes |
 |---|---|---|
 | `id` | integer PK | |
-| `entry_id` | FK → `entries.id` | |
+| `photo_number_id` | FK → `photo_numbers.id` | The photo (PRD 02 D2-53). ~~`entry_id`~~ **Changed (2026-12-25, T-036):** the entry is reached through the photo number, which is never removed (D2-43) |
 | `user_id` | FK → `users.id` | Who did it |
 | `action` | string `printed` / `unprinted` | |
 | `created_at` | timestamp | When |
 
-The owner report counts `printed` rows per user and per period; reprints count every time (PRD 02 D2-34). **Decided:** the report reads from this dedicated table, not from `activity_log`.
+One row per photo changed. The owner report counts `printed` rows per user and per period, so it counts photos; reprints count every time (PRD 02 D2-34). **Decided:** the report reads from this dedicated table, not from `activity_log`.
 
 ### `system_status`
 
@@ -114,7 +115,7 @@ Stored in the database (not the cache) so the failed-backup notice for owner / s
 
 ### ERD
 
-Rendered image: [erd.svg](erd.svg) · [erd.png](erd.png). The diagram source is the Mermaid block below; regenerate the images when it changes.
+Rendered image: [erd.svg](erd.svg) · [erd.png](erd.png) (**out of date since 2026-12-25:** they still show the print status on `entries`; T-036 regenerates them). The diagram source is the Mermaid block below; regenerate the images when it changes.
 
 ```mermaid
 erDiagram
@@ -128,7 +129,7 @@ erDiagram
     permissions ||--o{ role_has_permissions : "granted by"
     users ||--o{ activity_log : "causes (causer)"
     entries ||--o{ photo_numbers : "has"
-    entries ||--o{ print_events : "has"
+    photo_numbers ||--o{ print_events : "has"
     entries ||--o{ activity_log : "is subject of"
 
     users {
@@ -152,7 +153,6 @@ erDiagram
         text extra_1 "nullable"
         text extra_2 "nullable"
         integer photos_expected
-        string print_status "not_printed / printed"
         integer created_by FK
         integer version
         timestamp created_at
@@ -165,12 +165,13 @@ erDiagram
         string number
         string full_number
         integer assigned_by FK
+        string print_status "not_printed / printed"
         timestamp created_at
         timestamp updated_at
     }
     print_events {
         integer id PK
-        integer entry_id FK
+        integer photo_number_id FK
         integer user_id FK
         string action "printed / unprinted"
         timestamp created_at
@@ -239,7 +240,7 @@ erDiagram
 | `roles` | `permissions` | many-to-many | via `role_has_permissions` | Permissions per role (spatie) |
 | `users` | `activity_log` | one-to-many (polymorphic) | `activity_log.causer_type` + `causer_id` | Who did the logged action |
 | `entries` | `photo_numbers` | one-to-many | `photo_numbers.entry_id` → `entries.id` | One entry can have several photo numbers (same caption) |
-| `entries` | `print_events` | one-to-many | `print_events.entry_id` → `entries.id` | Every printing / un-printing of the entry |
+| `photo_numbers` | `print_events` | one-to-many | `print_events.photo_number_id` → `photo_numbers.id` | Every printing / un-printing of the photo |
 | `entries` | `activity_log` | one-to-many (polymorphic) | `activity_log.subject_type` + `subject_id` | History of the entry |
 
 **On delete:** every foreign key is `RESTRICT`. Entries are never deleted (PRD 00 D12) and users are disabled, not deleted (PRD 03 D3-11), so no cascade is needed.

@@ -168,12 +168,17 @@ Each finding: one line saying what it is, the task's side and the current side w
 5. **Update the index row** in `docs/engineering/tasks/README.md`: the one-line description if the
    problem's wording changed, "Depends on", and Status (`To do`, `To do — N open questions`, or
    `Blocked — reason`). Do not change `In progress` or `Done` without asking.
+6. **Update the workflow files** in `docs/engineering/workflow-tests/`: the same status in every file that lists the
+   task (`grep -l "T-XXX-" docs/engineering/workflow-tests/WF-*.md`), and the steps, acceptance criteria
+   and test cases the answers changed. If the task now belongs to another workflow, or no longer to one,
+   update that file's task table and the README index there.
 
 ### 7. When the task itself no longer holds
 
 If the user agrees that the task is a duplicate, solved elsewhere, or no longer wanted: set its status to
 `Blocked — reason` (e.g. `Blocked — superseded by T-YYY`, one of the statuses in the tasks README; the
-number is never reused), and explain this in the grooming log. If it must be split or replaced, tell the user to run `/plan-task` for the new work and
+number is never reused) in the task file, the index and the workflow files, and explain this in the
+grooming log. Ask whether the workflows that list it should drop it or depend on the task that replaces it. If it must be split or replaced, tell the user to run `/plan-task` for the new work and
 link the tasks through "Related" once it exists.
 
 ### 8. Report back
@@ -211,4 +216,5 @@ Append to the end of the task file (newest entry first if there are several):
 - [ ] `schema.md`, the migrations and the task agree, or the difference was asked about.
 - [ ] Every Conflict, Stale and Gap finding was asked, not decided; no guess written anywhere.
 - [ ] Answers recorded in the specs before the task; Last updated bumped; other affected tasks listed.
-- [ ] Task file has "Last groomed" and a grooming log entry; index row status is correct.
+- [ ] Task file has "Last groomed" and a grooming log entry; index row status is correct, and the
+      same in every workflow file that lists the task.

@@ -4,7 +4,7 @@
 |---|---|
 | Status | v1.0 — business only, all questions settled (2026-12-09) |
 | Owner | Zyad |
-| Last updated | 2026-12-17 |
+| Last updated | 2026-12-25 (D11, D16: print status and report per photo, T-025, T-015); 2026-12-17 |
 
 > This PRD set covers business rules only. Technical decisions (stack, database, hosting, network, security mechanics) live in `docs/tdr/`.
 >
@@ -36,12 +36,12 @@ An internal system for one studio where:
 | D8 | User roles: Super admin (Zyad), Studio owner, Staff, and a **Client (عميل)** user used on the tablet with access to the customer form only. Roles must be built so permissions can grow later. |
 | D9 | The studio owner can do everything staff can, edit any entry at any time, see the printing report (D16) and the activity history, manage settings (D22) and create accounts. Full list: PRD 03. |
 | D10 | Staff can edit an entry's data only within **10 minutes** of it being saved (e.g. the customer spots a mistake and asks the reception to fix it). After 10 minutes, only the studio owner can edit. |
-| D11 | Print status: printed / not printed. No "delivered" status for now. |
+| D11 | Print status: printed / not printed. No "delivered" status for now. **Changed (2026-12-25, T-025):** the status belongs to each **photo**, not to the whole entry (PRD 02 D2-53). |
 | D12 | No data is deleted. Automatic deletion after a period is a possible future feature. |
 | D13 | Customer QR-code self-entry from their own phone: future, not in the first version. |
 | D14 | **Success means:** staff find a customer's data within seconds by searching, and always know what is printed and what is not yet, with a filter for printed / not printed. |
 | D15 | **Not in the first version:** storing the photos themselves in the system, automatically putting the text into Photoshop, exporting customer mobile numbers. |
-| D16 | **Owner report in the first version.** The studio owner sees how many photos were printed: in total, and per staff member who printed them (main view). Optionally, the owner can also see the customer names that were printed on the photos. The owner picks the period: a single day (today, yesterday, any day) or a range (e.g. last 7 days). Only the studio owner (and the super admin, who can do everything the owner can) sees the report; staff do not. Every printing counts, including reprints after an entry was set back to "not printed". **Added (2026-12-16):** the customer names list has the **sort dropdown** ("الأحدث أولاً" / "الأقدم أولاً"), newest first by default, ordered by the time the entry's data was entered (PRD 02 D2-45). |
+| D16 | **Owner report in the first version.** The studio owner sees how many photos were printed: in total, and per staff member who printed them (main view). Optionally, the owner can also see the customer names that were printed on the photos. The owner picks the period: a single day (today, yesterday, any day) or a range (e.g. last 7 days). Only the studio owner (and the super admin, who can do everything the owner can) sees the report; staff do not. Every printing counts, including reprints after an entry was set back to "not printed". **Added (2026-12-16):** the customer names list has the **sort dropdown** ("الأحدث أولاً" / "الأقدم أولاً"), newest first by default, ordered by the time the entry's data was entered (PRD 02 D2-45). **Added (2026-12-25, decided with the user, T-015):** the count is of **photos**: every photo marked printed counts on its own, so an entry with 3 photos printed counts 3 (PRD 02 D2-53), and the customer names list has one row per photo printed. **"آخر 7 أيام"** in the report is the same as in search: today and the 7 days before it, 8 Cairo days (PRD 02 D2-46). |
 | D17 | **Future plan, in order:** (1) customer QR-code self-entry from their own phone, (2) automatic deletion of customer data after a set period (e.g. one or two months). |
 | D18 | A photo always belongs to one customer only (no group photos). One customer can have more than one photo. |
 | D19 | People who come together (friends, siblings) each get their own photo and their own entry, with their own fields (mobile, name, extra info 1, extra info 2). |
