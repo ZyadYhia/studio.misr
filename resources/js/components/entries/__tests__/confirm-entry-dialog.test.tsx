@@ -152,6 +152,20 @@ describe('confirmation modal', () => {
         ).toHaveClass('z-50');
     });
 
+    it('moves the keyboard focus into the modal, on back to edit', () => {
+        render(
+            <ConfirmEntryDialog
+                open
+                captions={[{ ...emptyCaption, name: 'يوسف' }]}
+                perPhoto={false}
+                onBack={vi.fn()}
+                onConfirm={vi.fn()}
+            />,
+        );
+
+        expect(screen.getByTestId('confirm-back')).toHaveFocus();
+    });
+
     it('is in English when the page is', () => {
         showLanguage('en');
         render(

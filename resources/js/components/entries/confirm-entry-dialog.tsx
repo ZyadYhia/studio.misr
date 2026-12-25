@@ -2,6 +2,7 @@ import { Check, Pencil } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
     AlertDialog,
+    AlertDialogCancel,
     AlertDialogContent,
     AlertDialogDescription,
     AlertDialogFooter,
@@ -67,11 +68,9 @@ export function ConfirmEntryDialog({
         >
             <AlertDialogContent
                 // Rendered outside the tablet layout, so it sets the tablet
-                // sizes itself (DS-11, DS-23). Above the overlay (z-50): opened
-                // again while it still fades out, the overlay is added after
-                // it and would cover the buttons.
+                // sizes itself (DS-11, DS-23).
                 className={cn(
-                    'z-51 max-h-[calc(100svh-2rem)] overflow-auto rounded-[14px] bg-card text-control',
+                    'max-h-[calc(100svh-2rem)] overflow-auto rounded-[14px] bg-card text-control',
                     tablet
                         ? 'size-tablet gap-5 p-8 data-[size=default]:sm:max-w-[640px]'
                         : 'gap-4 p-6 data-[size=default]:sm:max-w-[520px]',
@@ -120,17 +119,15 @@ export function ConfirmEntryDialog({
                 ))}
 
                 <AlertDialogFooter className="flex-row flex-wrap justify-end gap-2 sm:justify-end">
-                    <Button
-                        type="button"
-                        variant="outline"
+                    {/* Gets the focus on opening, and closes through onOpenChange. */}
+                    <AlertDialogCancel
                         className="[.size-tablet_&]:px-6"
-                        onClick={onBack}
                         disabled={saving}
                         data-test="confirm-back"
                     >
                         <Pencil aria-hidden="true" />
                         {t('entries.confirm.back')}
-                    </Button>
+                    </AlertDialogCancel>
                     <Button
                         type="button"
                         className="[.size-tablet_&]:px-6"
