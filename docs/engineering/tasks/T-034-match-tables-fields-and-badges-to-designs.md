@@ -80,6 +80,10 @@ Decided with the user on 2026-12-22, recorded in DS-35:
 - **Actions of an account on a phone** (step 2): at the end side of their line, as the T008 phone frame shows. Recorded in DS-35 (6).
 - **Other small differences** the review found are listed under "Out", for a later task.
 
+**Decided in the second review (2026-12-27), after T-011 was merged:**
+
+- **Waiting for photo number** (T-011) uses the same Select, field and Badge, so it now has the DS-35 look too; checked in light and dark, at 1280 px and 390 px. DS-40 said it would wait for this task, and is updated. Its count badge no longer sets its own 6 px gap: the shared Badge has it.
+
 **Found while building (2026-12-26), no rule changed:**
 
 - **Role choice in the account dialogs** (step 4): with 16 px text it grew to 42 px, so its vertical padding is now 6 px (`py-1.5`) and it stays 40 px high (DS-11), and still grows with a long role name (DS-34).
