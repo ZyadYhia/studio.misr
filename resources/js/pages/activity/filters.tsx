@@ -53,7 +53,7 @@ export function ActivityFiltersCard({
     );
 
     return (
-        <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">
+        <div className="flex flex-col gap-4 rounded-xl border bg-card p-5 shadow-xs">
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <div className="flex flex-col gap-2">
                     <Label htmlFor="activity-user">

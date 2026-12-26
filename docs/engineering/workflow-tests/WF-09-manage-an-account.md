@@ -28,7 +28,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-017](../tasks/T-017-roles-and-permissions-management.md) | Role choice | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Landing page, menu, access | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Page look, long role names | Done |
-| [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Table, fields and badge look | To do |
+| [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Table, fields and badge look | Done |
 
 ## Steps
 

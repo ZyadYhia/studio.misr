@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
 import { Pencil, Star, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { defaultMethod as makeDefault } from '@/routes/photo-number-prefixes';
 import { PrefixValue } from './prefix-value';
@@ -26,13 +27,14 @@ export function PrefixRow({ prefix, onEdit, onDelete }: Props) {
         >
             <PrefixValue value={prefix.value} />
             {prefix.isDefault && (
-                <span
-                    className="inline-flex items-center gap-1 rounded-full bg-status-printed px-2 py-0.5 text-xs font-medium text-status-printed-foreground"
+                <Badge
+                    variant="outline"
+                    className="border-transparent bg-status-printed text-status-printed-foreground"
                     data-test="default-badge"
                 >
-                    <Star className="size-3" aria-hidden="true" />
+                    <Star aria-hidden="true" />
                     {t('settings.prefixes.default')}
-                </span>
+                </Badge>
             )}
             <div className="ms-auto flex flex-wrap items-center gap-1">
                 {!prefix.isDefault && (

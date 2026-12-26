@@ -91,7 +91,7 @@ export default function PhotoNumberPrefixes({ prefixes }: Props) {
                 <div className="flex flex-col gap-0.5 border-b px-5 py-4">
                     <h2
                         id="settings-prefixes"
-                        className="text-base font-semibold"
+                        className="text-lg font-semibold"
                     >
                         {t('settings.prefixes.title')}
                     </h2>
