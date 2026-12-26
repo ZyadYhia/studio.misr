@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\PrintAction;
-use App\Models\Entry;
+use App\Models\PhotoNumber;
 use App\Models\PrintEvent;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,7 +21,7 @@ class PrintEventFactory extends Factory
     public function definition(): array
     {
         return [
-            'entry_id' => Entry::factory(),
+            'photo_number_id' => PhotoNumber::factory(),
             'user_id' => User::factory(),
             'action' => PrintAction::Printed,
         ];

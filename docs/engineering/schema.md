@@ -5,7 +5,7 @@
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
 | Engine | SQLite (TDR-006): WAL, busy timeout, foreign keys on, auto-increment integer IDs on every table |
 | Time | All timestamps stored in **UTC**; shown and calculated in Egypt time (`Africa/Cairo`), see architecture.md |
-| Last updated | 2026-12-25 (print status per photo: `photo_numbers.print_status`, `print_events.photo_number_id`, T-036); 2026-12-24 (`copy_made` after an upload-only run, T-026); 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
+| Last updated | 2026-12-26 (ERD images regenerated, T-036); 2026-12-25 (print status per photo: `photo_numbers.print_status`, `print_events.photo_number_id`, T-036); 2026-12-24 (`copy_made` after an upload-only run, T-026); 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
 
 ## 1. Tables at a glance
 
@@ -115,7 +115,7 @@ Stored in the database (not the cache) so the failed-backup notice for owner / s
 
 ### ERD
 
-Rendered image: [erd.svg](erd.svg) · [erd.png](erd.png) (**out of date since 2026-12-25:** they still show the print status on `entries`; T-036 regenerates them). The diagram source is the Mermaid block below; regenerate the images when it changes.
+Rendered image: [erd.svg](erd.svg) · [erd.png](erd.png). The diagram source is the Mermaid block below; regenerate the images when it changes.
 
 ```mermaid
 erDiagram

@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Enums\PrintStatus;
 use App\Models\Entry;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -30,19 +29,8 @@ class EntryFactory extends Factory
             'extra_1' => null,
             'extra_2' => null,
             'photos_expected' => 1,
-            'print_status' => PrintStatus::NotPrinted,
             'created_by' => User::factory(),
             'version' => 1,
         ];
-    }
-
-    /**
-     * An entry whose photos have been printed.
-     */
-    public function printed(): static
-    {
-        return $this->state(fn (array $attributes) => [
-            'print_status' => PrintStatus::Printed,
-        ]);
     }
 }

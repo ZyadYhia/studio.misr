@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-003, T-010 |
 | Related | T-025 (the print-status action, built on these columns), T-011 (adds photo numbers), T-015 (reads `print_events`) |
@@ -54,6 +54,7 @@ One new migration (schema.md); the migrations of T-003 are not edited:
 - The user asked on 2026-12-25 for new tasks where the tasks behind a changed spec are already Done.
 - The rules come from the answers of 2026-12-25 recorded in PRD 02 D2-53; the columns are recorded in schema.md.
 - Technical decision while planning (2026-12-25): the migration stops instead of guessing when `print_events` has rows.
+- Technical decision in review (2026-12-27): each direction of the migration runs in one transaction. Laravel doesn't wrap SQLite migrations in one, so a failure halfway left the tables half changed and the next run stopped on a duplicate column. Now nothing is changed and it can be run again — tested.
 
 ## Open questions (answer before starting)
 
@@ -61,10 +62,10 @@ None.
 
 ## Acceptance criteria
 
-- [ ] The three tables match schema.md after a fresh migration and after migrating an existing database — tested.
-- [ ] An existing printed status is kept on the entry's photo numbers; the migration can be reversed — tested.
-- [ ] The migration stops, with nothing changed, when `print_events` has rows — tested.
-- [ ] Creating an entry (tablet and staff PC) works as before — tested.
-- [ ] No code reads or writes `entries.print_status` or `print_events.entry_id`.
-- [ ] `erd.svg` and `erd.png` match schema.md.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] The three tables match schema.md after a fresh migration and after migrating an existing database — tested.
+- [x] An existing printed status is kept on the entry's photo numbers; the migration can be reversed — tested.
+- [x] The migration stops, with nothing changed, when `print_events` has rows — tested.
+- [x] Creating an entry (tablet and staff PC) works as before — tested.
+- [x] No code reads or writes `entries.print_status` or `print_events.entry_id`.
+- [x] `erd.svg` and `erd.png` match schema.md.
+- [x] Definition of Done (tasks/README.md) met.

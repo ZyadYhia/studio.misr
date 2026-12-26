@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\PrintStatus;
 use App\Models\Entry;
 use App\Models\PhotoNumber;
 use App\Models\User;
@@ -28,6 +29,17 @@ class PhotoNumberFactory extends Factory
             'number' => $number,
             'full_number' => $prefix.$number,
             'assigned_by' => User::factory(),
+            'print_status' => PrintStatus::NotPrinted,
         ];
+    }
+
+    /**
+     * A photo that has been printed.
+     */
+    public function printed(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'print_status' => PrintStatus::Printed,
+        ]);
     }
 }

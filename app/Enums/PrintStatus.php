@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * Whether an entry's photos have been printed (PRD 02 D2-9).
+ * Whether a photo has been printed (PRD 02 D2-9, D2-53).
  */
 enum PrintStatus: string
 {

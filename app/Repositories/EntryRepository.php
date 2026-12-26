@@ -3,7 +3,6 @@
 namespace App\Repositories;
 
 use App\Contracts\Repositories\EntryRepositoryContract;
-use App\Enums\PrintStatus;
 use App\Models\Entry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -58,7 +57,6 @@ class EntryRepository implements EntryRepositoryContract
             'extra_1' => $extra1,
             'extra_2' => $extra2,
             'photos_expected' => $photosExpected,
-            'print_status' => PrintStatus::NotPrinted,
             'created_by' => $createdBy,
         ]);
     }

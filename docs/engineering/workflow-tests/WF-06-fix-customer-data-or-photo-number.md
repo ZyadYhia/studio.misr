@@ -30,7 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-014](../tasks/T-014-editing-entries.md) | Editing and correcting | To do |
 | [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
 | [T-025](../tasks/T-025-print-status.md) | Print status on the edit screen | To do |
-| [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | To do |
+| [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | Done |
 
 ## Steps
 

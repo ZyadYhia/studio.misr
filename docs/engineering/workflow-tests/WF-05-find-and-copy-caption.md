@@ -29,7 +29,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-016](../tasks/T-016-activity-history.md) | The history link's target | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu and access | Done |
 | [T-025](../tasks/T-025-print-status.md) | Print status from a result | To do |
-| [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | To do |
+| [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | Done |
 
 ## Steps
 
