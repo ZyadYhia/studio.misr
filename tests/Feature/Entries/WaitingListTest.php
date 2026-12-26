@@ -2,6 +2,7 @@
 
 use App\Enums\Permission;
 use App\Enums\Role;
+use App\Events\ActivityLog\ActivityRecorded;
 use App\Events\PhotoNumbersAdded;
 use App\Models\Entry;
 use App\Models\PhotoNumber;
@@ -372,6 +373,18 @@ describe('history and live updates', function () {
             ->and($activities->every(fn (Activity $activity) => $activity->subject?->is($entry) && $activity->causer?->is($user)))->toBeTrue()
             ->and($activities->map(fn (Activity $activity) => $activity->attribute_changes?->get('attributes'))->all())
             ->toBe([['full_number' => 'IMG_0482'], ['full_number' => 'DSC_0001']]);
+    });
+
+    it('sends one history event per save, with every row', function () {
+        Event::fake([ActivityRecorded::class]);
+        $entry = Entry::factory()->create(['photos_expected' => 3]);
+
+        addNumbers($entry, [['IMG_', '0482'], ['IMG_', '0483'], ['IMG_', '0484']])->assertSessionHasNoErrors();
+
+        $ids = Activity::query()->where('event', 'photo_number.added')->orderBy('id')->pluck('id')->all();
+        expect($ids)->toHaveCount(3);
+        Event::assertDispatchedTimes(ActivityRecorded::class, 1);
+        Event::assertDispatched(ActivityRecorded::class, fn (ActivityRecorded $event) => $event->broadcastWith() === ['ids' => $ids]);
     });
 
     it('sends one live update per save, with the entry only', function () {

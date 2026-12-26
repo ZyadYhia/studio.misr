@@ -5,6 +5,7 @@ use App\Enums\ActivityGroup;
 use App\Enums\Permission;
 use App\Enums\PrintStatus;
 use App\Enums\Role;
+use App\Events\ActivityLog\ActivityRecorded;
 use App\Events\EntryCreated;
 use App\Models\Entry;
 use App\Models\PhotoNumber;
@@ -495,6 +496,21 @@ describe('history and live updates', function () {
             ->and($activities[1]->attribute_changes?->get('attributes'))->toBe(['full_number' => 'IMG_0482'])
             ->and($activities[2]->subject?->is($second))->toBeTrue()
             ->and($activities[2]->attribute_changes?->get('attributes'))->toBe(['name' => 'مريم أحمد', 'photos_expected' => 1]);
+    });
+
+    it('sends one history event for all the photo numbers of an entry', function () {
+        Event::fake([ActivityRecorded::class]);
+
+        actingAs(entryUser())->post(route('entries.store'), oneCaption(['photo_numbers' => [
+            ['prefix' => 'IMG_', 'number' => '0482'],
+            ['prefix' => 'IMG_', 'number' => '0483'],
+        ]], photos: 2))->assertSessionHasNoErrors();
+
+        $ids = Activity::query()->where('event', 'photo_number.added')->orderBy('id')->pluck('id')->all();
+        expect($ids)->toHaveCount(2);
+        // One for the entry created, one for its numbers.
+        Event::assertDispatchedTimes(ActivityRecorded::class, 2);
+        Event::assertDispatched(ActivityRecorded::class, fn (ActivityRecorded $event) => $event->broadcastWith() === ['ids' => $ids]);
     });
 
     it('puts the actions in their history groups', function () {

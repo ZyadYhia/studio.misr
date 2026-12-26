@@ -6,7 +6,6 @@ use App\Contracts\Repositories\EntryRepositoryContract;
 use App\Contracts\Repositories\PhotoNumberRepositoryContract;
 use App\Contracts\Services\ActivityLogServiceContract;
 use App\Contracts\Services\PhotoNumberServiceContract;
-use App\DataTransferObjects\Input\ActivityData;
 use App\DataTransferObjects\Input\AddPhotoNumbersData;
 use App\DataTransferObjects\Input\WaitingFilterData;
 use App\DataTransferObjects\Output\WaitingEntryData;
@@ -16,12 +15,13 @@ use App\Exceptions\TooManyPhotoNumbersException;
 use App\Models\Entry;
 use App\Models\PhotoNumber;
 use App\Services\Concerns\RunsInTransactions;
+use App\Services\Concerns\SavesPhotoNumbers;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Config\Repository as Config;
 
 class PhotoNumberService implements PhotoNumberServiceContract
 {
-    use RunsInTransactions;
+    use RunsInTransactions, SavesPhotoNumbers;
 
     public function __construct(
         private readonly PhotoNumberRepositoryContract $photoNumbers,
@@ -68,16 +68,7 @@ class PhotoNumberService implements PhotoNumberServiceContract
                 throw new TooManyPhotoNumbersException;
             }
 
-            foreach ($data->photoNumbers as $typed) {
-                $photoNumber = $this->photoNumbers->create($entry, $typed->prefix, $typed->number, $data->assignedBy);
-
-                $this->activities->record(new ActivityData(
-                    action: 'photo_number.added',
-                    subject: $entry,
-                    new: ['full_number' => $photoNumber->full_number],
-                ));
-            }
-
+            $this->savePhotoNumbers($entry, $data->photoNumbers, $data->assignedBy);
             $this->broadcastAfterCommit(new PhotoNumbersAdded($entry->id));
 
             return $missing;

@@ -72,6 +72,7 @@ None. Every rule in this task comes from the referenced specs.
 - **Decided while building (2026-12-25, with the user):** the live event is `App\Events\PhotoNumbersAdded`, `photo_number.added`, one per save with the entry's ID; the customer form listens to it too (TDR-018).
 - **Decided while building (2026-12-25, with the user):** a fault found while testing is fixed here, for every screen: a live reload running at the same moment as a save erased the save's refusal, so the page acted as if it had worked. Live reloads now only read the session (TDR-018).
 - **Decided while building (2026-12-26, with the user, review):** the review's findings are fixed: the add dialog has the design's place and shade (DS-40); a search typed before the sort is answered keeps that sort (PRD 02 D2-45); the toasts have their own test; the search field's delay is one shared hook, `useDelayedSearch`, also used by the activity history.
+- **Decided while building (2026-12-27, with the user, review after the rebase on T-037):** the photo numbers saved together for an entry send one `activity.recorded` with all their rows, through `recordMany()`. The waiting list and the customer form save them with one shared method, `App\Services\Concerns\SavesPhotoNumbers` (TDR-018).
 
 ## Open questions (answer before starting)
 
@@ -95,3 +96,4 @@ None.
 - **2026-12-25** — Building started; decisions taken with the user recorded above. Specs: PRD 02 D2-54; design-system.md DS-40; TDR-018.
 - **2026-12-26** — Review: the add dialog was in the middle of the screen over a darker shade, not as designed, although the 9 states had been noted as matching; fixed and compared again.
 - **2026-12-26** — Done. Live reloads also only read the session now, for every screen (TDR-018).
+- **2026-12-27** — Rebased on T-037; one history event for the photo numbers saved together (TDR-018).

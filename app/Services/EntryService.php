@@ -12,10 +12,11 @@ use App\DataTransferObjects\Input\CreateEntriesData;
 use App\Enums\CaptionMode;
 use App\Events\EntryCreated;
 use App\Services\Concerns\RunsInTransactions;
+use App\Services\Concerns\SavesPhotoNumbers;
 
 class EntryService implements EntryServiceContract
 {
-    use RunsInTransactions;
+    use RunsInTransactions, SavesPhotoNumbers;
 
     public function __construct(
         private readonly EntryRepositoryContract $entries,
@@ -62,15 +63,7 @@ class EntryService implements EntryServiceContract
             ], fn (mixed $value): bool => $value !== null),
         ));
 
-        foreach ($caption->photoNumbers as $typed) {
-            $photoNumber = $this->photoNumbers->create($entry, $typed->prefix, $typed->number, $createdBy);
-
-            $this->activities->record(new ActivityData(
-                action: 'photo_number.added',
-                subject: $entry,
-                new: ['full_number' => $photoNumber->full_number],
-            ));
-        }
+        $this->savePhotoNumbers($entry, $caption->photoNumbers, $createdBy);
 
         return $entry->id;
     }
