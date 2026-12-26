@@ -91,7 +91,7 @@ export default function ActivityHistory({
         <>
             <Head title={title} />
 
-            <div className="flex flex-col gap-5 p-4 md:p-6">
+            <div className="flex flex-col gap-4 p-4 md:gap-6 md:p-6">
                 <div className="flex flex-col gap-1">
                     <h1 className="text-xl font-bold md:text-2xl">{title}</h1>
                     <p className="text-sm text-muted-foreground">

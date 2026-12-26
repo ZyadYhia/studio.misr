@@ -29,9 +29,9 @@ export function ActivityTable({
     const { t } = useTranslation();
 
     return (
-        <div className="overflow-x-auto rounded-lg border">
+        <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm max-md:block">
-                <thead className="bg-muted/50 text-xs text-muted-foreground max-md:hidden">
+                <thead className="text-xs text-muted-foreground max-md:hidden">
                     <tr>
                         <Th>{t('activity.columns.when')}</Th>
                         <Th>{t('activity.columns.who')}</Th>

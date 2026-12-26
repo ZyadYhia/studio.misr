@@ -131,7 +131,7 @@ export default function Accounts({ accounts, abilities, laterRoles }: Props) {
                     )}
                 </div>
 
-                <div className="overflow-x-auto rounded-lg border">
+                <div className="overflow-x-auto rounded-xl border bg-card">
                     <table className="w-full text-sm max-md:block">
                         <thead className="text-start text-xs text-muted-foreground max-md:hidden">
                             <tr>
@@ -210,7 +210,7 @@ const ROLES_LIVE_EVENTS = ['.roles.changed'];
 
 /** The role choice grows with a long role name instead of cutting it (DS-34). */
 const ROLE_TRIGGER =
-    'w-full min-h-control text-start wrap-anywhere whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none';
+    'w-full min-h-control py-1.5 text-start wrap-anywhere whitespace-normal data-[size=default]:h-auto *:data-[slot=select-value]:line-clamp-none';
 const ROLE_OPTIONS = 'max-w-(--radix-select-trigger-width) wrap-anywhere';
 
 function Th({ children }: { children: string }) {
@@ -241,12 +241,12 @@ function AccountRow({
     return (
         <tr
             className={cn(
-                'border-t max-md:grid max-md:grid-cols-[1fr_auto] max-md:items-center max-md:gap-x-3 max-md:gap-y-2 max-md:p-4 max-md:first:border-t-0',
+                'border-t max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3.5 max-md:gap-y-1.5 max-md:px-3.5 max-md:py-3 max-md:first:border-t-0',
                 !account.isActive && 'opacity-70',
             )}
             data-test={`account-${account.username}`}
         >
-            <td className="px-4 py-2.5 max-md:p-0">
+            <td className="px-4 py-2.5 max-md:block max-md:flex-[1_1_100%] max-md:p-0">
                 <div className="flex items-center gap-2.5">
                     <span
                         className="flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-50 font-semibold text-primary dark:bg-brand-950"
@@ -257,12 +257,12 @@ function AccountRow({
                     <span className="font-semibold">{account.name}</span>
                 </div>
             </td>
-            <td className="px-4 py-2.5 max-md:col-start-1 max-md:p-0">
+            <td className="px-4 py-2.5 max-md:block max-md:p-0">
                 <span className="font-mono text-sm" dir="ltr">
                     {account.username}
                 </span>
             </td>
-            <td className="px-4 py-2.5 max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end max-md:p-0">
+            <td className="px-4 py-2.5 max-md:block max-md:p-0">
                 <div className="md:min-w-28">
                     <Badge
                         variant="outline"
@@ -278,11 +278,11 @@ function AccountRow({
                     {t(`accounts.methods.${account.loginMethod}`)}
                 </span>
             </td>
-            <td className="px-4 py-2.5 max-md:col-start-2 max-md:row-start-2 max-md:justify-self-end max-md:p-0">
+            <td className="px-4 py-2.5 max-md:block max-md:p-0">
                 <StatusBadge account={account} />
             </td>
-            <td className="px-4 py-2.5 max-md:col-span-2 max-md:p-0">
-                <div className="flex flex-wrap items-center justify-end gap-1 max-md:justify-start md:flex-nowrap">
+            <td className="px-4 py-2.5 max-md:block max-md:flex-[1_1_100%] max-md:p-0">
+                <div className="flex flex-wrap items-center justify-end gap-1 md:flex-nowrap">
                     {changeRole && (
                         <Button
                             variant="ghost"

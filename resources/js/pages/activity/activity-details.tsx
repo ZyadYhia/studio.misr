@@ -30,11 +30,11 @@ export function ActivityDetails({
 
     return (
         <section
-            className="rounded-lg border bg-card"
+            className="rounded-xl border bg-card shadow-xs"
             aria-labelledby="activity-details-title"
             data-test="activity-details"
         >
-            <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+            <div className="flex items-center justify-between gap-3 border-b px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2">
                     <h2
                         id="activity-details-title"
@@ -61,7 +61,7 @@ export function ActivityDetails({
                     <X aria-hidden="true" />
                 </Button>
             </div>
-            <div className="grid gap-6 p-4 md:grid-cols-2">
+            <div className="grid gap-6 p-5 md:grid-cols-2">
                 <div className="flex flex-col gap-2">
                     <span className="text-xs font-semibold text-muted-foreground">
                         {t('activity.details.changes')}

@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
 
 /*
@@ -31,6 +31,15 @@ async function logIn(
     await page.locator('[data-test="login-button"]').click();
 }
 
+async function box(
+    part: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+    const found = await part.boundingBox();
+    expect(found).not.toBeNull();
+
+    return found!;
+}
+
 const username = `e2e-${Date.now()}`;
 
 test('the owner creates a staff account, which can log in with its PIN', async ({
@@ -59,6 +68,61 @@ test('the owner creates a staff account, which can log in with its PIN', async (
     await logIn(staff, username, '4321');
     await expect(staff).toHaveURL(/\/entries\/waiting$/);
     await staff.close();
+});
+
+test('on a phone, the username, role and status are on one line under the name', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await logIn(page, 'test', 'password');
+    await expect(page).toHaveURL(/\/reports\/printing$/);
+    await page.goto('/accounts');
+
+    const row = page.locator(`[data-test="account-${username}"]`);
+    const name = row.getByText('موظف تجربة', { exact: true });
+    await expect(name).toBeVisible();
+
+    for (const dir of ['rtl', 'ltr'] as const) {
+        // The layout follows the page's direction (logical classes only).
+        await page.evaluate((value) => {
+            document.documentElement.dir = value;
+        }, dir);
+
+        const rowBox = await box(row);
+        const nameBox = await box(name);
+        const line = [
+            await box(row.getByText(username, { exact: true })),
+            await box(row.locator('[data-slot="badge"]').first()),
+            await box(row.locator('[data-test="account-status"]')),
+        ];
+        const middles = line.map((part) => part.y + part.height / 2);
+
+        expect(Math.max(...middles) - Math.min(...middles)).toBeLessThan(4);
+        expect(Math.min(...line.map((part) => part.y))).toBeGreaterThanOrEqual(
+            nameBox.y + nameBox.height,
+        );
+
+        // Next to each other from the start side, 14 px apart.
+        const starts = line.map((part) =>
+            dir === 'rtl'
+                ? rowBox.x + rowBox.width - (part.x + part.width)
+                : part.x - rowBox.x,
+        );
+        expect(starts[0]).toBeCloseTo(14, 0);
+        expect(starts[1] - starts[0] - line[0].width).toBeCloseTo(14, 0);
+        expect(starts[2] - starts[1] - line[1].width).toBeCloseTo(14, 0);
+
+        // The actions are on their own line, at the end side.
+        const action = await box(row.locator('[data-test="disable-account"]'));
+        const end =
+            dir === 'rtl'
+                ? action.x - rowBox.x
+                : rowBox.x + rowBox.width - (action.x + action.width);
+        expect(end).toBeCloseTo(14, 0);
+        expect(action.y).toBeGreaterThanOrEqual(
+            Math.max(...line.map((part) => part.y + part.height)),
+        );
+    }
 });
 
 test('a disabled account is logged out on its next request', async ({

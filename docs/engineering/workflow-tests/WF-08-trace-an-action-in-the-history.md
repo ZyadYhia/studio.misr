@@ -35,7 +35,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-025](../tasks/T-025-print-status.md) | Print rows | To do |
 | [T-037](../tasks/T-037-one-live-event-for-several-history-rows.md) | One live history event for several rows | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Page look | Done |
-| [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Table and badge look | To do |
+| [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Table and badge look | Done |
 
 ## Steps
 

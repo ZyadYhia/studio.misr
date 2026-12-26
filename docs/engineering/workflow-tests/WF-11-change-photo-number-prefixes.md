@@ -30,7 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu and access | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Page look | Done |
-| [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Card title, fields and badge look | To do |
+| [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Card title, fields and badge look | Done |
 
 ## Steps
 

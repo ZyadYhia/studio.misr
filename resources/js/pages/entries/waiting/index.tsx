@@ -100,7 +100,7 @@ export default function Waiting({
                         </h1>
                         <Badge
                             variant="outline"
-                            className="gap-1.5 border-transparent bg-status-waiting-photo-number text-status-waiting-photo-number-foreground"
+                            className="border-transparent bg-status-waiting-photo-number text-status-waiting-photo-number-foreground"
                             data-test="waiting-total"
                         >
                             <span
