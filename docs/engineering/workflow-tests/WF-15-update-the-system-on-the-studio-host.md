@@ -29,7 +29,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-018](../tasks/T-018-daily-backups.md) | The backup and the restore | Done |
 | [T-019](../tasks/T-019-studio-host-setup.md) | The studio setup: Sail, HTTPS, Reverb, scheduler | To do |
 | [T-020](../tasks/T-020-deployment-and-maintenance-message.md) | The update script and the maintenance page | To do |
-| [T-035](../tasks/T-035-keep-role-changes-when-seeding-again.md) | Role changes kept after an update | To do |
+| [T-035](../tasks/T-035-keep-role-changes-when-seeding-again.md) | Role changes kept after an update | Done |
 
 ## Steps
 

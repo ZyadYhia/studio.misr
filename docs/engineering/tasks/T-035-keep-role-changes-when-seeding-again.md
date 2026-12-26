@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-004, T-017 |
 | Related | T-019 (first install seeds the database), T-020 (update script: migrations only), T-009 (`FirstPrefixSeeder` already never undoes the owner's changes) |
@@ -67,15 +67,19 @@ Decided with the user on 2026-12-22:
 - **A new permission in a later version** goes to the built-in roles that PRD 03's table gives it to, without touching anything else — PRD 03 D3-59.
 - **How it reaches the studio host:** each new permission ships with its own migration; the seeder is not added to the update steps — TDR-010.
 
+**Decided while building (2026-12-26, with the user):**
+
+- **All or nothing:** the seeder runs in one database transaction, so a run that stops halfway saves nothing and the next run still gives the defaults — TDR-010.
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] Changes made to the studio owner and staff roles' permissions stay after `php artisan db:seed` runs again — tested.
-- [ ] A permission that didn't exist yet is given to the built-in roles of PRD 03's table, and nothing else about them changes — tested.
-- [ ] The super admin and "عميل" roles always end with exactly the table's permissions — tested.
-- [ ] Roles created later are not changed — tested.
-- [ ] A first seeding of an empty database gives every built-in role the table's permissions, as before — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Changes made to the studio owner and staff roles' permissions stay after `php artisan db:seed` runs again — tested.
+- [x] A permission that didn't exist yet is given to the built-in roles of PRD 03's table, and nothing else about them changes — tested.
+- [x] The super admin and "عميل" roles always end with exactly the table's permissions — tested.
+- [x] Roles created later are not changed — tested.
+- [x] A first seeding of an empty database gives every built-in role the table's permissions, as before — tested.
+- [x] Definition of Done (tasks/README.md) met.
