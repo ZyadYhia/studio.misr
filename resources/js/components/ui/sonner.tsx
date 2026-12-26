@@ -1,9 +1,18 @@
+import { CircleCheck, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useFlashToast } from '@/hooks/use-flash-toast';
+import { useLanguage } from '@/hooks/use-language';
 import { useTheme } from '@/hooks/use-theme';
 import { Toaster as Sonner, type ToasterProps } from 'sonner';
 
+/**
+ * The app's toasts: at the bottom, on the inline end side, with a close
+ * button (design-system.md DS-40).
+ */
 function Toaster({ ...props }: ToasterProps) {
+    const { t } = useTranslation();
     const { resolvedTheme } = useTheme();
+    const { direction } = useLanguage();
 
     useFlashToast();
 
@@ -11,14 +20,28 @@ function Toaster({ ...props }: ToasterProps) {
         <Sonner
             theme={resolvedTheme}
             className="toaster group"
-            position="bottom-right"
-            style={
-                {
-                    '--normal-bg': 'var(--popover)',
-                    '--normal-text': 'var(--popover-foreground)',
-                    '--normal-border': 'var(--border)',
-                } as React.CSSProperties
-            }
+            dir={direction}
+            position={direction === 'rtl' ? 'bottom-left' : 'bottom-right'}
+            offset={20}
+            closeButton
+            icons={{
+                success: (
+                    <CircleCheck
+                        className="size-5 text-success-foreground"
+                        aria-hidden="true"
+                    />
+                ),
+                close: <X className="size-4" aria-hidden="true" />,
+            }}
+            toastOptions={{
+                unstyled: true,
+                closeButtonAriaLabel: t('navigation.close'),
+                classNames: {
+                    toast: 'flex items-center gap-2.5 rounded-[10px] border bg-card px-4 py-3 font-sans text-sm font-medium text-card-foreground shadow-lg',
+                    closeButton:
+                        'order-last inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
+                },
+            }}
             {...props}
         />
     );

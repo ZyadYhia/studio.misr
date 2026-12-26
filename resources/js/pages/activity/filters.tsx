@@ -1,5 +1,5 @@
 import { ArrowDownUp, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import InputError from '@/components/input-error';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useDelayedSearch } from '@/hooks/use-delayed-search';
 import { ACTIVITY_GROUPS } from './labels';
 import type {
     ActivityEntry,
@@ -23,8 +24,6 @@ import type {
 // actions" use this one.
 const ALL = 'all';
 const SYSTEM = 'system';
-// How long typing in the photo number field waits before filtering.
-const TYPING_DELAY_MS = 300;
 
 /**
  * The history's filters and sort dropdown (PRD 03 D3-36, D3-51, D3-52; PRD
@@ -43,38 +42,15 @@ export function ActivityFiltersCard({
     onChange: (changes: Partial<ActivityQuery>) => void;
 }) {
     const { t } = useTranslation();
-    const shownPhotoNumber = filters.photoNumber ?? '';
-    const [photoNumber, setPhotoNumber] = useState(shownPhotoNumber);
-    // The last value this field searched for, and the last value the page
-    // showed: the field stays as typed (and keeps its focus) when the page
-    // answers its own search, and follows the page when it changes from
-    // elsewhere (back / forward).
-    const [searched, setSearched] = useState(shownPhotoNumber);
-    const [known, setKnown] = useState(shownPhotoNumber);
-
-    if (shownPhotoNumber !== known) {
-        setKnown(shownPhotoNumber);
-
-        if (shownPhotoNumber !== searched) {
-            setPhotoNumber(shownPhotoNumber);
-            setSearched(shownPhotoNumber);
-        }
-    }
-
-    useEffect(() => {
-        const typed = photoNumber.trim();
-
-        if (typed === searched) {
-            return;
-        }
-
-        const timer = window.setTimeout(() => {
-            setSearched(typed);
-            onChange({ photo_number: typed || undefined });
-        }, TYPING_DELAY_MS);
-
-        return () => window.clearTimeout(timer);
-    }, [photoNumber, searched, onChange]);
+    const onSearch = useCallback(
+        (photoNumber: string | undefined) =>
+            onChange({ photo_number: photoNumber }),
+        [onChange],
+    );
+    const [photoNumber, setPhotoNumber] = useDelayedSearch(
+        filters.photoNumber ?? '',
+        onSearch,
+    );
 
     return (
         <div className="flex flex-col gap-4 rounded-lg border bg-card p-4">

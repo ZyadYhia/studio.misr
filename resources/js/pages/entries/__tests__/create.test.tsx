@@ -409,7 +409,7 @@ describe('customer form', () => {
             );
             expect(useLiveReload).toHaveBeenCalledWith(
                 'entries',
-                ['.entry.created'],
+                ['.entry.created', '.photo_number.added'],
                 ['photoNumbersToday'],
             );
         });

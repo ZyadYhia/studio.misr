@@ -104,6 +104,7 @@ const roles = [
         username: 'test-staff',
         secret: '1234',
         landing: /\/entries\/waiting$/,
+        shows: 'waiting-total',
         screens: staffScreens,
     },
     {
@@ -111,6 +112,7 @@ const roles = [
         username: 'test',
         secret: 'password',
         landing: /\/reports\/printing$/,
+        shows: 'placeholder',
         screens: ownerScreens,
     },
     {
@@ -118,18 +120,19 @@ const roles = [
         username: 'test-admin',
         secret: 'password',
         landing: /\/reports\/printing$/,
+        shows: 'placeholder',
         screens: [...ownerScreens, 'nav-roles.index'],
     },
 ];
 
-for (const { role, username, secret, landing, screens } of roles) {
+for (const { role, username, secret, landing, shows, screens } of roles) {
     test(`${role} lands on their page and sees only their items`, async ({
         page,
     }) => {
         await logIn(page, username, secret);
 
         await expect(page).toHaveURL(landing);
-        await expect(page.locator('[data-test="placeholder"]')).toBeVisible();
+        await expect(page.locator(`[data-test="${shows}"]`)).toBeVisible();
 
         const links = screenLinks(page);
 

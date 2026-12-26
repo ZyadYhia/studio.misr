@@ -8,6 +8,8 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OwnAccountController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\WaitingEntryController;
+use App\Models\Entry;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Role;
@@ -16,6 +18,7 @@ use Spatie\Permission\Models\Role;
 Route::get('/', HomeController::class)->name('home');
 
 Route::model('account', User::class);
+Route::model('entry', Entry::class);
 Route::model('role', Role::class);
 
 Route::middleware(['auth'])->group(function () {
@@ -76,6 +79,13 @@ Route::middleware(['auth'])->group(function () {
     Route::get('entries/create', [EntryController::class, 'create'])->name('entries.create');
     Route::post('entries', [EntryController::class, 'store'])->name('entries.store');
 
+    // The "waiting for photo number" list and adding numbers from it (PRD 02,
+    // T-011). A number is only added here; correcting one is T-014.
+    Route::get('entries/waiting', [WaitingEntryController::class, 'index'])->name('entries.waiting');
+    Route::post('entries/{entry}/photo-numbers', [WaitingEntryController::class, 'store'])
+        ->whereNumber('entry')
+        ->name('entries.photo-numbers.store');
+
     // Screens not built yet: their URL, name and permission are fixed here
     // with a placeholder page; each feature task replaces the placeholder
     // and keeps the URL and name (architecture.md §4 "Screen URLs", T-021).
@@ -85,7 +95,6 @@ Route::middleware(['auth'])->group(function () {
             ->name($screen->value);
     };
 
-    $placeholder('entries/waiting', Screen::WaitingForPhotoNumber);
     $placeholder('entries/ready', Screen::ReadyForPrinting);
     $placeholder('search', Screen::Search);
     $placeholder('reports/printing', Screen::PrintingReport);

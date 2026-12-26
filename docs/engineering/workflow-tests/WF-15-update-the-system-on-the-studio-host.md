@@ -24,7 +24,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | Task | What the workflow needs from it | Status |
 |---|---|---|
 | [T-010](../tasks/T-010-customer-entry-form.md) | The entry saved after the update | Done |
-| [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | The staff list that shows it live | To do |
+| [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | The staff list that shows it live | Done |
 | [T-017](../tasks/T-017-roles-and-permissions-management.md) | The role changes that must stay | Done |
 | [T-018](../tasks/T-018-daily-backups.md) | The backup and the restore | Done |
 | [T-019](../tasks/T-019-studio-host-setup.md) | The studio setup: Sail, HTTPS, Reverb, scheduler | To do |

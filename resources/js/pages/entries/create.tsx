@@ -451,7 +451,11 @@ export default function CreateEntry({
  */
 function PhotoNumberLiveUpdates() {
     useLiveReload('settings', ['.prefixes.changed'], ['prefixes']);
-    useLiveReload('entries', ['.entry.created'], ['photoNumbersToday']);
+    useLiveReload(
+        'entries',
+        ['.entry.created', '.photo_number.added'],
+        ['photoNumbersToday'],
+    );
     useNewDayReload(['photoNumbersToday']);
 
     return null;

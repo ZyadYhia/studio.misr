@@ -26,7 +26,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-008](../tasks/T-008-accounts-management.md) | Account rows | Done |
 | [T-009](../tasks/T-009-settings-photo-number-prefixes.md) | Prefix rows | Done |
 | [T-010](../tasks/T-010-customer-entry-form.md) | Entry rows | Done |
-| [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | Photo number rows | To do |
+| [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | Photo number rows | Done |
 | [T-013](../tasks/T-013-search-and-copy.md) | The history link in search | To do |
 | [T-014](../tasks/T-014-editing-entries.md) | Edit rows and the link on the edit screen | To do |
 | [T-016](../tasks/T-016-activity-history.md) | The history screen | Done |
