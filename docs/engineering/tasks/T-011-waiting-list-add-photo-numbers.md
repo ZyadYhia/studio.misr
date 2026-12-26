@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-007, T-009, T-010 |
 | Related | T-010 (photo numbers on the staff form), T-014 (correcting a photo number) |
-| References | PRD 00 D3, D7, D12; PRD 02 D2-1 – D2-3, D2-12 – D2-16, D2-45, D2-19, D2-22 – D2-24, D2-26, D2-39; PRD 03 permission table ("Add photo number"), D3-24; architecture.md §4 "Waiting for photo number", §5, §6; design-system.md DS-24; schema.md `entries`, `photo_numbers`, `photo_number_prefixes`; TDR-006, TDR-011, TDR-018; design-system.md DS-30 (photo number field) |
+| References | PRD 00 D3, D7, D12; PRD 02 D2-1 – D2-3, D2-12 – D2-16, D2-45, D2-19, D2-22 – D2-24, D2-26, D2-39, D2-49, D2-50, D2-54; PRD 03 permission table ("Add photo number"), D3-24; architecture.md §4 "Waiting for photo number", §5, §6; design-system.md DS-24; schema.md `entries`, `photo_numbers`, `photo_number_prefixes`; TDR-006, TDR-011, TDR-018; design-system.md DS-30 (photo number field), DS-40 |
 | Design | [Waiting for photo number](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Waiting) — screen designs canvas, added 2026-12-17. **Every state:** [T-011 · في انتظار رقم الصورة](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T011) — screens by task (each state, dark, English, phone width). **In the workflow:** [أرقام الصور والطباعة](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Photos) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
@@ -62,23 +62,38 @@ None. Writes `photo_numbers`; reads `entries` and `photo_number_prefixes` (schem
 
 None. Every rule in this task comes from the referenced specs.
 
+- **Decided while building (2026-12-25, with the user):** when nobody is waiting and nothing is searched, the list has its own message, not «مفيش نتائج» (PRD 02 D2-54 c, DS-40).
+- **Decided while building (2026-12-25, with the user):** «حفظ» is disabled until at least one number is typed (PRD 02 D2-54 d).
+- **Decided while building (2026-12-25, with the user):** when someone else added numbers and the ones typed no longer fit, nothing is saved and the dialog stays open with the latest numbers and a message; numbers that still fit are saved (PRD 02 D2-54 e).
+- **Decided while building (2026-12-25, with the user):** a failed save shows the customer form's red alert inside the dialog and keeps what was typed (PRD 02 D2-54 f).
+- **Decided while building (2026-12-25, with the user):** the line under the name is extra info 1, or extra info 2 when it is empty (PRD 02 D2-54 a).
+- **Decided while building (2026-12-25, with the user):** a day of an earlier year shows its year (PRD 02 D2-54 b).
+- **Decided while building (2026-12-25, with the user):** the shared Select text size, dark field background and Badge shape stay as they are; they are T-034's differences (DS-40).
+- **Decided while building (2026-12-25, with the user):** the live event is `App\Events\PhotoNumbersAdded`, `photo_number.added`, one per save with the entry's ID; the customer form listens to it too (TDR-018).
+- **Decided while building (2026-12-25, with the user):** a fault found while testing is fixed here, for every screen: a live reload running at the same moment as a save erased the save's refusal, so the page acted as if it had worked. Live reloads now only read the session (TDR-018).
+- **Decided while building (2026-12-26, with the user, review):** the review's findings are fixed: the add dialog has the design's place and shade (DS-40); a search typed before the sort is answered keeps that sort (PRD 02 D2-45); the toasts have their own test; the search field's delay is one shared hook, `useDelayedSearch`, also used by the activity history.
+- **Decided while building (2026-12-27, with the user, review after the rebase on T-037):** the photo numbers saved together for an entry send one `activity.recorded` with all their rows, through `recordMany()`. The waiting list and the customer form save them with one shared method, `App\Services\Concerns\SavesPhotoNumbers` (TDR-018).
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] Sort dropdown switches newest / oldest first by entry time, default newest first, kept while filtering — tested.
+- [x] Sort dropdown switches newest / oldest first by entry time, default newest first, kept while filtering — tested. *(`WaitingListTest` "sorts by the time entered…"; Vitest "sorts and keeps the search", "keeps a sort that is not answered yet…"; Playwright "a search typed before the sort is answered keeps the sort", "the search and the sort work together…")*
 
-- [ ] List shows every incomplete entry from all days, newest first by default, with name, entry time and last 4 mobile digits — tested.
-- [ ] Staff add photo numbers with the prefix dropdown (default selected, or empty with no default); number saved exactly as typed — tested.
-- [ ] An entry with several photos stays until all its photo numbers are added, then leaves the list — tested.
-- [ ] Duplicate-today warning shown, save still allowed — tested.
-- [ ] "عميل" can't open the list or receive its updates — tested.
-- [ ] Activity rows and live updates for every photo number added — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] List shows every incomplete entry from all days, newest first by default, with name, entry time and last 4 mobile digits — tested. *(`WaitingListTest` "holds every entry missing a photo number…", "shows the name, extra info, Cairo time…"; Vitest "the waiting list")*
+- [x] Staff add photo numbers with the prefix dropdown (default selected, or empty with no default); number saved exactly as typed — tested. *(`WaitingListTest` "saves the number as typed…", "has no default prefix…"; Vitest "opens on the default prefix…", "asks for a prefix when there is no default")*
+- [x] An entry with several photos stays until all its photo numbers are added, then leaves the list — tested. *(`WaitingListTest` "keeps an entry with several photos…"; Playwright "an entry with several photos stays…")*
+- [x] Duplicate-today warning shown, save still allowed — tested. *(`WaitingListTest` "gives the full numbers used today…", "saves a number already used today"; Vitest "warns about a number used today…"; Playwright, same test as above)*
+- [x] "عميل" can't open the list or receive its updates — tested. *(`WaitingListTest` "keeps "عميل" on the customer form…"; the entries channel tests in `tests/Feature/Broadcasting`)*
+- [x] Activity rows and live updates for every photo number added — tested. *(`WaitingListTest` "logs every photo number added", "sends one live update per save…"; Playwright "a customer saved on the tablet appears live…")*
+- [x] Definition of Done (tasks/README.md) met. *(all checks passed and the 9 board states matched on 2026-12-26)*
 
 ## Change log
 
 - **2026-12-16** — Added the sort dropdown ("الأحدث أولاً" / "الأقدم أولاً", by `entries.created_at`, default newest first) to the list (step 3). Specs: PRD 02 D2-12, D2-45; design-system.md DS-24.
-
+- **2026-12-25** — Building started; decisions taken with the user recorded above. Specs: PRD 02 D2-54; design-system.md DS-40; TDR-018.
+- **2026-12-26** — Review: the add dialog was in the middle of the screen over a darker shade, not as designed, although the 9 states had been noted as matching; fixed and compared again.
+- **2026-12-26** — Done. Live reloads also only read the session now, for every screen (TDR-018).
+- **2026-12-27** — Rebased on T-037; one history event for the photo numbers saved together (TDR-018).

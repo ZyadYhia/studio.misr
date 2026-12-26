@@ -117,6 +117,23 @@ fixed: boolean,
 accountsCount: number,
 permissions: string[],
 };
+export type WaitingEntryData = {
+id: number,
+name: string,
+info: string | null,
+date: string,
+time: string,
+isToday: boolean,
+isYesterday: boolean,
+isThisYear: boolean,
+mobileEnding: string | null,
+photosExpected: number,
+photoNumbers: string[],
+};
+export type WaitingFiltersData = {
+search: string | null,
+sort: App.Enums.SortOrder,
+};
 }
 }
 namespace Enums {

@@ -177,10 +177,10 @@ describe('screens', function () {
 
     it('shows a placeholder for screens not built yet', function () {
         actingAs(navigationUser(Role::Staff))
-            ->get(route(Screen::WaitingForPhotoNumber->value))
+            ->get(route(Screen::ReadyForPrinting->value))
             ->assertInertia(fn (Assert $page) => $page
                 ->component('placeholder')
-                ->where('screen', Screen::WaitingForPhotoNumber->value));
+                ->where('screen', Screen::ReadyForPrinting->value));
     });
 
     it('shows the 403 page inside the app with a way back to the landing page', function () {

@@ -1,7 +1,7 @@
-import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { DuplicateNumberWarning } from '@/components/entries/duplicate-number-warning';
+import { FieldError } from '@/components/entries/field-error';
 import { PhotoNumberField } from '@/components/photo-number-field';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Input } from '@/components/ui/input';
 import type { Caption, CaptionField } from '@/lib/caption-rules';
 import { cn } from '@/lib/utils';
@@ -38,16 +38,6 @@ const FIELDS: {
     { field: 'extra_2', label: 'extra_2', placeholder: 'extra_placeholder' },
     { field: 'mobile', label: 'mobile', placeholder: 'mobile_placeholder' },
 ];
-
-/** A field's red message under it, with the warning icon (DS-34). */
-function FieldError({ id, message }: { id: string; message: string }) {
-    return (
-        <span id={id} className="flex items-center gap-1.5 entry-error">
-            <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
-            {message}
-        </span>
-    );
-}
 
 /**
  * One set of caption fields: name (required), extra info 1 and 2, mobile
@@ -221,19 +211,7 @@ export function CaptionCard({
                                         />
                                     )}
                                     {slot.duplicate && (
-                                        <Alert
-                                            role="status"
-                                            className="rounded-[10px] border-0 bg-status-duplicate-photo-number text-status-duplicate-photo-number-foreground"
-                                            data-test="duplicate-warning"
-                                        >
-                                            <TriangleAlert aria-hidden="true" />
-                                            <AlertDescription className="text-current">
-                                                {t(
-                                                    'entries.photo_numbers.duplicate',
-                                                    { number: full },
-                                                )}
-                                            </AlertDescription>
-                                        </Alert>
+                                        <DuplicateNumberWarning number={full} />
                                     )}
                                 </div>
                             );

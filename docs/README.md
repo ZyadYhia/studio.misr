@@ -77,6 +77,7 @@ The app works on the studio network without internet; internet is only used for 
 | "Ready for printing" list: one button marks the whole day printed («تمت طباعة الكل»), another sets the rows still shown back to not printed («رجوع الكل لـ «لم تُطبع»»), both after a confirmation; a row marked printed stays until the page refreshes or the day changes | PRD 02 D2-51, D2-52; architecture.md §4, §5; design-system DS-38; TDR-018; T-012, T-025 |
 | Every photo has its own print status: an entry with several photos opens a dialog to tick the photos printed (all ticked at first), stays "not printed" with «طُبع 1 من 3» until all are printed, and each photo counts on its own in the owner's report. Marking the whole list marks every photo with no dialog | PRD 02 D2-53 (and D2-9, D2-11, D2-32 – D2-35, D2-42, D2-51, D2-52); PRD 00 D11, D16; schema.md `photo_numbers`, `print_events`; design-system DS-39; T-012, T-013, T-014, T-015, T-025, T-036 (database), T-037 (live history) |
 | "آخر 7 أيام" in the printing report = today + the 7 days before, as in search; the link to an entry's history is called «السجل» | PRD 00 D16; PRD 03 D3-36; T-013, T-014, T-015 |
+| Waiting list: extra info 2 under the name when extra info 1 is empty, the year on days of an earlier year, its own message when nobody is waiting, and what the add dialog does with nothing typed, with two people adding at once and with a failed save | PRD 02 D2-54; design-system DS-40; TDR-018; T-011 |
 
 ## Documentation
 

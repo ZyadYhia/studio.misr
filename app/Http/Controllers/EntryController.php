@@ -30,7 +30,8 @@ class EntryController extends Controller
         return Inertia::render('entries/create', [
             'canAddPhotoNumbers' => $canAddPhotoNumbers,
             // Reloaded on their own by live updates (TDR-018): the prefixes
-            // on `.prefixes.changed`, today's numbers on `.entry.created`.
+            // on `.prefixes.changed`, today's numbers on `.entry.created`
+            // and `.photo_number.added`.
             'prefixes' => fn () => $canAddPhotoNumbers ? $this->prefixes->list() : [],
             'photoNumbersToday' => fn () => $canAddPhotoNumbers ? $this->photoNumbers->usedToday() : [],
         ]);

@@ -5,12 +5,14 @@ use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\KeepTabletOnCustomerForm;
 use App\Http\Middleware\LogOutDisabledAccounts;
 use App\Http\Middleware\SetLocale;
+use App\Http\Middleware\StartSession;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession as BaseStartSession;
 use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -28,6 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // form's `password` is read (TDR-009).
         $middleware->trimStrings(except: ['secret', 'secret_confirmation']);
 
+        // A live reload only reads the session (TDR-018).
+        $middleware->web(replace: [BaseStartSession::class => StartSession::class]);
         $middleware->web(append: [
             LogOutDisabledAccounts::class,
             ExpireIdleSessions::class,

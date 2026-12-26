@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { FlashToast } from '@/types/ui';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -8,6 +9,12 @@ declare module 'react' {
 
 declare module '@inertiajs/core' {
     export interface InertiaConfig {
+        /** One-time data sent with the next page (Inertia::flash). */
+        flashDataType: {
+            toast?: FlashToast;
+            /** The entry's latest numbers, when a save didn't fit (D2-54). */
+            waitingEntry?: App.DataTransferObjects.Output.WaitingEntryData;
+        };
         sharedPageProps: {
             name: string;
             auth: Auth;
