@@ -54,6 +54,7 @@ One new migration (schema.md); the migrations of T-003 are not edited:
 - The user asked on 2026-12-25 for new tasks where the tasks behind a changed spec are already Done.
 - The rules come from the answers of 2026-12-25 recorded in PRD 02 D2-53; the columns are recorded in schema.md.
 - Technical decision while planning (2026-12-25): the migration stops instead of guessing when `print_events` has rows.
+- Technical decision in review (2026-12-27): each direction of the migration runs in one transaction. Laravel doesn't wrap SQLite migrations in one, so a failure halfway left the tables half changed and the next run stopped on a duplicate column. Now nothing is changed and it can be run again — tested.
 
 ## Open questions (answer before starting)
 

@@ -4,29 +4,23 @@ use App\Models\Entry;
 use App\Models\PhotoNumber;
 use App\Models\PrintEvent;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 
 /*
  * The print status moves from the entry to each of its photos (T-036, PRD 02 D2-53).
  */
 
-function printStatusMigration(): Migration
-{
-    $migration = require database_path('migrations/2026_12_26_100000_move_print_status_to_photo_numbers.php');
-    assert($migration instanceof Migration);
-
-    return $migration;
-}
-
 /**
  * Runs the migration's `up` or `down` on the test database.
  */
 function runPrintStatusMigration(string $direction): void
 {
-    $migration = printStatusMigration();
-    assert(method_exists($migration, $direction));
+    $migration = require database_path('migrations/2026_12_26_100000_move_print_status_to_photo_numbers.php');
+    assert($migration instanceof Migration && method_exists($migration, $direction));
 
     $migration->{$direction}();
 }
@@ -42,7 +36,7 @@ function printStatuses(string $table): array
 }
 
 /**
- * The columns and foreign keys of the three tables the migration changes.
+ * The columns, foreign keys and indexes of the three tables the migration changes.
  *
  * @return array<string, mixed>
  */
@@ -124,6 +118,33 @@ it('keeps the tables, the rows and the status when it goes down and up again', f
         ->and(DB::table('entries')->orderBy('id')->get()->toArray())->toEqual($entries)
         ->and(DB::table('photo_numbers')->orderBy('id')->get()->toArray())->toEqual($photoNumbers);
 });
+
+it('changes nothing when it fails halfway, and can be run again', function (string $direction) {
+    $photoNumber = PhotoNumber::factory()->printed()->create();
+
+    if ($direction === 'up') {
+        runPrintStatusMigration('down');
+    }
+
+    $statusTable = $direction === 'up' ? 'entries' : 'photo_numbers';
+    $statuses = printStatuses($statusTable);
+    $tables = printStatusTables();
+    DB::listen(function (QueryExecuted $query): void {
+        if (str_contains($query->sql, 'drop table "print_events"')) {
+            throw new RuntimeException('Failed halfway.');
+        }
+    });
+
+    expect(fn () => runPrintStatusMigration($direction))->toThrow(RuntimeException::class, 'Failed halfway.')
+        ->and(printStatusTables())->toEqual($tables)
+        ->and(printStatuses($statusTable))->toBe($statuses);
+
+    Event::forget(QueryExecuted::class);
+    runPrintStatusMigration($direction);
+
+    expect(printStatuses($direction === 'up' ? 'photo_numbers' : 'entries'))
+        ->toBe([($direction === 'up' ? $photoNumber->id : $photoNumber->entry_id) => 'printed']);
+})->with(['up', 'down']);
 
 it('stops going up, with nothing changed, when there are print events', function () {
     $photoNumber = PhotoNumber::factory()->printed()->create();
