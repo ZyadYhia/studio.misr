@@ -152,7 +152,6 @@ describe('saving', function () {
             ->and($entry->extra_1)->toBe('الصف الثالث الثانوي')
             ->and($entry->extra_2)->toBeNull()
             ->and($entry->photos_expected)->toBe(1)
-            ->and($entry->print_status)->toBe(PrintStatus::NotPrinted)
             ->and($entry->version)->toBe(1)
             ->and($entry->created_by)->toBe($user->id)
             ->and(PhotoNumber::query()->count())->toBe(0);
@@ -363,9 +362,9 @@ describe('photo numbers on the staff form', function () {
         $numbers = PhotoNumber::query()->orderBy('id')->get();
 
         expect($entry->photos_expected)->toBe(3)
-            ->and($numbers->map->only(['entry_id', 'prefix', 'number', 'full_number', 'assigned_by'])->all())->toBe([
-                ['entry_id' => $entry->id, 'prefix' => 'IMG_', 'number' => '0045', 'full_number' => 'IMG_0045', 'assigned_by' => $staff->id],
-                ['entry_id' => $entry->id, 'prefix' => 'DSC_', 'number' => '45', 'full_number' => 'DSC_45', 'assigned_by' => $staff->id],
+            ->and($numbers->map->only(['entry_id', 'prefix', 'number', 'full_number', 'assigned_by', 'print_status'])->all())->toBe([
+                ['entry_id' => $entry->id, 'prefix' => 'IMG_', 'number' => '0045', 'full_number' => 'IMG_0045', 'assigned_by' => $staff->id, 'print_status' => PrintStatus::NotPrinted],
+                ['entry_id' => $entry->id, 'prefix' => 'DSC_', 'number' => '45', 'full_number' => 'DSC_45', 'assigned_by' => $staff->id, 'print_status' => PrintStatus::NotPrinted],
             ]);
     });
 

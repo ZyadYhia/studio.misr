@@ -35,7 +35,7 @@ interface EntryRepositoryContract
     public function countMissingPhotoNumbers(): int;
 
     /**
-     * A new entry: not printed, version 1 (schema.md defaults).
+     * A new entry: no photo numbers yet, version 1 (schema.md default).
      */
     public function create(
         string $name,

@@ -83,15 +83,17 @@ it('links users and entries to the activity log', function () {
         ->and($entry->activities->modelKeys())->toBe([$activity->id]);
 });
 
-it('links entries to their photo numbers and print events', function () {
+it('links entries to their photo numbers, and photo numbers to their print events', function () {
     $entry = Entry::factory()->create(['photos_expected' => 2]);
     $photoNumbers = PhotoNumber::factory()->count(2)->for($entry)->create();
-    $event = PrintEvent::factory()->for($entry)->create();
+    $events = $photoNumbers->map(fn (PhotoNumber $photoNumber) => PrintEvent::factory()->for($photoNumber)->create());
+    PrintEvent::factory()->create();
 
     expect($entry->photoNumbers->modelKeys())->toEqualCanonicalizing($photoNumbers->modelKeys())
-        ->and($entry->printEvents->modelKeys())->toBe([$event->id])
+        ->and($entry->printEvents->modelKeys())->toEqualCanonicalizing($events->pluck('id')->all())
+        ->and($photoNumbers->first()?->printEvents->modelKeys())->toBe([$events->first()?->id])
         ->and($photoNumbers->first()?->entry?->is($entry))->toBeTrue()
-        ->and($event->entry?->is($entry))->toBeTrue();
+        ->and($events->first()?->photoNumber?->is($photoNumbers->first()))->toBeTrue();
 });
 
 /*
@@ -112,18 +114,21 @@ it('refuses to delete a user who is referenced', function (string $by) {
         ->and(User::query()->find($user->id))->not->toBeNull();
 })->with(['entry', 'photo number', 'print event']);
 
-it('refuses to delete an entry that is referenced', function (string $by) {
+it('refuses to delete an entry that has photo numbers', function () {
     $entry = Entry::factory()->create();
-
-    match ($by) {
-        'photo number' => PhotoNumber::factory()->for($entry)->create(),
-        'print event' => PrintEvent::factory()->for($entry)->create(),
-        default => throw new LogicException("Unknown reference [{$by}]."),
-    };
+    PhotoNumber::factory()->for($entry)->create();
 
     expect(fn () => $entry->delete())->toThrow(QueryException::class)
         ->and(Entry::query()->find($entry->id))->not->toBeNull();
-})->with(['photo number', 'print event']);
+});
+
+it('refuses to delete a photo number that has print events', function () {
+    $photoNumber = PhotoNumber::factory()->create();
+    PrintEvent::factory()->for($photoNumber)->create();
+
+    expect(fn () => $photoNumber->delete())->toThrow(QueryException::class)
+        ->and(PhotoNumber::query()->find($photoNumber->id))->not->toBeNull();
+});
 
 /*
  * Defaults and casts.
@@ -132,6 +137,13 @@ it('refuses to delete an entry that is referenced', function (string $by) {
 it('applies the column defaults', function () {
     $user = User::query()->create(['name' => 'أحمد', 'username' => 'ahmed'])->refresh();
     $entry = Entry::query()->create(['name' => 'محمد', 'created_by' => $user->id])->refresh();
+    $photoNumber = PhotoNumber::query()->create([
+        'entry_id' => $entry->id,
+        'prefix' => 'IMG_',
+        'number' => '0045',
+        'full_number' => 'IMG_0045',
+        'assigned_by' => $user->id,
+    ]);
     $prefix = PhotoNumberPrefix::query()->create(['value' => 'IMG_'])->refresh();
 
     expect($user->locale)->toBe(Locale::Arabic)
@@ -140,8 +152,9 @@ it('applies the column defaults', function () {
         ->and($user->failed_login_attempts)->toBe(0)
         ->and($user->locked_until)->toBeNull()
         ->and($entry->photos_expected)->toBe(1)
-        ->and($entry->print_status)->toBe(PrintStatus::NotPrinted)
         ->and($entry->version)->toBe(1)
+        ->and($photoNumber->print_status)->toBe(PrintStatus::NotPrinted)
+        ->and($photoNumber->refresh()->print_status)->toBe(PrintStatus::NotPrinted)
         ->and($prefix->is_default)->toBeFalse();
 });
 
@@ -153,14 +166,16 @@ it('stores the PIN and password hashed', function () {
         ->and(Hash::check('secret-password', $user->password ?? ''))->toBeTrue();
 });
 
-it('casts print actions and system status values', function () {
+it('casts print statuses, print actions and system status values', function () {
+    $photoNumber = PhotoNumber::factory()->printed()->create()->refresh();
     $event = PrintEvent::factory()->unprinted()->create()->refresh();
     $status = SystemStatus::factory()->create([
         'key' => 'last_backup',
         'value' => ['status' => 'failed', 'pending_upload' => true],
     ])->refresh();
 
-    expect($event->action)->toBe(PrintAction::Unprinted)
+    expect($photoNumber->print_status)->toBe(PrintStatus::Printed)
+        ->and($event->action)->toBe(PrintAction::Unprinted)
         ->and($event->created_at)->not->toBeNull()
         ->and($status->value)->toBe(['status' => 'failed', 'pending_upload' => true]);
 });

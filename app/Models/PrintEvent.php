@@ -11,16 +11,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
- * One "printed" / "not printed" action, read by the owner report
+ * One "printed" / "not printed" action on a photo, read by the owner report
  * (schema.md `print_events`, PRD 02 D2-34).
  *
  * @property int $id
- * @property int $entry_id
+ * @property int $photo_number_id
  * @property int $user_id
  * @property PrintAction $action
  * @property CarbonImmutable|null $created_at
  */
-#[Fillable(['entry_id', 'user_id', 'action'])]
+#[Fillable(['photo_number_id', 'user_id', 'action'])]
 class PrintEvent extends Model
 {
     /** @use HasFactory<PrintEventFactory> */
@@ -32,15 +32,15 @@ class PrintEvent extends Model
     public const UPDATED_AT = null;
 
     /**
-     * @return BelongsTo<Entry, $this>
+     * @return BelongsTo<PhotoNumber, $this>
      */
-    public function entry(): BelongsTo
+    public function photoNumber(): BelongsTo
     {
-        return $this->belongsTo(Entry::class);
+        return $this->belongsTo(PhotoNumber::class);
     }
 
     /**
-     * The user who marked the entry.
+     * The user who marked the photo.
      *
      * @return BelongsTo<User, $this>
      */

@@ -14,16 +14,17 @@ it('builds every project table with exactly the columns in schema.md', function 
         'failed_login_attempts', 'locked_until', 'created_at', 'updated_at',
     ]],
     'entries' => ['entries', [
-        'id', 'mobile', 'name', 'extra_1', 'extra_2', 'photos_expected', 'print_status',
+        'id', 'mobile', 'name', 'extra_1', 'extra_2', 'photos_expected',
         'created_by', 'version', 'created_at', 'updated_at',
     ]],
     'photo_numbers' => ['photo_numbers', [
-        'id', 'entry_id', 'prefix', 'number', 'full_number', 'assigned_by', 'created_at', 'updated_at',
+        'id', 'entry_id', 'prefix', 'number', 'full_number', 'assigned_by', 'print_status',
+        'created_at', 'updated_at',
     ]],
     'photo_number_prefixes' => ['photo_number_prefixes', [
         'id', 'value', 'is_default', 'created_at', 'updated_at',
     ]],
-    'print_events' => ['print_events', ['id', 'entry_id', 'user_id', 'action', 'created_at']],
+    'print_events' => ['print_events', ['id', 'photo_number_id', 'user_id', 'action', 'created_at']],
     'system_status' => ['system_status', ['id', 'key', 'value', 'updated_at']],
 ]);
 
@@ -57,7 +58,7 @@ it('makes every project foreign key RESTRICT on delete', function (string $table
     'entries.created_by' => ['entries', 'created_by', 'users'],
     'photo_numbers.entry_id' => ['photo_numbers', 'entry_id', 'entries'],
     'photo_numbers.assigned_by' => ['photo_numbers', 'assigned_by', 'users'],
-    'print_events.entry_id' => ['print_events', 'entry_id', 'entries'],
+    'print_events.photo_number_id' => ['print_events', 'photo_number_id', 'photo_numbers'],
     'print_events.user_id' => ['print_events', 'user_id', 'users'],
     'sessions.user_id' => ['sessions', 'user_id', 'users'],
 ]);

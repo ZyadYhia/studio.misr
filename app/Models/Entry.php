@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Enums\PrintStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\EntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Spatie\Activitylog\Models\Activity;
 
@@ -22,13 +22,12 @@ use Spatie\Activitylog\Models\Activity;
  * @property string|null $extra_1
  * @property string|null $extra_2
  * @property int $photos_expected
- * @property PrintStatus $print_status
  * @property int $created_by
  * @property int $version
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['mobile', 'name', 'extra_1', 'extra_2', 'photos_expected', 'print_status', 'created_by'])]
+#[Fillable(['mobile', 'name', 'extra_1', 'extra_2', 'photos_expected', 'created_by'])]
 class Entry extends Model
 {
     /** @use HasFactory<EntryFactory> */
@@ -41,7 +40,6 @@ class Entry extends Model
      */
     protected $attributes = [
         'photos_expected' => 1,
-        'print_status' => 'not_printed',
         'version' => 1,
     ];
 
@@ -64,11 +62,13 @@ class Entry extends Model
     }
 
     /**
-     * @return HasMany<PrintEvent, $this>
+     * The print events of all the entry's photos.
+     *
+     * @return HasManyThrough<PrintEvent, PhotoNumber, $this>
      */
-    public function printEvents(): HasMany
+    public function printEvents(): HasManyThrough
     {
-        return $this->hasMany(PrintEvent::class);
+        return $this->hasManyThrough(PrintEvent::class, PhotoNumber::class);
     }
 
     /**
@@ -90,7 +90,6 @@ class Entry extends Model
     {
         return [
             'photos_expected' => 'integer',
-            'print_status' => PrintStatus::class,
             'version' => 'integer',
         ];
     }
