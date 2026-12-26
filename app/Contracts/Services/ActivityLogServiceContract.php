@@ -12,4 +12,12 @@ use App\DataTransferObjects\Input\ActivityData;
 interface ActivityLogServiceContract
 {
     public function record(ActivityData $activity): void;
+
+    /**
+     * Records several rows of one action, in the order given, with one live
+     * event for all of them (TDR-018, T-037). An empty list does nothing.
+     *
+     * @param  list<ActivityData>  $activities
+     */
+    public function recordMany(array $activities): void;
 }
