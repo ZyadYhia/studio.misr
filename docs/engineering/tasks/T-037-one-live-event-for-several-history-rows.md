@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Feature |
 | Depends on | T-004, T-007, T-016 |
 | Related | T-025 (first user: printing several entries or photos at once), T-012 (the buttons for the whole list) |
@@ -46,13 +46,17 @@ None.
 - One event for the whole change: decided while planning T-025 on 2026-12-25; recorded in TDR-018.
 - The user asked on 2026-12-25 for new tasks where the tasks behind a changed spec are already Done.
 
+**Decided while building (2026-12-26, with the user):**
+- The new method of `ActivityLogServiceContract` (step 2) is **`recordMany`**. Recorded in TDR-018.
+- The branch starts from `main`, not from T-036 (PR #39, still open), because T-037 doesn't need T-036's code.
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] Recording several rows sends one `activity.recorded` with all their IDs, after commit — tested.
-- [ ] Recording one row works as before — tested.
-- [ ] An empty list or a rollback sends nothing — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Recording several rows sends one `activity.recorded` with all their IDs, after commit — tested. *Proof:* tests/Feature/ActivityLog/ActivityLogServiceTest.php (one event with all the IDs only after the commit; one row each, in order, with its own subject and values; the rows stay when the event can't be sent).
+- [x] Recording one row works as before — tested. *Proof:* tests/Feature/ActivityLog/ActivityLogServiceTest.php (one event with one ID, and the earlier `record()` tests unchanged); tests/Feature/ActivityLog/ActivityHistoryTest.php (live updates, unchanged).
+- [x] An empty list or a rollback sends nothing — tested. *Proof:* tests/Feature/ActivityLog/ActivityLogServiceTest.php (nothing written or sent for an empty list; no row and no event on a rollback).
+- [x] Definition of Done (tasks/README.md) met.

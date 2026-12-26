@@ -10,12 +10,14 @@ use App\Models\User;
 use App\Services\Concerns\RunsInTransactions;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Http\Request;
+use Spatie\Activitylog\Models\Activity;
 
 /**
  * Records who did what, with their role, account, device (IP and user agent)
  * and the old / new values (TDR-011). The time is the row's `created_at` (UTC).
- * Once the row is committed, open history screens are told to reload
- * (TDR-018 `history` channel, T-016).
+ * Once the rows are committed, open history screens are told to reload, with
+ * one event however many rows were written (TDR-018 `history` channel, T-016,
+ * T-037).
  */
 class ActivityLogService implements ActivityLogServiceContract
 {
@@ -29,9 +31,30 @@ class ActivityLogService implements ActivityLogServiceContract
 
     public function record(ActivityData $activity): void
     {
+        $row = $this->write($activity);
+
+        $this->broadcastAfterCommit(new ActivityRecorded([$row->id]));
+    }
+
+    public function recordMany(array $activities): void
+    {
+        if ($activities === []) {
+            return;
+        }
+
+        $ids = $this->transaction(fn (): array => array_map(
+            fn (ActivityData $activity): int => $this->write($activity)->id,
+            $activities,
+        ));
+
+        $this->broadcastAfterCommit(new ActivityRecorded($ids));
+    }
+
+    private function write(ActivityData $activity): Activity
+    {
         $causer = $activity->causer ?? $this->currentUser();
 
-        $row = $this->activities->create(
+        return $this->activities->create(
             action: $activity->action,
             causer: $causer,
             subject: $activity->subject,
@@ -44,8 +67,6 @@ class ActivityLogService implements ActivityLogServiceContract
             old: $activity->old,
             new: $activity->new,
         );
-
-        $this->broadcastAfterCommit(new ActivityRecorded($row->id));
     }
 
     private function currentUser(): ?User
