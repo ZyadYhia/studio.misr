@@ -9,7 +9,7 @@
 | Who | "عميل" (saves the entry); staff, studio owner, super admin |
 | Starts when | A customer saved an entry without a photo number. |
 | Ends when | The entry has all its photo numbers and is in today's «جاهز للطباعة». |
-| References | PRD 02 D2-1 – D2-3, D2-12 – D2-16, D2-19, D2-22 – D2-24, D2-26, D2-39, D2-41, D2-45, D2-49, D2-50; PRD 03 D3-24, D3-41; TDR-018; design-system.md DS-24, DS-30 |
+| References | PRD 02 D2-1 – D2-3, D2-12 – D2-16, D2-19, D2-22 – D2-24, D2-26, D2-39, D2-41, D2-45, D2-49, D2-50, D2-57; PRD 03 D3-24, D3-41; TDR-018; design-system.md DS-24, DS-30 |
 
 ## Goal
 
@@ -47,7 +47,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 |---|---|---|---|
 | AC-1 | A new entry appears on open waiting lists without a reload | TDR-018 | TC-01, TC-11 |
 | AC-2 | The list holds every entry missing a photo number, from all days, newest first | PRD 02 D2-12, D2-13 | TC-04, TC-07 |
-| AC-3 | Staff can tell customers apart by name, time and last 4 mobile digits, and find them by name or mobile | PRD 02 D2-2, D2-12 | TC-01, TC-05, TC-06 |
+| AC-3 | Staff can tell customers apart by name, time and last 4 mobile digits, and find them by name or mobile | PRD 02 D2-2, D2-12, D2-57 | TC-01, TC-05, TC-06, TC-14 |
 | AC-4 | The number is saved exactly as typed with the chosen prefix | PRD 02 D2-16, D2-22, D2-23 | TC-02, TC-09, TC-13 |
 | AC-5 | An entry leaves the list only when all its numbers are added, and is then in the ready list of that day | PRD 02 D2-15, D2-41 | TC-02, TC-03, TC-04, TC-10, TC-11 |
 | AC-6 | A number used today warns and never blocks | PRD 02 D2-3 | TC-08 |
@@ -70,6 +70,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-11 | Two staff, same entry | Two staff lists open | 1. On A add the number | On B the entry leaves the list without a reload | TDR-018 | Two browsers |
 | TC-12 | Access | "عميل" | 1. Type `/entries/waiting` | Back to the customer form | PRD 03 D3-8 | Browser |
 | TC-13 | History | Owner | 1. Open «سجل النشاط» after TC-02 | A «إضافة رقم صورة» row with who, when and the full number | PRD 03 D3-24, D3-51 | Browser |
+| TC-14 | Name without its hamza (built by T-013) | A waiting entry named «أحمد» | 1. Search «احمد» | It is found | PRD 02 D2-57 | Browser |
 
 ## Design states
 

@@ -5,7 +5,7 @@
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
 | Engine | SQLite (TDR-006): WAL, busy timeout, foreign keys on, auto-increment integer IDs on every table |
 | Time | All timestamps stored in **UTC**; shown and calculated in Egypt time (`Africa/Cairo`), see architecture.md |
-| Last updated | 2026-12-28 (when `entries.version` goes up, T-025); 2026-12-26 (ERD images regenerated, T-036); 2026-12-25 (print status per photo: `photo_numbers.print_status`, `print_events.photo_number_id`, T-036); 2026-12-24 (`copy_made` after an upload-only run, T-026); 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
+| Last updated | 2026-12-29 (what the photo number search reads, T-013); 2026-12-28 (when `entries.version` goes up, T-025); 2026-12-26 (ERD images regenerated, T-036); 2026-12-25 (print status per photo: `photo_numbers.print_status`, `print_events.photo_number_id`, T-036); 2026-12-24 (`copy_made` after an upload-only run, T-026); 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
 
 ## 1. Tables at a glance
 
@@ -73,7 +73,7 @@ No `deleted_at`: entries are never deleted (PRD 00 D12).
 | `print_status` | string `not_printed` / `printed`, default `not_printed` | Each photo's own print status (PRD 02 D2-9, D2-53). Correcting the number doesn't change it. Added 2026-12-25, T-036 |
 | `created_at`, `updated_at` | timestamps | `created_at` drives the 10-minute correction window |
 
-Indexes: `entry_id`; `number` (search). Note: a "contains" search (`LIKE '%45%'`) cannot use a normal index; fine at studio scale.
+Indexes: `entry_id`; `number` (search). A search that isn't digits only reads `full_number` (added 2026-12-29, T-013, PRD 02 D2-57 b). Note: a "contains" search (`LIKE '%45%'`) cannot use a normal index; fine at studio scale.
 
 ### `photo_number_prefixes`
 
