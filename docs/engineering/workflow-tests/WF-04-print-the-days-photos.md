@@ -9,7 +9,7 @@
 | Who | staff, studio owner, super admin |
 | Starts when | Entries with all their photo numbers are in «جاهز للطباعة». |
 | Ends when | Everything printed is marked, every printing is counted, and the list shows only what is left. |
-| References | PRD 02 D2-9, D2-15, D2-18, D2-31 – D2-34, D2-37, D2-41, D2-42, D2-45, D2-51 – D2-53; PRD 03 D3-24; TDR-018; design-system.md DS-24, DS-38, DS-39 |
+| References | PRD 02 D2-9, D2-15, D2-18, D2-31 – D2-34, D2-37, D2-41, D2-42, D2-45, D2-51 – D2-53, D2-55; PRD 03 D3-24; TDR-018; design-system.md DS-24, DS-38, DS-39 |
 
 ## Goal
 
@@ -52,10 +52,11 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | AC-2 | A row marked here stays until a refresh or a day change; one marked elsewhere leaves at once | PRD 02 D2-52 | TC-01, TC-02, TC-03, TC-06, TC-16, TC-17 |
 | AC-3 | «تمت طباعة الكل» marks every photo not printed yet of every entry of the chosen day, only after confirming and with no photo dialog | PRD 02 D2-51 | TC-09, TC-10, TC-13 |
 | AC-4 | «رجوع الكل» sets back only the photos marked on this screen, in the rows shown as printed, only after confirming | PRD 02 D2-51 | TC-11, TC-12, TC-13 |
-| AC-5 | An entry changed by someone else is skipped in a whole-list change and refused in a single one, never overwritten | PRD 02 D2-37, D2-51 | TC-14, TC-15 |
+| AC-5 | An entry changed by someone else is skipped in a whole-list change and refused in a single one, never overwritten | PRD 02 D2-37, D2-51, D2-55 | TC-14, TC-15 |
 | AC-6 | A printed entry can always be set back, also from search | PRD 02 D2-32, D2-42 | TC-01, TC-04, TC-07 |
 | AC-7 | Every change is in the activity history | PRD 03 D3-24 | TC-20 |
 | AC-8 | Each photo has its own status: several photos open the dialog with every photo ticked, and the entry is printed only when all its photos are | PRD 02 D2-53 | TC-05, TC-06, TC-07, TC-08, TC-13 |
+| AC-9 | A change that fails to save changes nothing and says so, keeping the ticks in the dialog | PRD 02 D2-55 | TC-22 |
 
 ## Test cases
 
@@ -75,13 +76,14 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-12 | Set all back covers shown rows only | Two entries marked, page refreshed, a third marked | 1. «رجوع الكل لـ «لم تُطبع»»<br>2. Confirm | The dialog says one customer; only the third is set back | PRD 02 D2-51 | Browser |
 | TC-13 | Mark all with several photos | A ready one-photo entry and a 3-photo entry with 1 photo printed and the page refreshed | 1. «تمت طباعة الكل»<br>2. Confirm<br>3. «رجوع الكل لـ «لم تُطبع»»<br>4. Confirm | No photo dialog opens and both are printed; after setting back, the 3-photo entry shows «طُبع 1 من 3»: the photo printed earlier stays printed | PRD 02 D2-51, D2-53 | Browser |
 | TC-14 | Someone else changes one entry | Two staff screens; B cut off from live updates | 1. On A mark one entry<br>2. On B «تمت طباعة الكل»<br>3. Confirm | The others are marked; the message says how many were changed and that 1 was skipped; the entry keeps A's change, counted once | PRD 02 D2-37, D2-51 | Two browsers |
-| TC-15 | Single change on old data | Two staff screens; B cut off from live updates | 1. On A mark an entry<br>2. On B mark the same one | B's change is refused with the "changed by someone else" warning and the latest data shows | PRD 02 D2-37; T-025 AC 3 | Two browsers |
+| TC-15 | Single change on old data | Two staff screens; B cut off from live updates | 1. On A mark an entry<br>2. On B mark the same one | B's change is refused: the toast «حد تاني غيّر بيانات العميل ده. الشاشة اتحدثت بآخر نسخة.» shows with the latest data; with several photos the dialog closes | PRD 02 D2-37, D2-55; T-025 AC 3 | Two browsers |
 | TC-16 | Printed on another device | Two staff screens with live updates | 1. On A mark an entry | On B it leaves the list at once | PRD 02 D2-52; TDR-018 | Two browsers |
 | TC-17 | Live update keeps my printed rows | Two staff screens | 1. On A mark a row<br>2. On B make another entry ready | On A the new entry appears and the printed row stays | PRD 02 D2-52; T-012 step 6 | Two browsers |
 | TC-18 | Days and sort | Entries ready today and yesterday | 1. Choose yesterday<br>2. «الأحدث أولاً»<br>3. Back to today<br>4. Open the screen again | Each day shows its own entries; the order is kept between days; opening again starts today, oldest first | PRD 02 D2-18, D2-45 | Browser |
 | TC-19 | Empty day | A day with nothing ready | 1. Choose it | «مفيش حاجة جاهزة للطباعة في اليوم ده.» and its hint | PRD 02 D2-52; DS-38 | Browser |
 | TC-20 | History | Owner, after the cases above | 1. Open «سجل النشاط» | One row per entry changed, «تمت الطباعة» or set back, with who, when and the photo numbers changed | PRD 02 D2-51; PRD 03 D3-24, D3-51; T-025 step 16 | Browser |
 | TC-21 | Access | "عميل" | 1. Type `/entries/ready` | Back to the customer form | PRD 03 D3-8 | Browser |
+| TC-22 | The save fails | Staff, a ready one-photo entry and a 3-photo entry; server requests blocked | 1. «تمت الطباعة» on the one-photo row<br>2. Open the dialog of the other, untick a photo, «حفظ» | A toast says «البيانات متحفظتش، حاول تاني» and the row stays «لم تُطبع»; the dialog stays open with the same ticks and the same text in red | PRD 02 D2-55; DS-39 | Browser |
 
 ## Design states
 

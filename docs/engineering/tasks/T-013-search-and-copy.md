@@ -6,7 +6,7 @@
 | Type | Feature |
 | Depends on | T-011, T-025 |
 | Related | T-012 (ready list), T-014 (editing from a result) |
-| References | PRD 00 D7, D14; PRD 02 D2-5 – D2-8, D2-11, D2-17, D2-20, D2-21, D2-25, D2-27 – D2-31, D2-45 – D2-47, D2-53; PRD 03 permission table ("Search and copy", "See customer mobile"); architecture.md §4 "Search & copy", §5 (time); design-system.md DS-24, DS-39; schema.md `entries`, `photo_numbers` (index on `number`); TDR-013, TDR-018 |
+| References | PRD 00 D7, D14; PRD 02 D2-5 – D2-8, D2-11, D2-17, D2-20, D2-21, D2-25, D2-27 – D2-31, D2-42, D2-45 – D2-47, D2-53, D2-55; PRD 03 permission table ("Search and copy", "See customer mobile"); architecture.md §4 "Search & copy", §5 (time); design-system.md DS-24, DS-39; schema.md `entries`, `photo_numbers` (index on `number`); TDR-013, TDR-018 |
 | Design | [Search & copy](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Search) — screen designs canvas, added 2026-12-17. **Every state:** [T-013 · البحث والنسخ](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T013) — screens by task (each state, dark, English, phone width). **In the workflow:** [البحث والتعديل](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Search) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
 ## WHAT — the problem
@@ -49,7 +49,7 @@ None. Reads `entries` and `photo_numbers` (index on `number`) (schema.md).
 6. **No results** (D2-29): a message only, no create-entry button.
 7. **Result content** (D2-7, D2-8, D2-30): photo number(s), date, name, extra info 1, extra info 2, mobile, print status badge. Who entered the data is **not** shown.
 8. **Copy** (D2-7, D2-31): one copy button each for name, extra info 1 and extra info 2; **no "copy all"**. Copying puts that field's text on the clipboard and changes **nothing** in the entry (no status change, no write). A short confirmation shows the field was copied.
-9. **Print status from a result:** uses the same action, rules and service as T-025; the control is offered only on entries with all their photo numbers (PRD 02 D2-42). **Added (2026-12-25, D2-53, DS-39):** a result with several photos opens T-025's photo dialog, and shows «طُبع 1 من 3» next to its badge when only some are printed.
+9. **Print status from a result:** uses the same action, rules and service as T-025; ~~the control is offered only on entries with all their photo numbers (PRD 02 D2-42).~~ **Changed (2026-12-28, D2-42, T-025):** marking printed is offered only on entries with all their photo numbers; an entry still missing one offers only «رجوع لـ «لم تُطبع»», and only when it has a printed photo. **Added (2026-12-25, D2-53, DS-39):** a result with several photos opens T-025's photo dialog, and shows «طُبع 1 من 3» next to its badge when only some are printed.
 10. **Layers:** Form Request (filters + permission) → controller → `EntrySearchService` (contract) → `EntryRepository` query; results returned as output DTOs.
 11. **Live updates** (TDR-018): open results refresh when an entry in them changes (photo number added, status changed, edited).
 12. Tests: Pest for contains matching across prefixes, each filter alone and combined, date-only search, range search, each quick pick ("آخر 24 ساعة" = today + yesterday, "آخر 7 أيام" = today + the 7 days before), "عرض الأقدم" hidden while a date is chosen, Cairo-day "today" boundaries, "show older", newest-first default and oldest-first when chosen, print-status filter, no-results response, "عميل" refused, copy causing no write; Vitest for the copy buttons and the search form; Playwright for: search "45" → result → copy name → paste matches → status unchanged.
@@ -75,6 +75,7 @@ None. Answered on 2026-12-16 (see above).
 - [ ] Photo number search matches "contains" and ignores prefixes — tested.
 - [ ] Name, mobile, date (alone or combined) and print-status filters work — tested.
 - [ ] A result with several photos is marked and set back through the photo dialog; a partly printed one is under "not printed" with the number printed (D2-53) — tested.
+- [ ] A result still missing a photo number offers only setting back its printed photos, and no control when none is printed (D2-42) — tested.
 - [ ] Today first, "عرض الأقدم" loads older, newest to oldest by default, each result dated — tested.
 - [ ] Date range and the quick picks (today, yesterday, last 24 hours = today + yesterday, last 7 days = today + the 7 days before) work alone and combined; "عرض الأقدم" hidden while a date is chosen — tested.
 - [ ] Sort dropdown switches newest / oldest first by entry time, kept while filtering — tested.
@@ -84,6 +85,7 @@ None. Answered on 2026-12-16 (see above).
 
 ## Change log
 
+- **2026-12-28** — The print control on a result still missing a photo number (step 9). Decided with the user while grooming T-025. Specs: PRD 02 D2-42, D2-55.
 - **2026-12-25** — Print status per photo in the results and the filter (steps 4, 9); the history link is «السجل». Decided with the user. Specs: PRD 02 D2-11, D2-53; PRD 03 D3-36.
 - **2026-12-16** — Date filter extended to a range (from – to) and quick picks: today, yesterday, last 24 hours (= today + yesterday), last 7 days (step 3). Added the sort dropdown, newest first by default, by `entries.created_at` (step 5). Open questions 1 and 2 added. Specs: PRD 02 D2-20, D2-28, D2-45, D2-46; design-system.md DS-24.
 - **2026-12-16** — Open questions answered: "آخر 7 أيام" = today and the 7 days before it (step 3); "عرض الأقدم" disappears while a date is chosen (step 5). Specs: PRD 02 D2-27, D2-46, D2-47.

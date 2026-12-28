@@ -50,7 +50,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | AC-2 | Staff correct only a photo number they added, within 10 minutes of adding it | PRD 02 D2-4; PRD 03 D3-5 | TC-04, TC-05, TC-06 |
 | AC-3 | Owner and super admin edit everything at any time | PRD 02 D2-35 | TC-07, TC-12 |
 | AC-4 | Saving goes through the same rules, banner and confirmation as a new entry | PRD 01 D1-36 | TC-01, TC-08 |
-| AC-5 | When two people edit the same entry, the second save is refused and nothing is lost silently | PRD 02 D2-37 | TC-09 |
+| AC-5 | When two people edit the same entry, the second save is refused and nothing is lost silently | PRD 02 D2-37 | TC-09, TC-16 |
 | AC-6 | The number of photos never goes below the numbers added; raising it sends a complete entry back to waiting | PRD 02 D2-44 | TC-10, TC-11, TC-13 |
 | AC-7 | Every edit is in the history; no entry or photo number can be removed | PRD 02 D2-36, D2-43; PRD 03 D3-7 | TC-14, TC-15 |
 | AC-8 | The owner changes the print status of each photo on its own | PRD 02 D2-35, D2-53 | TC-11, TC-12 |
@@ -74,6 +74,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-13 | Lower the number of photos too far | Owner; an entry with 2 numbers added | 1. Try to set 1 | Refused with a clear message | PRD 02 D2-44 | Browser |
 | TC-14 | Nothing can be removed | Owner, then super admin | 1. Look for a way to delete the entry or a photo number | There is none | PRD 02 D2-43; PRD 03 D3-7 | Browser |
 | TC-15 | History | Owner, after TC-01 and TC-05 | 1. Open the entry's history | A «تعديل بيانات» row and a «تصحيح رقم صورة» row with old value, new value, who and when | PRD 02 D2-36; PRD 03 D3-51 | Browser |
+| TC-16 | A number added while editing | Owner on the edit screen of an entry missing a photo number, cut off from live updates; staff on the waiting list | 1. Staff add the number<br>2. Owner saves<br>3. Owner saves again | The first owner save is refused: «البيانات اتغيّرت» and the added number shows; saving again works | PRD 02 D2-37 | Two browsers |
 
 ## Design states
 
