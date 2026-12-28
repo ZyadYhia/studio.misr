@@ -48,7 +48,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | AC-1 | Part of a number finds every number that contains it, ignoring prefixes | PRD 02 D2-17, D2-25 | TC-01 |
 | AC-2 | Today shows first; older results, dates, name, mobile and status narrow or widen the search | PRD 02 D2-11, D2-21, D2-27, D2-28, D2-46, D2-47 | TC-04, TC-05, TC-06, TC-07, TC-08, TC-09, TC-11 |
 | AC-3 | Each field is copied exactly and copying changes nothing | PRD 02 D2-7, D2-31 | TC-02, TC-03 |
-| AC-4 | Print status can be changed from a result only when all numbers are added | PRD 02 D2-42 | TC-10, TC-11, TC-12 |
+| AC-4 | A result can be marked printed only when all its numbers are added; a printed photo can always be set back | PRD 02 D2-42 | TC-10, TC-11, TC-12, TC-16 |
 | AC-5 | Open results update live | TDR-018 | TC-13 |
 | AC-6 | "عميل" can't search; staff don't see who entered the data | PRD 02 D2-30 | TC-14, TC-15 |
 
@@ -67,10 +67,11 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-09 | Sort | Several results | 1. «الأقدم أولاً»<br>2. Change a filter<br>3. Open the screen again | Kept while filtering; opening again starts newest first | PRD 02 D2-45 | Browser |
 | TC-10 | Mark printed from a result | A complete, not-printed entry | 1. «تمت الطباعة»<br>2. Then set it back | The badge changes both ways | PRD 02 D2-9, D2-32 | Browser |
 | TC-11 | Several photos from a result | A complete, not-printed QA entry with 3 photos | 1. «تمت الطباعة»<br>2. Untick two photos<br>3. «حفظ»<br>4. Filter by «لم تُطبع»<br>5. Then by «تمت الطباعة» | The same photo dialog as the ready list; the result shows «طُبع 1 من 3» and is found under «لم تُطبع» only | PRD 02 D2-11, D2-53; DS-39 | Browser |
-| TC-12 | Incomplete entry | An entry missing a photo number | 1. Find it by name | It shows it is waiting and offers no print control | PRD 02 D2-42 | Browser |
+| TC-12 | Incomplete entry | An entry missing a photo number, none printed | 1. Find it by name | It shows it is waiting and offers no print control | PRD 02 D2-42 | Browser |
 | TC-13 | Results update live | Two staff screens on the same results | 1. On A mark an entry printed | On B its badge changes without a reload | TDR-018 | Two browsers |
 | TC-14 | What each role sees | Staff, then owner | 1. Open the same result | Both see the mobile and never who entered the data; only the owner sees the «السجل» link | PRD 02 D2-8, D2-30; PRD 03 D3-23, D3-36 | Browser |
 | TC-15 | Access | "عميل" | 1. Type `/search` | Back to the customer form | PRD 02 D2-30 | Browser |
+| TC-16 | Incomplete entry with printed photos | A QA entry with 2 printed photos, raised to 3 photos by the owner | 1. Find it by name<br>2. «رجوع لـ «لم تُطبع»»<br>3. Untick one photo<br>4. «حفظ» | Only setting back is offered; only the printed photos are ticked and no other can be; that photo is «لم تُطبع» again | PRD 02 D2-42 | Browser |
 
 ## Design states
 
@@ -91,6 +92,7 @@ Each frame on the workflow board is one check: open the built screen in the same
 | DC-11 | عرض الموبايل | T-013 · البحث والنسخ | staff | Arabic, light, phone |
 | DC-12 | البحث — تغيير الحالة من النتيجة | T-025 · حالة الطباعة | staff | Arabic, light, PC |
 | DC-13 | البحث — عميل عنده أكتر من صورة — نفس الـ modal من النتيجة | T-025 · حالة الطباعة | staff | Arabic, light, PC |
+| DC-14 | البحث — عميل ناقصه رقم صورة — «رجوع لـ لم تُطبع» بس، والمطبوع بس متعلّم عليه | T-025 · حالة الطباعة | staff | Arabic, light, PC |
 
 ## Not covered here
 

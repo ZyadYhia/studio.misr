@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-25 |
+| Last updated | 2026-12-28 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -105,6 +105,8 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Roles & permissions | `/roles` | `roles.index` | `roles.manage` | T-017 |
 | My account settings (user menu, not the sidebar; added 2026-12-23) | `/account` | `account.edit` | `own_account.profile` or `own_account.login_method` | T-024 |
 
+**Print status URLs (decided with the user on 2026-12-28, T-025):** `PUT /entries/{entry}/print-status` changes one entry and `PUT /entries/print-status` changes several at once (PRD 02 D2-51). Both need `entries.mark_printed`.
+
 Until its feature task is built, a placeholder route checks its permission with Laravel's `can:` route middleware (it has no input and no controller); the feature task moves the check into its Form Request and policy (§6). A URL that matches no page gives a 404, except for "عميل", who is sent back to the customer form. `/` sends a logged-in user to their landing page (D3-41) and a guest to the login page; the starter kit's welcome and `/dashboard` pages are removed (T-021).
 
 ## 5. Cross-cutting rules (enforced on the server, not only in the UI)
@@ -115,7 +117,7 @@ Until its feature task is built, a placeholder route checks its permission with 
 - **Every action is logged** (TDR-011).
 - **Permissions are checked on every request**, the UI only hides what the user can't do.
 - **Activity history has its own service:** `ActivityLogService` (with its contract `ActivityLogServiceContract`) is the only place that writes to the activity log (on top of spatie/laravel-activitylog, TDR-011). Other services call it through the contract after each operation, **inside the same transaction**, so the change and its log row are saved together or not at all. Actions that don't go through a business service (log in / log out, failed backup) call it from listeners on those events.
-- **Two people editing the same entry:** optimistic locking. Each entry carries a version number; a save sends the version it started from. If someone else saved in between, the save is refused, the second person sees a warning that the entry was just changed by someone else, and their screen reloads the latest data (live update, TDR-018) so they can redo their change on top of it. **Added (2026-12-25, T-025):** when several entries are changed at once (PRD 02 D2-51), each entry is checked against its own version: a stale one is skipped and reported, and the others are saved.
+- **Two people editing the same entry:** optimistic locking. Each entry carries a version number; a save sends the version it started from. If someone else saved in between, the save is refused, the second person sees a warning that the entry was just changed by someone else, and their screen reloads the latest data (live update, TDR-018) so they can redo their change on top of it. **Added (2026-12-25, T-025):** when several entries are changed at once (PRD 02 D2-51), each entry is checked against its own version: a stale one is skipped and reported, and the others are saved. **Added (2026-12-28, decided with the user, T-025):** adding photo numbers to a saved entry also adds 1 to its version, once per save however many numbers were added (PRD 02 D2-37). That save sends no version and is not refused for an old one: it has its own check, that the numbers still fit (PRD 02 D2-54 e). A new entry starts at version 1, also when it is saved with its photo numbers.
 - **Sessions:** stored in the database (Laravel's database session driver, SQLite). Session length is applied per role: staff and "عميل" never expire; super admin and owner expire after 30 minutes without use (PRD 03). **Added (2026-12-15, T-006):** the session lifetime is set very long (10 years) and an `ExpireIdleSessions` middleware logs out super admin and studio owner users after 30 minutes without a request; roles created later never expire (PRD 03 D3-44, TDR-009).
 - **Time:**
   - **Stored in UTC** in the database (`created_at`, `updated_at` and every other timestamp). Laravel's app time zone stays `UTC`.

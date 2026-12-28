@@ -5,7 +5,7 @@
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
 | Engine | SQLite (TDR-006): WAL, busy timeout, foreign keys on, auto-increment integer IDs on every table |
 | Time | All timestamps stored in **UTC**; shown and calculated in Egypt time (`Africa/Cairo`), see architecture.md |
-| Last updated | 2026-12-26 (ERD images regenerated, T-036); 2026-12-25 (print status per photo: `photo_numbers.print_status`, `print_events.photo_number_id`, T-036); 2026-12-24 (`copy_made` after an upload-only run, T-026); 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
+| Last updated | 2026-12-28 (when `entries.version` goes up, T-025); 2026-12-26 (ERD images regenerated, T-036); 2026-12-25 (print status per photo: `photo_numbers.print_status`, `print_events.photo_number_id`, T-036); 2026-12-24 (`copy_made` after an upload-only run, T-026); 2026-12-23 (`system_status.last_backup` `copy_made`, T-026); 2026-12-21 (username format, T-008; `photo_number_prefixes`: at most one default, first prefix, T-009) |
 
 ## 1. Tables at a glance
 
@@ -53,7 +53,7 @@ Role is assigned through spatie tables, not a column. The login dropdown lists e
 | `photos_expected` | integer, default 1 | Number of photos for this entry; it leaves the waiting list when this many photo numbers exist (PRD 02 D2-15) |
 | ~~`print_status`~~ | | **Removed (2026-12-25, T-036):** moved to `photo_numbers.print_status` (PRD 02 D2-53). An entry is **printed** when it has all its photo numbers (count = `photos_expected`) and every one of them is `printed`; this is worked out from the rows, never stored |
 | `created_by` | FK → `users.id` | The staff member, or the "عميل" account for tablet entries. No separate "source" column: an entry made by the "عميل" account came from the tablet. |
-| `version` | integer, default 1 | Optimistic locking: +1 on every save; a save based on an older version is refused (architecture.md) |
+| `version` | integer, default 1 | Optimistic locking: +1 on every save; a save based on an older version is refused (architecture.md). **Added (2026-12-28, T-025):** adding photo numbers to a saved entry counts as a save (+1 once per save), as does a print status change |
 | `created_at`, `updated_at` | timestamps | `created_at` drives the 10-minute staff edit window and "today" lists |
 
 No `deleted_at`: entries are never deleted (PRD 00 D12).
