@@ -172,12 +172,15 @@ Each finding: one line saying what it is, the task's side and the current side w
    task (`grep -l "T-XXX-" docs/engineering/workflow-tests/WF-*.md`), and the steps, acceptance criteria
    and test cases the answers changed. If the task now belongs to another workflow, or no longer to one,
    update that file's task table and the README index there.
+7. **Update the Google Sheet** ("Google Sheet" in `docs/engineering/tasks/README.md`), in the same step: the task's status, dependencies,
+   «محتاجة groom؟» (`لأ` once it is groomed with nothing left open), «آخر groom» and notes. Another task
+   that this grooming made out of date gets `خفيف` or `كامل` with the reason in its notes.
 
 ### 7. When the task itself no longer holds
 
 If the user agrees that the task is a duplicate, solved elsewhere, or no longer wanted: set its status to
 `Blocked — reason` (e.g. `Blocked — superseded by T-YYY`, one of the statuses in the tasks README; the
-number is never reused) in the task file, the index and the workflow files, and explain this in the
+number is never reused) in the task file, the index, the workflow files and the Google Sheet, and explain this in the
 grooming log. Ask whether the workflows that list it should drop it or depend on the task that replaces it. If it must be split or replaced, tell the user to run `/plan-task` for the new work and
 link the tasks through "Related" once it exists.
 
@@ -217,4 +220,5 @@ Append to the end of the task file (newest entry first if there are several):
 - [ ] Every Conflict, Stale and Gap finding was asked, not decided; no guess written anywhere.
 - [ ] Answers recorded in the specs before the task; Last updated bumped; other affected tasks listed.
 - [ ] Task file has "Last groomed" and a grooming log entry; index row status is correct, and the
-      same in every workflow file that lists the task.
+      same in every workflow file that lists the task and in the Google Sheet (read back), or the user
+      told which cells are left.

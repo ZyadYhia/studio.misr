@@ -1,4 +1,4 @@
-import { CircleCheck, X } from 'lucide-react';
+import { CircleCheck, TriangleAlert, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useLanguage } from '@/hooks/use-language';
@@ -28,6 +28,18 @@ function Toaster({ ...props }: ToasterProps) {
                 success: (
                     <CircleCheck
                         className="size-5 text-success-foreground"
+                        aria-hidden="true"
+                    />
+                ),
+                warning: (
+                    <TriangleAlert
+                        className="size-5 text-status-duplicate-photo-number-foreground"
+                        aria-hidden="true"
+                    />
+                ),
+                error: (
+                    <TriangleAlert
+                        className="size-5 text-status-failed-backup-foreground"
                         aria-hidden="true"
                     />
                 ),

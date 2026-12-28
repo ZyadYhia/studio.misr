@@ -20,6 +20,11 @@ class EntryRepository implements EntryRepositoryContract
         return Entry::query()->with('photoNumbers')->findOrFail($id);
     }
 
+    public function manyWithPhotoNumbers(array $ids): Collection
+    {
+        return Entry::query()->with('photoNumbers')->whereKey($ids)->get();
+    }
+
     public function missingPhotoNumbers(?string $search, bool $newestFirst): Collection
     {
         $direction = $newestFirst ? 'desc' : 'asc';
@@ -59,6 +64,11 @@ class EntryRepository implements EntryRepositoryContract
             'photos_expected' => $photosExpected,
             'created_by' => $createdBy,
         ]);
+    }
+
+    public function increaseVersion(Entry $entry): void
+    {
+        $entry->increment('version');
     }
 
     /**

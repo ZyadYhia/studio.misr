@@ -95,6 +95,7 @@ const TRANSLATED_VALUES = new Set([
     'is_active',
     'is_default',
     'reason',
+    'print_status',
 ]);
 
 export function valueLabel(
@@ -111,7 +112,13 @@ export function valueLabel(
     }
 
     if (change.field === 'permissions') {
-        return permissionsLabel(t, value);
+        return listLabel(t, value, (name) =>
+            t(`roles.permissions.${name}`, { defaultValue: name }),
+        );
+    }
+
+    if (change.field === 'photo_numbers') {
+        return listLabel(t, value, (number) => number);
     }
 
     return TRANSLATED_VALUES.has(change.field)
@@ -120,10 +127,15 @@ export function valueLabel(
 }
 
 /**
- * A role's permission list, stored as a JSON list of permission names: each
- * by its label from the Roles design, joined with «، » / ", " (D3-53, T-017).
+ * A value stored as a JSON list, joined with «، » / ", " (D3-53): a role's
+ * permissions, each by its label from the Roles design (T-017), or the photo
+ * numbers whose print status changed (T-025).
  */
-function permissionsLabel(t: TFunction, value: string): string {
+function listLabel(
+    t: TFunction,
+    value: string,
+    itemLabel: (item: string) => string,
+): string {
     let names: unknown;
 
     try {
@@ -138,7 +150,7 @@ function permissionsLabel(t: TFunction, value: string): string {
 
     const labels = names
         .filter((name): name is string => typeof name === 'string')
-        .map((name) => t(`roles.permissions.${name}`, { defaultValue: name }));
+        .map(itemLabel);
 
     return labels.length === 0
         ? '—'

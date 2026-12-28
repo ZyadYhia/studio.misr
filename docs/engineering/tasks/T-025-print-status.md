@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Last groomed | 2026-12-28 |
 | Type | Feature |
 | Depends on | T-007, T-010, T-036, T-037 |
@@ -117,24 +117,31 @@ Decided with the user on 2026-12-28 while grooming:
 - **Dialog place and shade** as the add photo number dialog; recorded in design-system.md DS-39, DS-40.
 - **URLs, action keys and event name:** recorded in architecture.md §4, TDR-011, TDR-018.
 
+**Decided while building (2026-12-28, with the user):**
+
+- **What a print row shows in the activity history:** the print status, old and new, as the Activity design draws it, and under it the photo numbers changed. Recorded in PRD 03 D3-53, TDR-011.
+- **The message when the server refuses to mark an entry still missing a photo number:** «العميل ده لسه ناقصه رقم صورة. ضيف باقي الأرقام الأول.» / "This customer is still missing a photo number. Add the other numbers first." Recorded in PRD 02 D2-42.
+- **The «رجوع لـ «لم تُطبع»» button** was drawn in two ways (Ready: ghost with `RotateCcw`; Search: outline with `Printer`). It is the ghost one with `RotateCcw` on both screens, and the Search design is changed to match. Recorded in design-system.md DS-39.
+- **Warning and error toasts** (found in the task's review): `TriangleAlert` in amber and in red. Recorded in design-system.md DS-40.
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] Mark printed and set back to not printed both work; status changes only by hand — tested.
-- [ ] Every change writes a `print_events` row; who / when is not shown on the entry — tested.
-- [ ] Concurrent change refused with the warning and fresh data — tested.
-- [ ] Only entries with all their photo numbers can be marked printed (D2-42), enforced on the server — tested.
-- [ ] Each photo has its own status; an entry is printed only when all its photos are, and each photo counts on its own in `print_events` (D2-53) — tested.
-- [ ] An entry with several photos opens the dialog with every photo ticked, for marking and for setting back; one photo needs one press (D2-53, DS-39) — tested.
-- [ ] Activity rows and live updates — tested.
-- [ ] Several entries can be changed at once: each one counts on its own, those changed by someone else are skipped, and the numbers changed and skipped are returned (D2-51) — tested.
-- [ ] Adding photo numbers to a saved entry adds 1 to its version, and a print change based on the older version is refused (D2-37) — tested.
-- [ ] An entry still missing a photo number offers only setting back its printed photos, with only those ticked in the dialog (D2-42) — tested.
-- [ ] A refused change closes the dialog with a warning toast; a failed one keeps the dialog and its ticks with the alert, or shows a toast for one photo (D2-55) — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Mark printed and set back to not printed both work; status changes only by hand — tested.
+- [x] Every change writes a `print_events` row; who / when is not shown on the entry — tested.
+- [x] Concurrent change refused with the warning and fresh data — tested.
+- [x] Only entries with all their photo numbers can be marked printed (D2-42), enforced on the server — tested.
+- [x] Each photo has its own status; an entry is printed only when all its photos are, and each photo counts on its own in `print_events` (D2-53) — tested.
+- [x] An entry with several photos opens the dialog with every photo ticked, for marking and for setting back; one photo needs one press (D2-53, DS-39) — tested.
+- [x] Activity rows and live updates — tested.
+- [x] Several entries can be changed at once: each one counts on its own, those changed by someone else are skipped, and the numbers changed and skipped are returned (D2-51) — tested.
+- [x] Adding photo numbers to a saved entry adds 1 to its version, and a print change based on the older version is refused (D2-37) — tested.
+- [x] An entry still missing a photo number offers only setting back its printed photos, with only those ticked in the dialog (D2-42) — tested.
+- [x] A refused change closes the dialog with a warning toast; a failed one keeps the dialog and its ticks with the alert, or shows a toast for one photo (D2-55) — tested.
+- [x] Definition of Done (tasks/README.md) met.
 
 ## Change log
 

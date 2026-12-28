@@ -27,7 +27,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-013](../tasks/T-013-search-and-copy.md) | Marking printed from search | To do |
 | [T-015](../tasks/T-015-owner-printing-report.md) | The report | To do |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Landing page and access | Done |
-| [T-025](../tasks/T-025-print-status.md) | The record of each printing | To do |
+| [T-025](../tasks/T-025-print-status.md) | The record of each printing | Done |
 | [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | Done |
 
 ## Steps

@@ -7,6 +7,7 @@ use App\Http\Controllers\EntryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OwnAccountController;
 use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\PrintStatusController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\WaitingEntryController;
 use App\Models\Entry;
@@ -85,6 +86,14 @@ Route::middleware(['auth'])->group(function () {
     Route::post('entries/{entry}/photo-numbers', [WaitingEntryController::class, 'store'])
         ->whereNumber('entry')
         ->name('entries.photo-numbers.store');
+
+    // Marking photos printed and setting them back, for one entry or for
+    // several at once (PRD 02 D2-51, D2-53, T-025).
+    Route::put('entries/print-status', [PrintStatusController::class, 'updateMany'])
+        ->name('entries.print-status.update-many');
+    Route::put('entries/{entry}/print-status', [PrintStatusController::class, 'update'])
+        ->whereNumber('entry')
+        ->name('entries.print-status.update');
 
     // Screens not built yet: their URL, name and permission are fixed here
     // with a placeholder page; each feature task replaces the placeholder

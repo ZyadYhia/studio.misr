@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Last updated | 2026-12-25 |
+| Last updated | 2026-12-28 |
 | Source of the workflows | [Misr Studio — screens by workflow](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv) (design-system.md DS-31); PRDs; TDRs |
 
 One file per workflow: what a person does from start to finish, across the screens of several tasks. `qa-task` checks one task; these check that the tasks work **together**.
@@ -15,7 +15,7 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 2. **Test it** with the `qa-workflow` skill (`.claude/skills/qa-workflow/SKILL.md`). Results and screenshots go in `storage/app/qa/WF-XX/`, not in these files.
 3. **These files add no rules.** Every expected result cites a PRD, a TDR, a task or a design. If one disagrees with its source, the source wins and the file is corrected.
 4. **They move with the specs:** a task that changes a workflow (a step, a rule, a screen, a new dependency) updates its file here in the same change. A new workflow gets the next free number and a row below.
-5. **Task status:** the Status column of "Tasks it depends on" repeats the task index, word for word. Whoever changes a task's status (the `plan-task`, `groom-task` and `implement-task` skills, or by hand) changes it in the same step in the task file, the index and **every** workflow file that lists the task (`grep -l "T-XXX-" docs/engineering/workflow-tests/WF-*.md`). If they disagree, the index and the task file win.
+5. **Task status:** the Status column of "Tasks it depends on" repeats the task index, word for word. Whoever changes a task's status (the `plan-task`, `groom-task` and `implement-task` skills, or by hand) changes it in the same step in the task file, the index and **every** workflow file that lists the task (`grep -l "T-XXX-" docs/engineering/workflow-tests/WF-*.md`). If they disagree, the index and the task file win. The [task tracker sheet](../tasks/README.md#google-sheet) is updated in the same step (added 2026-12-28).
 6. A point the documents don't settle goes under **Open questions** and is asked before the workflow is tested.
 
 **Method** in the test cases: *Browser* — one browser. *Two browsers* — two or more users at once. *Automated test* — something the browser can't show; the named task's test is run. *Sail setup* — needs the Docker setup, not the development site.

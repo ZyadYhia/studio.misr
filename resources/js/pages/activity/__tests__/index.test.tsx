@@ -144,6 +144,51 @@ describe('ActivityHistory', () => {
         expect(screen.queryByTestId('activity-details')).toBeNull();
     });
 
+    it.each([
+        ['ar', 'حالة الطباعة', 'لم تُطبع', 'تمت الطباعة', 'IMG_0471، IMG_0472'],
+        ['en', 'Print status', 'Not printed', 'Printed', 'IMG_0471, IMG_0472'],
+    ] as const)(
+        'shows a print status change with its photo numbers in %s',
+        (language, field, before, after, numbers) => {
+            showLanguage(language);
+            renderHistory([
+                row({
+                    action: 'entry.printed',
+                    group: 'marked_printed',
+                    changes: [
+                        {
+                            field: 'print_status',
+                            old: 'not_printed',
+                            new: 'printed',
+                        },
+                        {
+                            field: 'photo_numbers',
+                            old: null,
+                            new: '["IMG_0471","IMG_0472"]',
+                        },
+                    ],
+                }),
+            ]);
+            fireEvent.click(screen.getByTestId('activity-details-button'));
+
+            const status = screen.getByTestId('change-print_status');
+            expect(status).toHaveTextContent(field);
+            expect(within(status).getByTestId('change-old')).toHaveTextContent(
+                before,
+            );
+            expect(within(status).getByTestId('change-new')).toHaveTextContent(
+                after,
+            );
+            const photos = screen.getByTestId('change-photo_numbers');
+            expect(within(photos).getByTestId('change-old')).toHaveTextContent(
+                '—',
+            );
+            expect(within(photos).getByTestId('change-new')).toHaveTextContent(
+                numbers,
+            );
+        },
+    );
+
     it('shows free text as stored and — for a missing side', () => {
         showLanguage('en');
         renderHistory([

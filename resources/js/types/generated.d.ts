@@ -81,6 +81,10 @@ pendingUpload: boolean,
 error: string | null,
 copyMade: boolean,
 };
+export type ChangedEntryData = {
+id: number,
+version: number,
+};
 export type LoginAccountData = {
 username: string,
 name: string,
@@ -108,6 +112,23 @@ export type PhotoNumberPrefixData = {
 id: number,
 value: string,
 isDefault: boolean,
+};
+export type PhotoPrintStatusData = {
+id: number,
+fullNumber: string,
+status: App.Enums.PrintStatus,
+};
+export type PrintStatusData = {
+entryId: number,
+version: number,
+status: App.Enums.PrintStatus,
+photosPrinted: number,
+photosExpected: number,
+photos: App.DataTransferObjects.Output.PhotoPrintStatusData[],
+};
+export type PrintStatusesChangedData = {
+changed: App.DataTransferObjects.Output.ChangedEntryData[],
+skipped: number,
 };
 export type RoleData = {
 id: number,

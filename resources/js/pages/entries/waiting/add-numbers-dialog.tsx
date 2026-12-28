@@ -4,13 +4,14 @@ import type { FormEvent } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DuplicateNumberWarning } from '@/components/entries/duplicate-number-warning';
+import { EntryDialogContent } from '@/components/entries/entry-dialog-content';
 import { FieldError } from '@/components/entries/field-error';
+import { PhotoNumberChip } from '@/components/entries/photo-number-chip';
 import { PhotoNumberField } from '@/components/photo-number-field';
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
     Dialog,
-    DialogContent,
     DialogDescription,
     DialogFooter,
     DialogHeader,
@@ -192,13 +193,7 @@ export function AddNumbersDialog({
                 }
             }}
         >
-            <DialogContent
-                showCloseButton={false}
-                // 72 px from the top, over the design's shade (DS-40).
-                overlayClassName="bg-dialog-overlay"
-                className="top-18 max-h-[calc(100svh-5.5rem)] translate-y-0 overflow-auto rounded-[14px] bg-card sm:max-w-[520px]"
-                data-test="add-numbers-dialog"
-            >
+            <EntryDialogContent data-test="add-numbers-dialog">
                 <form
                     onSubmit={save}
                     className="flex flex-col gap-4"
@@ -260,13 +255,7 @@ export function AddNumbersDialog({
                                 {t('waiting.dialog.already')}
                             </span>
                             {entry.photoNumbers.map((number, index) => (
-                                <span
-                                    key={index}
-                                    className="inline-flex h-[26px] items-center rounded-md bg-muted px-2 font-mono text-[13px] font-semibold"
-                                    dir="ltr"
-                                >
-                                    {number}
-                                </span>
+                                <PhotoNumberChip key={index} number={number} />
                             ))}
                         </div>
                     )}
@@ -343,7 +332,7 @@ export function AddNumbersDialog({
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </EntryDialogContent>
         </Dialog>
     );
 }

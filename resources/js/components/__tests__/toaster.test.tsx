@@ -38,10 +38,10 @@ vi.mock('@inertiajs/react', () => ({
     usePage: () => ({ url: '/', props: { auth: { user: null } } }),
 }));
 
-function flash(message: string): void {
+function flash(message: string, type = 'success'): void {
     act(() =>
         (inertia.listener as FlashListener)({
-            detail: { flash: { toast: { type: 'success', message } } },
+            detail: { flash: { toast: { type, message } } },
         }),
     );
 }
@@ -88,6 +88,22 @@ describe('toasts', () => {
             await waitFor(() =>
                 expect(screen.queryByText(`saved ${language}`)).toBeNull(),
             );
+        },
+    );
+
+    it.each(['warning', 'error'])(
+        'shows a %s with a triangle',
+        async (type) => {
+            render(<Toaster />);
+
+            flash(`a ${type}`, type);
+
+            const text = await screen.findByText(`a ${type}`);
+            expect(
+                text
+                    .closest('[data-sonner-toast]')
+                    ?.querySelector('.lucide-triangle-alert'),
+            ).not.toBeNull();
         },
     );
 });

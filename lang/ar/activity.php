@@ -75,6 +75,8 @@ return [
     'actions' => [
         'entry' => [
             'created' => 'إدخال عميل',
+            'printed' => 'تمت الطباعة',
+            'set_not_printed' => 'رجوع لـ «لم تُطبع»',
         ],
         'photo_number' => [
             'added' => 'إضافة رقم صورة',
@@ -134,8 +136,14 @@ return [
         'extra_2' => 'معلومة إضافية 2',
         'photos_expected' => 'عدد الصور',
         'full_number' => 'رقم الصورة',
+        'print_status' => 'حالة الطباعة',
+        'photo_numbers' => 'أرقام الصور',
     ],
     'values' => [
+        'print_status' => [
+            'not_printed' => 'لم تُطبع',
+            'printed' => 'تمت الطباعة',
+        ],
         'method' => [
             'pin' => 'رقم سري',
             'password' => 'كلمة مرور',
