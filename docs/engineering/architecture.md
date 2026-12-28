@@ -78,7 +78,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Ready for printing | Day-by-day list, oldest first by default with a sort dropdown (2026-12-16), of entries with all photo numbers, each under the Cairo day it became ready (its last photo number); mark the whole day printed, or set the rows still shown back, with one confirmed button (2026-12-25); an entry with several photos stays until all are printed (2026-12-25) | staff+ | 02 D2-15, D2-18, D2-41, D2-45, D2-51 – D2-53, D2-56 |
 | Search & copy | Search by photo number (contains, ignores prefix), name, mobile, date (**2026-12-16:** single day or range, quick picks today / yesterday / last 24 h / last 7 days); today first + "show older"; newest first by default with a sort dropdown (2026-12-16); copy button per field | staff+ | 02 D2-5–D2-7, D2-17, D2-20–D2-31, D2-45–D2-47, D2-57 |
 | Print status | Printed / not printed **for each photo** (2026-12-25; a dialog picks the photos when the entry has several) (only entries with all photo numbers), can switch back; every printing counted; one entry, or several at once from the ready list (2026-12-25) | staff+ | 02 D2-9, D2-31–D2-34, D2-42, D2-51, D2-53 |
-| Editing | Staff: within 10 min of saving; owner: any data, any time; photo number correction rules (never removed); number of photos editable | staff+, owner | 00 D10, 02 D2-4, D2-35, D2-43, D2-44 |
+| Editing | Staff: within 10 min of saving; owner: any data, any time; photo number correction rules (never removed); number of photos editable | staff+, owner | 00 D10, 02 D2-4, D2-35, D2-43, D2-44, D2-59 |
 | Printing report | Photos printed: totals and per staff member, customer names that can be hidden (2026-12-29; sort dropdown, newest first by default, 2026-12-16), any day or range | owner, super admin | 00 D16, 02 D2-45, D2-58 |
 | Settings | Photo number prefixes, one default | owner, super admin | 02 D2-19, D2-22–D2-26 |
 | Accounts | Create/disable/re-enable staff, owner and "عميل" accounts, reset PINs / passwords; super admin accounts hidden from owners and never changed from the screen (2026-12-21, T-008) | owner, super admin | 03 D3-11, D3-14, D3-26, D3-28, D3-31 – D3-35, D3-47 – D3-50 |
@@ -98,6 +98,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Waiting for photo number | `/entries/waiting` | `entries.waiting` | `photo_numbers.add` | T-011 |
 | Ready for printing | `/entries/ready` | `entries.ready` | `entries.mark_printed` | T-012 |
 | Search | `/search` | `search.index` | `entries.search` | T-013 |
+| Edit entry (added 2026-12-29, T-014; opened from search and the waiting list, not in the sidebar). The save is `PUT /entries/{entry}`, `entries.update` | `/entries/{entry}/edit` | `entries.edit` | any of `entries.edit_recent`, `entries.edit_any`, `photo_numbers.correct_own_recent`, `photo_numbers.correct_any`; what can be changed follows PRD 02 D2-59 | T-014 |
 | Printing report | `/reports/printing` | `reports.printing` | `reports.printing.view` | T-015 |
 | Activity history | `/activity` | `activity.index` | `activity_log.view` | T-016 |
 | Settings (prefixes) | `/settings/photo-number-prefixes` | `photo-number-prefixes.index` | `settings.manage` | T-009 |

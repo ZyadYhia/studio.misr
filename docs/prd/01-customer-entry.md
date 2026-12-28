@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.1 — business only (2026-12-09); D1-32 – D1-37 added and D1-20, D1-21 changed 2026-12-16; D1-5, D1-15, D1-24, D1-37 changed 2026-12-17; D1-38 added and D1-11, D1-15, D1-17, D1-20 added to 2026-12-24 (T-010); all questions settled |
-| Last updated | 2026-12-24 (T-010) |
+| Last updated | 2026-12-29 (D1-36, D1-38 on the edit screen, T-014); 2026-12-24 (T-010) |
 | Related | 00, 02, 03 |
 
 ## 1. Purpose
@@ -49,9 +49,9 @@ Capture once, and correctly, the text the customer wants printed under their pho
 | D1-33 | **Confirmation modal before saving (added 2026-12-16):** pressing **"حفظ"** does not save straight away; it opens a confirmation modal showing a quick text summary of what was typed: **name**, **mobile number**, **"معلومة إضافية 1"**, **"معلومة إضافية 2"** (e.g. "الاسم: …", "معلومة إضافية 1: …"). This is a **text summary only**, not a picture of how the caption looks under the photo: the caption preview stays removed (D1-7, D1-18, D1-19). An optional field that was left empty is **not shown at all** in the modal. Nothing else (number of photos, photo number, prefix) is shown. |
 | D1-34 | **Modal buttons (added 2026-12-16):** **"تأكيد"** (English "Confirm") saves the entry; **"رجوع للتعديل"** (English "Back to edit") closes the modal without saving and keeps everything typed so it can be corrected. |
 | D1-35 | **Several photos, different caption per photo (added 2026-12-16):** the modal shows **each photo's data on its own** (photo 1, photo 2, …), each with its name, mobile and extra info, under the same empty-field rule (D1-33). |
-| D1-36 | **Where the banner and the modal appear (added 2026-12-16):** on **every screen where customer data is entered**: the customer form on the tablet ("عميل"), the customer form on the staff PC, and the screen for editing a saved entry (PRD 02 D2-10, D2-35). On the edit screen, "تأكيد" saves the changes. |
+| D1-36 | **Where the banner and the modal appear (added 2026-12-16):** on **every screen where customer data is entered**: the customer form on the tablet ("عميل"), the customer form on the staff PC, and the screen for editing a saved entry (PRD 02 D2-10, D2-35). On the edit screen, "تأكيد" saves the changes. **Added (2026-12-29, T-014):** the edit screen in detail is PRD 02 D2-59. |
 | D1-37 | **Language (added 2026-12-16):** every text in the banner and the modal (labels, buttons) exists in Arabic and English and follows the page's language (PRD 00 D21). The caption data itself stays as typed (~~Arabic, D1-5~~ **Changed (2026-12-17):** D1-5, D1-11, D1-15; T-010). |
-| D1-38 | **The save fails (added 2026-12-24, T-010):** if the save can't be done (no connection, a server error), the modal closes, **everything typed stays** on the form, and a red alert above the form says «البيانات متحفظتش، حاول تاني» (English "The data was not saved. Please try again."), as the [customer form](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Tablet) design shows. The alert goes away on the next "حفظ". Decided with the user on 2026-12-24. |
+| D1-38 | **The save fails (added 2026-12-24, T-010):** if the save can't be done (no connection, a server error), the modal closes, **everything typed stays** on the form, and a red alert above the form says «البيانات متحفظتش، حاول تاني» (English "The data was not saved. Please try again."), as the [customer form](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Tablet) design shows. The alert goes away on the next "حفظ". Decided with the user on 2026-12-24. **Added (2026-12-29, T-014):** the edit screen shows the same alert and keeps what was typed. |
 
 ## 3. Open questions
 
