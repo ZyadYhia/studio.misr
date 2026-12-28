@@ -79,6 +79,12 @@ The app works on the studio network without internet; internet is only used for 
 | "آخر 7 أيام" in the printing report = today + the 7 days before, as in search; the link to an entry's history is called «السجل» | PRD 00 D16; PRD 03 D3-36; T-013, T-014, T-015 |
 | Waiting list: extra info 2 under the name when extra info 1 is empty, the year on days of an earlier year, its own message when nobody is waiting, and what the add dialog does with nothing typed, with two people adding at once and with a failed save | PRD 02 D2-54; design-system DS-40; TDR-018; T-011 |
 
+## Requirement changes (2026-12-28)
+
+| Change | Where it is recorded |
+|---|---|
+| "Ready for printing" list in detail: the day under the time of a customer entered on another day, no future days, what happens at midnight, a printed row someone else changed, and a whole-list change that fails or skips everyone | PRD 02 D2-55, D2-56; architecture.md §4; design-system DS-38; TDR-018; T-012 |
+
 ## Documentation
 
 **Product (business rules only)** — `docs/prd/`

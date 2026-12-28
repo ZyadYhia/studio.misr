@@ -4,8 +4,8 @@
 |---|---|
 | Status | To do |
 | Type | Feature |
-| Depends on | T-011, T-025 |
-| Related | T-012 (ready list), T-014 (editing from a result) |
+| Depends on | T-011, T-012, T-025 |
+| Related | T-014 (editing from a result) |
 | References | PRD 00 D7, D14; PRD 02 D2-5 – D2-8, D2-11, D2-17, D2-20, D2-21, D2-25, D2-27 – D2-31, D2-42, D2-45 – D2-47, D2-53, D2-55; PRD 03 permission table ("Search and copy", "See customer mobile"); architecture.md §4 "Search & copy", §5 (time); design-system.md DS-24, DS-39; schema.md `entries`, `photo_numbers` (index on `number`); TDR-013, TDR-018 |
 | Design | [Search & copy](https://claude.ai/artifact/9GiQ2y5sMcPDNeXzGDAYzV#artboard-Search) — screen designs canvas, added 2026-12-17. **Every state:** [T-013 · البحث والنسخ](https://claude.ai/artifact/KVPRCy6JRpxeF2zXeLjfmc#artboard-T013) — screens by task (each state, dark, English, phone width). **In the workflow:** [البحث والتعديل](https://claude.ai/artifact/5VTRPGDMgK8Bh7pYkeWzQv#artboard-Area-Search) — screens by workflow. The design comes first (design-system.md DS-26, DS-31). |
 
@@ -52,7 +52,7 @@ None. Reads `entries` and `photo_numbers` (index on `number`) (schema.md).
 9. **Print status from a result:** uses the same action, rules and service as T-025; ~~the control is offered only on entries with all their photo numbers (PRD 02 D2-42).~~ **Changed (2026-12-28, D2-42, T-025):** marking printed is offered only on entries with all their photo numbers; an entry still missing one offers only «رجوع لـ «لم تُطبع»», and only when it has a printed photo. **Added (2026-12-25, D2-53, DS-39):** a result with several photos opens T-025's photo dialog, and shows «طُبع 1 من 3» next to its badge when only some are printed.
 10. **Layers:** Form Request (filters + permission) → controller → `EntrySearchService` (contract) → `EntryRepository` query; results returned as output DTOs.
 11. **Live updates** (TDR-018): open results refresh when an entry in them changes (photo number added, status changed, edited).
-12. Tests: Pest for contains matching across prefixes, each filter alone and combined, date-only search, range search, each quick pick ("آخر 24 ساعة" = today + yesterday, "آخر 7 أيام" = today + the 7 days before), "عرض الأقدم" hidden while a date is chosen, Cairo-day "today" boundaries, "show older", newest-first default and oldest-first when chosen, print-status filter, no-results response, "عميل" refused, copy causing no write; Vitest for the copy buttons and the search form; Playwright for: search "45" → result → copy name → paste matches → status unchanged.
+12. Tests: Pest for contains matching across prefixes, each filter alone and combined, date-only search, range search, each quick pick ("آخر 24 ساعة" = today + yesterday, "آخر 7 أيام" = today + the 7 days before), "عرض الأقدم" hidden while a date is chosen, Cairo-day "today" boundaries, "show older", newest-first default and oldest-first when chosen, print-status filter, no-results response, "عميل" refused, copy causing no write; Vitest for the copy buttons and the search form; Playwright for: search "45" → result → copy name → paste matches → status unchanged. **Added (2026-12-28, moved from T-012):** Playwright for: an entry marked printed in the ready list and gone after a refresh → set back from search → it is in the ready list of its day again.
 
 **Added (2026-12-17, T-021):** the route `/search` (name `search.index`) and its permission check already exist with a placeholder page and a sidebar item (architecture.md §4 "Screen URLs"); this task replaces the placeholder page and keeps the URL and name.
 
@@ -80,11 +80,13 @@ None. Answered on 2026-12-16 (see above).
 - [ ] Date range and the quick picks (today, yesterday, last 24 hours = today + yesterday, last 7 days = today + the 7 days before) work alone and combined; "عرض الأقدم" hidden while a date is chosen — tested.
 - [ ] Sort dropdown switches newest / oldest first by entry time, kept while filtering — tested.
 - [ ] One copy button per field, no "copy all", copying changes nothing — tested.
+- [ ] An entry set back from search returns to the "ready for printing" list of its day (D2-32, D2-51) — tested.
 - [ ] "No results" message only; "عميل" can't search — tested.
 - [ ] Definition of Done (tasks/README.md) met.
 
 ## Change log
 
+- **2026-12-28** — Now depends on T-012, and tests that an entry set back from search returns to the ready list (step 12). Decided with the user while grooming T-012.
 - **2026-12-28** — The print control on a result still missing a photo number (step 9). Decided with the user while grooming T-025. Specs: PRD 02 D2-42, D2-55.
 - **2026-12-25** — Print status per photo in the results and the filter (steps 4, 9); the history link is «السجل». Decided with the user. Specs: PRD 02 D2-11, D2-53; PRD 03 D3-36.
 - **2026-12-16** — Date filter extended to a range (from – to) and quick picks: today, yesterday, last 24 hours (= today + yesterday), last 7 days (step 3). Added the sort dropdown, newest first by default, by `entries.created_at` (step 5). Open questions 1 and 2 added. Specs: PRD 02 D2-20, D2-28, D2-45, D2-46; design-system.md DS-24.
