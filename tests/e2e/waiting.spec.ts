@@ -218,22 +218,6 @@ test('a search typed before the sort is answered keeps the sort', async ({
     );
 });
 
-test('the add dialog opens 72 px from the top, as designed', async ({
-    browser,
-}) => {
-    const staff = await open(browser, 'test-staff');
-    const name = testName();
-
-    await saveCustomer(staff, name);
-    await staff.goto('/entries/waiting');
-    await rowOf(staff, name).locator('[data-test="waiting-add"]').click();
-
-    const dialog = staff.locator('[data-test="add-numbers-dialog"]');
-    await expect
-        .poll(async () => Math.round((await dialog.boundingBox())?.y ?? 0))
-        .toBe(72);
-});
-
 test('the search and the sort work together, and opening again starts newest first', async ({
     browser,
 }) => {

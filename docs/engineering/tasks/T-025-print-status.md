@@ -85,7 +85,7 @@ None in this task. The status per photo and `print_events.photo_number_id` come 
 22. **Version when photo numbers are added** (D2-37, architecture.md §5): `PhotoNumberService::add()` adds 1 to `entries.version` in its transaction, once per save. It still sends no version and keeps its own check (D2-54 e).
 23. **Entry still missing a photo number** (D2-42): with a printed photo, the control offers only setting back; the dialog ticks only the printed photos and disables the others. With no printed photo there is no control.
 24. **A change that isn't saved** (D2-55, DS-39): refused for an old version: the dialog closes, a warning toast shows and the latest data loads. Failed (network or server): the dialog stays open with its ticks and the red alert; with one photo, an error toast.
-25. **Dialog place and shade** (DS-39): 72 px from the top over `bg-dialog-overlay`, as `add-numbers-dialog.tsx` does.
+25. **Dialog place and shade** (DS-39): ~~72 px from the top over `bg-dialog-overlay`, as `add-numbers-dialog.tsx` does.~~ **Changed (2026-12-28):** in the middle of the screen over the shared shade, with every other dialog (DS-41, T-039).
 26. Tests: Pest for the version going up once when several photo numbers are added, a print change sent with the version from before that refused, and an entry created with its numbers staying at version 1; Vitest for steps 23 and 24. **No Playwright test and no browser check of the look in this task**, because no screen shows the control yet: they are done with the screens that use it (T-012, T-013, T-014).
 
 ## Decisions taken while planning

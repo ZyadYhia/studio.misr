@@ -112,9 +112,6 @@
     --color-success: var(--success);
     --color-success-foreground: var(--success-foreground);
 
-    /* Behind the add photo number dialog (DS-40): bg-dialog-overlay. */
-    --color-dialog-overlay: var(--dialog-overlay);
-
     /* Live-connection dot (DS-27): bg-live-connected, bg-live-disconnected. */
     --color-live-connected: var(--live-connected);
     --color-live-disconnected: var(--live-disconnected);
@@ -180,9 +177,6 @@
     --success: var(--color-green-100);
     --success-foreground: var(--color-green-800);
 
-    /* Behind the add photo number dialog (DS-40). */
-    --dialog-overlay: rgb(2 6 23 / 45%);
-
     /* Live-connection dot, the same in light and dark (DS-27). */
     --live-connected: var(--color-green-600);
     --live-disconnected: var(--color-amber-500);
@@ -246,8 +240,6 @@
     --status-failed-backup-foreground: var(--color-red-300);
     --success: var(--color-green-950);
     --success-foreground: var(--color-green-300);
-
-    --dialog-overlay: rgb(0 0 0 / 60%);
 
     --live-connected: var(--color-green-600);
     --live-disconnected: var(--color-amber-500);

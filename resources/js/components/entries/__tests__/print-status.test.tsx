@@ -207,6 +207,15 @@ describe('an entry with several photos', () => {
         },
     );
 
+    it('opens in the middle over the shade of every dialog (DS-41)', () => {
+        open(entry([true, false]));
+
+        expect(dialog()).toHaveClass('top-[50%]', 'translate-y-[-50%]');
+        expect(
+            document.querySelector('[data-slot="dialog-overlay"]'),
+        ).toHaveClass('bg-black/50');
+    });
+
     it('shows the number and the saved status of each photo', () => {
         open(entry([true, false]));
 

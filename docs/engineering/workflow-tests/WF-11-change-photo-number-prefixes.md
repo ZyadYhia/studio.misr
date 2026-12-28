@@ -31,6 +31,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu and access | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Page look | Done |
 | [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Card title, fields and badge look | Done |
+| [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The delete confirmation's place and shade (DC-04) | Done |
 
 ## Steps
 

@@ -29,6 +29,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Landing page, menu, access | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Page look, long role names | Done |
 | [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Table, fields and badge look | Done |
+| [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The place and shade of the account dialogs (DC-02 – DC-05, DC-07) | Done |
 
 ## Steps
 

@@ -30,6 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu and access | Done |
 | [T-025](../tasks/T-025-print-status.md) | Print status from a result | Done |
 | [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | Done |
+| [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The photo dialog's place and shade (DC-13) | Done |
 
 ## Steps
 
