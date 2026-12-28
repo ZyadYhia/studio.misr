@@ -4,9 +4,9 @@ import { expect, test } from '@playwright/test';
 /*
  * One place and shade for every dialog (T-039; design-system.md DS-41): in the
  * middle of the screen, over black at 50%, the same in light and dark. The
- * dialogs are opened and never saved. The entries (their names start with
- * «تجربة آلية») and the role (`e2e-role-…`) made here are removed by the
- * global teardown.
+ * dialogs are opened, and saved only where a test needs it. The entries (their
+ * names start with «تجربة آلية») and the role (`e2e-role-…`) made here are
+ * removed by the global teardown; the prefix by its own test.
  */
 
 // Herd (local development only) injects a page widget; hide it (see
@@ -135,7 +135,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
             await expectSharedLook(page);
         });
 
-        test('the account, role and prefix dialogs', async ({ page }) => {
+        test('the account and role dialogs', async ({ page }) => {
             const role = `e2e-role-${colorScheme}-${Date.now()}`;
 
             await logIn(page, 'test-admin', 'password');
@@ -175,14 +175,35 @@ for (const colorScheme of ['light', 'dark'] as const) {
                 await expectSharedLook(page);
                 await closeDialog(page);
             }
+        });
 
-            await page.goto('/settings/photo-number-prefixes');
-            await page
+        test('the prefix delete dialog', async ({ page }) => {
+            // Its own prefix: the last one can't be deleted (PRD 02 D2-39),
+            // and a fresh site has only one. Removed again, pass or fail.
+            const value = `E2D${Date.now().toString(36)}${colorScheme}_`;
+            const row = page
                 .locator('[data-test="prefix-row"]')
-                .first()
-                .getByRole('button', { name: /حذف|Delete/ })
+                .filter({ has: page.getByText(value, { exact: true }) });
+            const openDelete = () =>
+                row.getByRole('button', { name: /حذف|Delete/ }).click();
+
+            await logIn(page, 'test-admin', 'password');
+            await page.goto('/settings/photo-number-prefixes');
+            await page.locator('#prefix-new').fill(value);
+            await page
+                .locator('[data-test="add"] button[type="submit"]')
                 .click();
-            await expectSharedLook(page);
+            await expect(row).toBeVisible();
+
+            try {
+                await openDelete();
+                await expectSharedLook(page);
+            } finally {
+                await page.reload();
+                await openDelete();
+                await page.locator('[data-test="confirm-delete"]').click();
+                await expect(row).toHaveCount(0);
+            }
         });
     });
 }
