@@ -91,6 +91,7 @@ The app works on the studio network without internet; internet is only used for 
 |---|---|
 | Search in detail: a "waiting for photo number" filter, numbers typed with their prefix or as a file name, names found whatever their hamzas (also in the waiting list), 50 results at a time, wrong dates, midnight, no mobile without its permission, and a failed copy | PRD 02 D2-57; PRD 03 D3-54; TDR-006; TDR-018; design-system DS-42; T-013 |
 | Printing report in detail: names shown when it opens, one row per printing, 50 names at a time, everyone who printed in the period, dates as in search, a period with no printings, and midnight | PRD 00 D16; PRD 02 D2-58; TDR-018; design-system DS-43; T-015 |
+| The edit screen in detail: opened from search and the waiting list, a staff member's own number after the entry's 10 minutes, one save for everything, someone else's change shown at once, numbers added or emptied there, removed prefixes, unsaved changes, and permissions | PRD 01 D1-36, D1-38; PRD 02 D2-59 (and D2-4, D2-24, D2-37, D2-50); architecture.md §4; TDR-018; design-system DS-44; T-014 |
 
 ## Documentation
 

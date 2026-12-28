@@ -74,7 +74,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 
 ## Design states
 
-Each frame on the workflow board is one check: open the built screen in the same state and compare it with the frame (design-system.md DS-26, DS-31). The task board in *screens by task* has the exact starting data.
+Each frame on the workflow board is one check: open the built screen in the same state and compare it with the frame (design-system.md DS-26, DS-31). The task board in *screens by task* has the exact starting data. **Added (2026-12-29):** the «تعديل» button on the rows of the waiting list is built by T-014; until it is Done, its absence is not a difference.
 
 | ID | Frame | Board section | Role | Display |
 |---|---|---|---|---|
