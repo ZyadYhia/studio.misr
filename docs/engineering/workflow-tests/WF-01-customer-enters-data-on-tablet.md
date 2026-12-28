@@ -28,6 +28,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | The tablet kept on the form only | Done |
 | [T-022](../tasks/T-022-studio-logo.md) | Logo in the tablet header | Done |
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | Tablet header | Done |
+| [T-038](../tasks/T-038-review-dialog-closes-at-once-after-saving.md) | The review dialog closes at once after «تأكيد» | Done |
 
 ## Steps
 
@@ -48,7 +49,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | AC-2 | Only valid data is saved; each mistake shows its message | PRD 01 D1-10 – D1-15 | TC-06, TC-07, TC-08 |
 | AC-3 | Nothing is saved before «تأكيد», and «رجوع للتعديل» keeps everything typed | PRD 01 D1-33, D1-34 | TC-01, TC-02, TC-03, TC-13 |
 | AC-4 | The same caption for N photos saves one entry; a different caption per photo saves N entries | PRD 01 D1-26, D1-27; T-010 | TC-04, TC-05 |
-| AC-5 | After saving or cancelling, the form is empty and in Arabic for the next customer | PRD 01 D1-21, D1-22, D1-24 | TC-01, TC-09, TC-10 |
+| AC-5 | After saving or cancelling, the form is empty and in Arabic for the next customer | PRD 01 D1-21, D1-22, D1-24 | TC-01, TC-09, TC-10, TC-15 |
 | AC-6 | When the save fails nothing typed is lost | PRD 01 D1-38 | TC-11 |
 
 ## Test cases
@@ -69,6 +70,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-12 | Only the form opens | Tablet | 1. Type `/entries/waiting`, `/search`, `/accounts` and an unknown address | Each leads back to the customer form; there is no menu and no photo number field | PRD 01 D1-3, D1-23; PRD 03 D3-8 | Browser |
 | TC-13 | Double press on «تأكيد» | Tablet, form filled | 1. «حفظ»<br>2. Press «تأكيد» twice quickly | One entry is saved | T-010 AC 4 | Browser |
 | TC-14 | The tablet stays logged in | Tablet logged in | 1. Close and reopen the browser | The form opens with no login | PRD 03 D3-22 | Browser |
+| TC-15 | The review dialog closes at once | Tablet | 1. Switch to English, fill the form<br>2. "Save", then "Confirm", and watch the dialog<br>3. Repeat in Arabic | The dialog and its shade are gone at once; it is never seen empty, in the other language or in another place | design-system.md DS-23 (T-038) | Browser |
 
 ## Design states
 

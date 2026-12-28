@@ -30,6 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-017](../tasks/T-017-roles-and-permissions-management.md) | A role without "Add photo number" | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | The menu and access | Done |
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | The app shell | Done |
+| [T-038](../tasks/T-038-review-dialog-closes-at-once-after-saving.md) | The review dialog closes at once after «تأكيد» | Done |
 
 ## Steps
 
@@ -44,7 +45,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 
 | # | Criterion | Source | Proved by |
 |---|---|---|---|
-| AC-1 | Staff, owner and super admin can save a customer's data from the PC under the same rules as the tablet | PRD 01 D1-1, D1-36 | TC-01, TC-11, TC-13 |
+| AC-1 | Staff, owner and super admin can save a customer's data from the PC under the same rules as the tablet | PRD 01 D1-1, D1-36 | TC-01, TC-11, TC-13, TC-14 |
 | AC-2 | Photo numbers are optional; prefix from the list only, number part in English digits saved as typed | PRD 01 D1-17; PRD 02 D2-16, D2-23, D2-49 | TC-02, TC-03, TC-04, TC-08, TC-09 |
 | AC-3 | A number already used today warns before saving and never blocks | PRD 02 D2-3, D2-50 | TC-05, TC-06, TC-07 |
 | AC-4 | The message after saving is right for each case | PRD 01 D1-20 | TC-01, TC-02, TC-03, TC-04 |
@@ -68,6 +69,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-11 | Owner and super admin | Each one logged in | 1. Save one entry each | Same form and result as staff | PRD 03 D3-9, D3-10 | Browser |
 | TC-12 | History | Owner, after TC-02 | 1. Open «سجل النشاط» | A «إدخال عميل» row and a «إضافة رقم صورة» row with the staff member, time and values | PRD 03 D3-24, D3-51 | Browser |
 | TC-13 | Cancel and back to edit | Staff, form filled | 1. «حفظ»<br>2. «رجوع للتعديل»<br>3. «إلغاء» | The data is kept after going back; cancel empties the form; nothing is saved | PRD 01 D1-22, D1-34 | Browser |
+| TC-14 | The review dialog closes at once | Staff, form filled | 1. «حفظ»<br>2. «تأكيد», and watch the dialog | The dialog and its shade are gone at once; it is never seen empty | design-system.md DS-23 (T-038) | Browser |
 
 ## Design states
 
