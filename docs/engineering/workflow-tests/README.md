@@ -26,8 +26,8 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-01](WF-01-customer-enters-data-on-tablet.md) | Customer enters their data on the tablet<br>العميل بيدخل بياناته على التابلت | T-005, T-006, T-007, T-010, T-021, T-022, T-032 |
-| [WF-02](WF-02-staff-enters-customer-data-on-pc.md) | Staff enter a customer's data on the PC<br>الموظف بيدخل بيانات العميل من الكمبيوتر | T-005, T-006, T-007, T-009, T-010, T-016, T-017, T-021, T-032 |
+| [WF-01](WF-01-customer-enters-data-on-tablet.md) | Customer enters their data on the tablet<br>العميل بيدخل بياناته على التابلت | T-005, T-006, T-007, T-010, T-021, T-022, T-032, T-038 |
+| [WF-02](WF-02-staff-enters-customer-data-on-pc.md) | Staff enter a customer's data on the PC<br>الموظف بيدخل بيانات العميل من الكمبيوتر | T-005, T-006, T-007, T-009, T-010, T-016, T-017, T-021, T-032, T-038 |
 
 ### Photo numbers and printing — أرقام الصور والطباعة
 

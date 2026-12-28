@@ -60,6 +60,8 @@ export default function CreateEntry({
         {},
     );
     const [confirming, setConfirming] = useState(false);
+    // A new key removes the review dialog at once, with no fade (DS-23).
+    const [dialogKey, setDialogKey] = useState(0);
     const [saving, setSaving] = useState(false);
     const [saveFailed, setSaveFailed] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
@@ -309,6 +311,8 @@ export default function CreateEntry({
                 preserveState: true,
                 onSuccess: () => {
                     clear();
+                    // Fading out, it would show the cleared form (DS-23).
+                    setDialogKey((key) => key + 1);
                     showMessage(text);
                 },
                 onError: (errors) => {
@@ -432,6 +436,7 @@ export default function CreateEntry({
             </div>
 
             <ConfirmEntryDialog
+                key={dialogKey}
                 open={confirming}
                 captions={shown}
                 perPhoto={perPhoto}

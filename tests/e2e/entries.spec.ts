@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 
 /*
  * The customer form (T-010; PRD 01 D1-2 – D1-38; PRD 02 D2-3, D2-49,
- * D2-50; design-system.md DS-30, DS-37). Uses the local / CI test accounts
+ * D2-50; design-system.md DS-23, DS-30, DS-37). Uses the local / CI test accounts
  * from DatabaseSeeder: `test-tablet` ("عميل") and `test-staff`, PIN 1234.
  * Every entry saved here starts its name with «تجربة آلية»; the global
  * teardown removes those entries, their photo numbers and their activity
@@ -44,6 +44,50 @@ function testName(): string {
 
 const field = (page: Page, name: string) =>
     page.locator(`[data-test="field-${name}"]`);
+
+type DialogWindow = Window & { dialogLooks?: string[] };
+
+/**
+ * Records every look the review dialog and its shade have from now on: open
+ * or closing (`data-state`), and the dialog's text. A look that lasts one
+ * frame is recorded too.
+ */
+async function watchDialog(page: Page): Promise<void> {
+    await page.evaluate(() => {
+        const looks: string[] = [];
+        (window as DialogWindow).dialogLooks = looks;
+
+        const look = () => {
+            const dialog = document.querySelector<HTMLElement>(
+                '[data-test="confirm-dialog"]',
+            );
+            const shade = document.querySelector<HTMLElement>(
+                '[data-slot="alert-dialog-overlay"]',
+            );
+            const seen = [
+                dialog && `dialog ${dialog.dataset.state}: ${dialog.innerText}`,
+                shade && `shade ${shade.dataset.state}`,
+            ];
+
+            for (const one of seen) {
+                if (one && !looks.includes(one)) {
+                    looks.push(one);
+                }
+            }
+        };
+
+        look();
+        new MutationObserver(look).observe(document, {
+            attributes: true,
+            characterData: true,
+            childList: true,
+            subtree: true,
+        });
+    });
+}
+
+const dialogLooks = (page: Page): Promise<string[]> =>
+    page.evaluate(() => (window as DialogWindow).dialogLooks ?? []);
 
 test('the tablet saves a customer after the check, then clears and thanks', async ({
     page,
@@ -194,3 +238,65 @@ test('the staff save a customer with a photo number and see it warned as used to
         'شكرًا لك',
     );
 });
+
+// After a successful save the review dialog closes at once, with no fade
+// (T-038, DS-23): the form is already empty, and the tablet already back in
+// Arabic, so a fading dialog would show both.
+for (const { who, account, language } of [
+    { who: 'the tablet, in Arabic', account: 'test-tablet', language: 'ar' },
+    { who: 'the tablet, in English', account: 'test-tablet', language: 'en' },
+    { who: 'the staff PC', account: 'test-staff', language: 'ar' },
+]) {
+    test(`the review dialog closes at once after a save, and the next customer can start: ${who}`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1024, height: 1180 });
+        await logIn(page, account);
+        await expect(page).not.toHaveURL(/\/login$/);
+        await page.goto('/entries/create');
+
+        if (language === 'en') {
+            await page.locator('[data-test="language-en"]').click();
+            await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+        }
+
+        const name = testName();
+        await field(page, 'name').fill(name);
+        await field(page, 'mobile').fill('01012344821');
+        await page.locator('[data-test="save"]').click();
+
+        const dialog = page.locator('[data-test="confirm-dialog"]');
+        await expect(dialog).toContainText(name);
+        await watchDialog(page);
+        await dialog.locator('[data-test="confirm-save"]').click();
+        await expect(page.locator('[data-test="saved-message"]')).toBeVisible();
+
+        // The next customer, straight away.
+        const next = testName();
+        await field(page, 'name').click();
+        await page.keyboard.type(next);
+        await expect(field(page, 'name')).toHaveValue(next);
+        await expect(field(page, 'mobile')).toHaveValue('');
+
+        // One look only until it was gone: open, with the customer's data.
+        const looks = await dialogLooks(page);
+        expect(looks).toHaveLength(2);
+        expect(looks[0]).toMatch(/^dialog open: /);
+        expect(looks[0]).toContain(name);
+        expect(looks[1]).toBe('shade open');
+
+        await page.locator('[data-test="save"]').click();
+        await expect(dialog.locator('[data-test="confirm-name"]')).toHaveText(
+            next,
+        );
+        await expect(
+            dialog.locator('[data-test="confirm-mobile"]'),
+        ).toHaveCount(0);
+
+        // Back to edit keeps the data, and the fade (DS-23).
+        await dialog.locator('[data-test="confirm-back"]').click();
+        await expect(dialog).toHaveCount(0);
+        await expect(field(page, 'name')).toHaveValue(next);
+        expect(await dialogLooks(page)).toContain('shade closed');
+    });
+}
