@@ -8,6 +8,7 @@ use App\Contracts\Repositories\EntryRepositoryContract;
 use App\Contracts\Repositories\PermissionRepositoryContract;
 use App\Contracts\Repositories\PhotoNumberPrefixRepositoryContract;
 use App\Contracts\Repositories\PhotoNumberRepositoryContract;
+use App\Contracts\Repositories\PrintEventRepositoryContract;
 use App\Contracts\Repositories\RoleRepositoryContract;
 use App\Contracts\Repositories\SystemStatusRepositoryContract;
 use App\Contracts\Repositories\UserRepositoryContract;
@@ -20,6 +21,7 @@ use App\Contracts\Services\EntryServiceContract;
 use App\Contracts\Services\OwnAccountServiceContract;
 use App\Contracts\Services\PhotoNumberPrefixServiceContract;
 use App\Contracts\Services\PhotoNumberServiceContract;
+use App\Contracts\Services\PrintStatusServiceContract;
 use App\Contracts\Services\RoleServiceContract;
 use App\Contracts\Services\UserPreferenceServiceContract;
 use App\Repositories\ActivityLogRepository;
@@ -28,6 +30,7 @@ use App\Repositories\EntryRepository;
 use App\Repositories\PermissionRepository;
 use App\Repositories\PhotoNumberPrefixRepository;
 use App\Repositories\PhotoNumberRepository;
+use App\Repositories\PrintEventRepository;
 use App\Repositories\RoleRepository;
 use App\Repositories\SystemStatusRepository;
 use App\Repositories\UserRepository;
@@ -40,6 +43,7 @@ use App\Services\EntryService;
 use App\Services\OwnAccountService;
 use App\Services\PhotoNumberPrefixService;
 use App\Services\PhotoNumberService;
+use App\Services\PrintStatusService;
 use App\Services\RoleService;
 use App\Services\UserPreferenceService;
 use Illuminate\Support\ServiceProvider;
@@ -64,6 +68,7 @@ class ServiceLayerServiceProvider extends ServiceProvider
         OwnAccountServiceContract::class => OwnAccountService::class,
         PhotoNumberPrefixServiceContract::class => PhotoNumberPrefixService::class,
         PhotoNumberServiceContract::class => PhotoNumberService::class,
+        PrintStatusServiceContract::class => PrintStatusService::class,
         RoleServiceContract::class => RoleService::class,
         UserPreferenceServiceContract::class => UserPreferenceService::class,
 
@@ -74,6 +79,7 @@ class ServiceLayerServiceProvider extends ServiceProvider
         PhotoNumberPrefixRepositoryContract::class => PhotoNumberPrefixRepository::class,
         PhotoNumberRepositoryContract::class => PhotoNumberRepository::class,
         PermissionRepositoryContract::class => PermissionRepository::class,
+        PrintEventRepositoryContract::class => PrintEventRepository::class,
         RoleRepositoryContract::class => RoleRepository::class,
         SystemStatusRepositoryContract::class => SystemStatusRepository::class,
         UserRepositoryContract::class => UserRepository::class,

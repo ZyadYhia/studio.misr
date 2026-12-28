@@ -40,9 +40,9 @@ enum ActivityGroup: string
             self::EntryCreated => ['entry.created'],
             self::PhotoNumberAdded => ['photo_number.added'],
             self::PhotoNumberCorrected,
-            self::EntryEdited,
-            self::MarkedPrinted,
-            self::SetNotPrinted => [],
+            self::EntryEdited => [],
+            self::MarkedPrinted => ['entry.printed'],
+            self::SetNotPrinted => ['entry.set_not_printed'],
             self::SettingsChanged => [
                 'photo_number_prefix.created',
                 'photo_number_prefix.updated',

@@ -300,7 +300,8 @@ describe('adding photo numbers', function () {
             ->assertInertiaFlash('toast.message', 'تم الحفظ — انتقل إلى «جاهز للطباعة»');
         expect(waitingNames())->toBe([])
             ->and(PhotoNumber::query()->orderBy('id')->pluck('full_number')->all())->toBe(['IMG_0479', 'IMG_0480', 'IMG_0481'])
-            ->and($entry->refresh()->version)->toBe(1);
+            // +1 per save, however many numbers it added (D2-37).
+            ->and($entry->refresh()->version)->toBe(3);
     });
 
     it('refuses more numbers than the entry still needs and sends its latest numbers', function () {

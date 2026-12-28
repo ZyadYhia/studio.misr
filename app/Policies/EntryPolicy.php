@@ -17,4 +17,12 @@ class EntryPolicy
     {
         return $user->hasPermissionTo(Permission::EnterCustomerData);
     }
+
+    /**
+     * "Mark printed / set back to not printed" (PRD 03 permission table).
+     */
+    public function markPrinted(User $user): bool
+    {
+        return $user->hasPermissionTo(Permission::MarkPrinted);
+    }
 }

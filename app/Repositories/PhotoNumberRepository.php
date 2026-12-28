@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Contracts\Repositories\PhotoNumberRepositoryContract;
+use App\Enums\PrintStatus;
 use App\Models\Entry;
 use App\Models\PhotoNumber;
 use Carbon\CarbonImmutable;
@@ -18,6 +19,11 @@ class PhotoNumberRepository implements PhotoNumberRepositoryContract
             'full_number' => $prefix.$number,
             'assigned_by' => $assignedBy,
         ]);
+    }
+
+    public function setPrintStatus(array $ids, PrintStatus $status): void
+    {
+        PhotoNumber::query()->whereKey($ids)->update(['print_status' => $status]);
     }
 
     public function fullNumbersSavedBetween(CarbonImmutable $from, CarbonImmutable $to): array

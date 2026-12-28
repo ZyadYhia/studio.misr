@@ -14,6 +14,8 @@ declare module '@inertiajs/core' {
             toast?: FlashToast;
             /** The entry's latest numbers, when a save didn't fit (D2-54). */
             waitingEntry?: App.DataTransferObjects.Output.WaitingEntryData;
+            /** What changing several entries at once did (D2-51). */
+            printStatuses?: App.DataTransferObjects.Output.PrintStatusesChangedData;
         };
         sharedPageProps: {
             name: string;

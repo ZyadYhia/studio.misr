@@ -75,6 +75,8 @@ return [
     'actions' => [
         'entry' => [
             'created' => 'Entry created',
+            'printed' => 'Marked printed',
+            'set_not_printed' => 'Set back to not printed',
         ],
         'photo_number' => [
             'added' => 'Photo number added',
@@ -134,8 +136,14 @@ return [
         'extra_2' => 'Extra info 2',
         'photos_expected' => 'Number of photos',
         'full_number' => 'Photo number',
+        'print_status' => 'Print status',
+        'photo_numbers' => 'Photo numbers',
     ],
     'values' => [
+        'print_status' => [
+            'not_printed' => 'Not printed',
+            'printed' => 'Printed',
+        ],
         'method' => [
             'pin' => 'PIN',
             'password' => 'Password',

@@ -2,15 +2,19 @@
 
 namespace App\Models;
 
+use App\Enums\PrintStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\EntryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
 
 /**
@@ -69,6 +73,20 @@ class Entry extends Model
     public function printEvents(): HasManyThrough
     {
         return $this->hasManyThrough(PrintEvent::class, PhotoNumber::class);
+    }
+
+    /**
+     * Entries that are printed: they have all their photo numbers and every
+     * one of them is printed (PRD 02 D2-53, schema.md `entries`).
+     *
+     * @param  Builder<Entry>  $query
+     */
+    #[Scope]
+    protected function printed(Builder $query): void
+    {
+        $query
+            ->has('photoNumbers', '>=', DB::raw('entries.photos_expected'))
+            ->whereDoesntHave('photoNumbers', fn (Builder $photos) => $photos->where('print_status', PrintStatus::NotPrinted));
     }
 
     /**

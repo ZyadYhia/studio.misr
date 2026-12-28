@@ -132,6 +132,7 @@ every drift that affects the work is answered. Record the answers (rule 4) befor
 2. Set the task's status to `In progress` in three places: the task file, the index row, and the task's
    row in every workflow file that lists it (`grep -l "T-XXX-" docs/engineering/workflow-tests/WF-*.md`). It stays `In progress`
    until every check in step 6 passes; it never goes back to `To do` without asking the user.
+3. Set the same status in the task's row of the Google Sheet, in the same step ("Google Sheet" in `docs/engineering/tasks/README.md`).
 
 ### 5. Build, step by step
 
@@ -201,8 +202,8 @@ If any criterion can't be met, don't mark the task Done: report it and ask the u
 1. **Mark it Done only when all of these are true:** all three checks of step 6 passed in their last
    run, every screen state matches its design (step 6.2), every acceptance criterion is ticked with its proof, and the Definition of Done is met. Then set
    the status to `Done` in the same three places: the task file, the index row, and the task's row in
-   every workflow file that lists it. Otherwise the task stays `In progress`,
-   and the report says exactly what is missing.
+   every workflow file that lists it, and in its row of the Google Sheet ("Google Sheet" in `docs/engineering/tasks/README.md`). Otherwise the task
+   stays `In progress`, and the report says exactly what is missing.
 2. Make sure every decision taken while building is in its spec and in the task, and that a workflow whose
    steps or rules it changed is updated in its file in `docs/engineering/workflow-tests/`.
 3. List other tasks whose plan no longer matches what was built (names, steps, decisions they rely on),
@@ -232,4 +233,5 @@ tested with `/qa-workflow WF-XX`.
 - [ ] `composer check`, `npm run build` and `npm run test:e2e` all passed in their last run, with nothing
       skipped or silenced; failures outside the task were asked about, not fixed silently.
 - [ ] Every acceptance criterion proven and ticked; Definition of Done met; only then status set to Done.
-- [ ] Status updated in the task file, the index and every workflow file that lists the task; work is on branch `task-TXXX`, uncommitted.
+- [ ] Status updated in the task file, the index, every workflow file that lists the task and the Google
+      Sheet (read back), or the user told which cells are left; work is on branch `task-TXXX`, uncommitted.

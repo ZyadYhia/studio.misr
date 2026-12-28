@@ -131,7 +131,7 @@ When it needs one:
    `To do — design awaiting approval` (in the file and the index), so `implement-task` won't start it.
    Change requests are made in the canvases and shown again. When they approve, write in the Design row
    `Approved by the user on YYYY-MM-DD.` and set the status to `To do` (or `To do — N open questions`),
-   also in the workflow files (step 8b).
+   also in the workflow files (step 8b) and the Google Sheet (step 8c).
    Never treat silence, or your own judgement, as approval.
 
 ### 6. Update the specs (always, before writing the task)
@@ -194,6 +194,13 @@ each task's status.
    cases to the new rule, with its source.
 3. A new flow that no file covers: ask the user whether to add a workflow file for it. A task that
    belongs to no workflow (tooling, for example) is said so in the report.
+
+### 8c. Update the Google Sheet
+
+In the same step as the index, add each new task as a row in the task tracker sheet, and change the row of
+every task whose status, dependencies or scope this planning changed, as "Google Sheet" in `docs/engineering/tasks/README.md` says.
+A new task gets `لأ` under «محتاجة groom؟». If a workflow file's tasks changed in step 8b, change its row in
+**By workflow** too.
 
 ### 9. Report back
 
@@ -271,3 +278,5 @@ n. Tests: Pest / Vitest / Playwright, naming the cases (TDR-014).
 - [ ] ID is the next in sequence; file name matches; index row added with a one-line description.
 - [ ] Every workflow the task belongs to lists it with its status (step 8b), or the report says it
       belongs to none.
+- [ ] The Google Sheet has the same tasks, dependencies and statuses as the index (step 8c, read back), or
+      the user was told which cells are left.

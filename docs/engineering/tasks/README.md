@@ -35,6 +35,40 @@ A task never introduces a feature, screen, table, column, package or rule that i
 
 **Finalizing a task:** use the `finalize-task` skill (`.claude/skills/finalize-task/SKILL.md`) after `implement-task`. It checks `gh` is signed in, commits the work on the `task-TXXX` branch, pushes it, opens a pull request from the template and turns on Auto-fix: every CI failure and review comment is fixed with a new commit on the same branch. When every CI check is green, a reviewer has approved and the account may merge, it squash-merges the PR into `main` and tells the user.
 
+## Google Sheet
+
+The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93rC16Or7v2pgQUiPaxenSf9A3V4uCc/edit) («متابعة تاسكات Misr Studio») shows the same tasks for follow-up. The files in this folder are the source: if the sheet and a file disagree, the file wins and the sheet is corrected.
+
+| Tab | What it shows | Written by |
+|---|---|---|
+| **Tasks** | Every task: what it depends on, status, whether it needs grooming, whether it is ready to build | Columns A – I by the skills; J – L are formulas |
+| **By dependency** | The tasks left, the ones with the fewest missing dependencies first | Formulas only |
+| **By workflow** | Every workflow: its tasks, how many are Done, what is missing, ready for QA or not | Columns A – D by the skills; E – H are formulas |
+| **Deployment** | The deployment tasks and workflows, done after the app is finished | Formulas only |
+
+**Rule (added 2026-12-28):** whoever changes a task's status, dependencies or grooming in the `.md` files (the `plan-task`, `groom-task`, `implement-task`, `review-task` and `finalize-task` skills, or by hand) changes it in the sheet in the same step.
+
+**How to update it,** with the Google Sheets connector (`get_values`, `update_values`), spreadsheet ID `1ZoPX4cg5mcWf93rC16Or7v2pgQUiPaxenSf9A3V4uCc`:
+
+1. Read `Tasks!A3:L` and find the task's row by its ID in column A. Never rely on a row number from an earlier read.
+2. Write only the cells that changed in that row:
+
+   | Column | Value |
+   |---|---|
+   | A ID | `=HYPERLINK("<link to the task file on main>","T-XXX")` |
+   | B التاسك | What the task does, one short line in Arabic |
+   | C المرحلة | `تطوير`, `اختبار يدوي` or `ديبلويمنت` |
+   | D بتعتمد على | The IDs in the index's "Depends on", as `T-001, T-002`; empty when there are none |
+   | E Status | The status in the index, word for word |
+   | F محتاجة groom؟ | `لأ`, `خفيف` (a few points), `كامل` (a full grooming) or `مؤجل` (after the app is finished) |
+   | G آخر groom | The task's "Last groomed" date, `YYYY-MM-DD` |
+   | H ملاحظات | What is still missing or open, in Arabic; cleared when it is settled |
+   | I آخر تحديث | Today's date, `YYYY-MM-DD` |
+
+3. A new task goes in the first row of **Tasks** whose column A is empty (the formulas are already there, down to row 83). A new workflow goes in the first empty row of **By workflow** (down to row 43), columns A – D; when a workflow's tasks change, its column D changes too. Never write in the formula columns or in the other two tabs.
+4. Read the row back and check that it matches the files.
+5. If the connector isn't available, or the write is refused, finish the `.md` files, don't create another sheet, and tell the user which rows and cells still have to be updated.
+
 ## Index
 
 | # | Task | Depends on | Status |
@@ -63,7 +97,7 @@ A task never introduces a feature, screen, table, column, package or rule that i
 | [T-022](T-022-studio-logo.md) | Studio logo and final brand red | T-005, T-006, T-021 | Done |
 | [T-023](T-023-certificate-renewal.md) | Local HTTPS certificate renewal | T-019 | To do |
 | [T-024](T-024-own-account-settings.md) | Own account settings: own name, username and (owner / super admin) login method | T-006, T-007 | Done |
-| [T-025](T-025-print-status.md) | Print status: mark each photo printed / not printed (a dialog when the entry has several), one entry or several at once, `print_events` for the report | T-007, T-010, T-036, T-037 | To do |
+| [T-025](T-025-print-status.md) | Print status: mark each photo printed / not printed (a dialog when the entry has several), one entry or several at once, `print_events` for the report | T-007, T-010, T-036, T-037 | Done |
 | [T-026](T-026-failed-backup-notice.md) | Failed-backup notice for owner and super admin | T-007, T-018, T-021 | Done |
 | [T-027](T-027-ci-checks-on-pull-requests.md) | CI on every PR: separate Backend lint, Frontend lint, Tests and E2E (Playwright) checks, required to merge | T-002 | Done |
 | [T-028](T-028-pull-request-template.md) | Pull request description template: summary, task, type, changes, how to test, specs, checklist, screenshots, reviewer notes | T-002 | Done |

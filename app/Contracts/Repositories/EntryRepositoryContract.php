@@ -24,6 +24,14 @@ interface EntryRepositoryContract
     public function getWithPhotoNumbers(int $id): Entry;
 
     /**
+     * The entries with these IDs, with their photo numbers loaded.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Entry>
+     */
+    public function manyWithPhotoNumbers(array $ids): Collection;
+
+    /**
      * The entries with fewer photo numbers than photos, from all days, by
      * the time they were saved, with their photo numbers loaded.
      *
@@ -45,4 +53,9 @@ interface EntryRepositoryContract
         int $photosExpected,
         int $createdBy,
     ): Entry;
+
+    /**
+     * Adds 1 to the entry's version, once per save (architecture.md §5).
+     */
+    public function increaseVersion(Entry $entry): void;
 }

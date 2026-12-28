@@ -69,6 +69,8 @@ class PhotoNumberService implements PhotoNumberServiceContract
             }
 
             $this->savePhotoNumbers($entry, $data->photoNumbers, $data->assignedBy);
+            // A change to the entry: a save that started before it is refused (D2-37).
+            $this->entries->increaseVersion($entry);
             $this->broadcastAfterCommit(new PhotoNumbersAdded($entry->id));
 
             return $missing;
