@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-28 |
+| Last updated | 2026-12-29 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -76,7 +76,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 | Customer entry | Form: mobile, name, extra 1, extra 2, number of photos, same/different caption, save, cancel. Staff version can include photo number(s). **Added (2026-12-16):** "check your data" info banner above the form; "حفظ" opens a confirmation modal (text summary: name, mobile, extra 1, extra 2, empty ones hidden; one block per photo) with "تأكيد" / "رجوع للتعديل" — the same on the edit screen | عميل, staff, owner, super admin | 01, D1-32 – D1-37 |
 | Waiting for photo number | List of entries still missing photo numbers; newest first by default, sort dropdown (2026-12-16); name, time, last 4 mobile digits; add photo numbers with prefix dropdown | staff+ | 02 D2-2, D2-12–D2-15, D2-54 |
 | Ready for printing | Day-by-day list, oldest first by default with a sort dropdown (2026-12-16), of entries with all photo numbers, each under the Cairo day it became ready (its last photo number); mark the whole day printed, or set the rows still shown back, with one confirmed button (2026-12-25); an entry with several photos stays until all are printed (2026-12-25) | staff+ | 02 D2-15, D2-18, D2-41, D2-45, D2-51 – D2-53, D2-56 |
-| Search & copy | Search by photo number (contains, ignores prefix), name, mobile, date (**2026-12-16:** single day or range, quick picks today / yesterday / last 24 h / last 7 days); today first + "show older"; newest first by default with a sort dropdown (2026-12-16); copy button per field | staff+ | 02 D2-5–D2-7, D2-17, D2-20–D2-30, D2-45–D2-47 |
+| Search & copy | Search by photo number (contains, ignores prefix), name, mobile, date (**2026-12-16:** single day or range, quick picks today / yesterday / last 24 h / last 7 days); today first + "show older"; newest first by default with a sort dropdown (2026-12-16); copy button per field | staff+ | 02 D2-5–D2-7, D2-17, D2-20–D2-31, D2-45–D2-47, D2-57 |
 | Print status | Printed / not printed **for each photo** (2026-12-25; a dialog picks the photos when the entry has several) (only entries with all photo numbers), can switch back; every printing counted; one entry, or several at once from the ready list (2026-12-25) | staff+ | 02 D2-9, D2-31–D2-34, D2-42, D2-51, D2-53 |
 | Editing | Staff: within 10 min of saving; owner: any data, any time; photo number correction rules (never removed); number of photos editable | staff+, owner | 00 D10, 02 D2-4, D2-35, D2-43, D2-44 |
 | Printing report | Photos printed: totals and per staff member, optional customer names (sort dropdown, newest first by default, 2026-12-16), any day or range | owner, super admin | 00 D16, 02 D2-45 |

@@ -85,6 +85,12 @@ The app works on the studio network without internet; internet is only used for 
 |---|---|
 | "Ready for printing" list in detail: the day under the time of a customer entered on another day, no future days, what happens at midnight, a printed row someone else changed, and a whole-list change that fails or skips everyone | PRD 02 D2-55, D2-56; architecture.md §4; design-system DS-38; TDR-018; T-012 |
 
+## Requirement changes (2026-12-29)
+
+| Change | Where it is recorded |
+|---|---|
+| Search in detail: a "waiting for photo number" filter, numbers typed with their prefix or as a file name, names found whatever their hamzas (also in the waiting list), 50 results at a time, wrong dates, midnight, no mobile without its permission, and a failed copy | PRD 02 D2-57; PRD 03 D3-54; TDR-006; TDR-018; design-system DS-42; T-013 |
+
 ## Documentation
 
 **Product (business rules only)** — `docs/prd/`
