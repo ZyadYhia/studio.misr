@@ -39,6 +39,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | Done |
 | [T-037](../tasks/T-037-one-live-event-for-several-history-rows.md) | One live history event for several rows | Done |
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | The connection indicator in the header | Done |
+| [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | One place and shade for every dialog | Done |
 
 ## Steps
 

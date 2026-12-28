@@ -29,6 +29,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-012](../tasks/T-012-ready-for-printing-list.md) | The ready list the entry moves to | To do |
 | [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu, access, landing page | Done |
+| [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The add photo number dialog's place and shade (DC-02 – DC-04) | Done |
 
 ## Steps
 

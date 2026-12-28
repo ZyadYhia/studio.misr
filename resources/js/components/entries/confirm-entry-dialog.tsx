@@ -70,7 +70,7 @@ export function ConfirmEntryDialog({
                 // Rendered outside the tablet layout, so it sets the tablet
                 // sizes itself (DS-11, DS-23).
                 className={cn(
-                    'max-h-[calc(100svh-2rem)] overflow-auto rounded-[14px] bg-card text-control',
+                    'rounded-[14px] bg-card text-control',
                     tablet
                         ? 'size-tablet gap-5 p-8 data-[size=default]:sm:max-w-[640px]'
                         : 'gap-4 p-6 data-[size=default]:sm:max-w-[520px]',

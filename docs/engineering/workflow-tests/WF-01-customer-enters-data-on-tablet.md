@@ -29,6 +29,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-022](../tasks/T-022-studio-logo.md) | Logo in the tablet header | Done |
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | Tablet header | Done |
 | [T-038](../tasks/T-038-review-dialog-closes-at-once-after-saving.md) | The review dialog closes at once after «تأكيد» | Done |
+| [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The review dialog's place and shade (DC-04) | Done |
 
 ## Steps
 

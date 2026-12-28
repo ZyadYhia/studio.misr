@@ -26,22 +26,22 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-01](WF-01-customer-enters-data-on-tablet.md) | Customer enters their data on the tablet<br>العميل بيدخل بياناته على التابلت | T-005, T-006, T-007, T-010, T-021, T-022, T-032, T-038 |
-| [WF-02](WF-02-staff-enters-customer-data-on-pc.md) | Staff enter a customer's data on the PC<br>الموظف بيدخل بيانات العميل من الكمبيوتر | T-005, T-006, T-007, T-009, T-010, T-016, T-017, T-021, T-032, T-038 |
+| [WF-01](WF-01-customer-enters-data-on-tablet.md) | Customer enters their data on the tablet<br>العميل بيدخل بياناته على التابلت | T-005, T-006, T-007, T-010, T-021, T-022, T-032, T-038, T-039 |
+| [WF-02](WF-02-staff-enters-customer-data-on-pc.md) | Staff enter a customer's data on the PC<br>الموظف بيدخل بيانات العميل من الكمبيوتر | T-005, T-006, T-007, T-009, T-010, T-016, T-017, T-021, T-032, T-038, T-039 |
 
 ### Photo numbers and printing — أرقام الصور والطباعة
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-03](WF-03-add-photo-numbers-from-waiting-list.md) | Add photo numbers from the waiting list<br>إضافة أرقام الصور من «في انتظار رقم الصورة» | T-006, T-007, T-009, T-010, T-011, T-012, T-016, T-021 |
-| [WF-04](WF-04-print-the-days-photos.md) | Print the day's photos<br>طباعة صور اليوم من «جاهز للطباعة» | T-006, T-007, T-011, T-012, T-013, T-016, T-021, T-025, T-036, T-037 |
+| [WF-03](WF-03-add-photo-numbers-from-waiting-list.md) | Add photo numbers from the waiting list<br>إضافة أرقام الصور من «في انتظار رقم الصورة» | T-006, T-007, T-009, T-010, T-011, T-012, T-016, T-021, T-039 |
+| [WF-04](WF-04-print-the-days-photos.md) | Print the day's photos<br>طباعة صور اليوم من «جاهز للطباعة» | T-006, T-007, T-011, T-012, T-013, T-016, T-021, T-025, T-036, T-037, T-039 |
 
 ### Search and editing — البحث والتعديل
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-05](WF-05-find-and-copy-caption.md) | Find a customer by photo number and copy the caption<br>البحث برقم الصورة ونسخ البيانات | T-006, T-007, T-011, T-013, T-014, T-016, T-021, T-025, T-036 |
-| [WF-06](WF-06-fix-customer-data-or-photo-number.md) | Fix a customer's data or photo number<br>تعديل بيانات العميل وتصحيح رقم الصورة | T-006, T-007, T-010, T-011, T-012, T-013, T-014, T-016, T-025, T-036 |
+| [WF-05](WF-05-find-and-copy-caption.md) | Find a customer by photo number and copy the caption<br>البحث برقم الصورة ونسخ البيانات | T-006, T-007, T-011, T-013, T-014, T-016, T-021, T-025, T-036, T-039 |
+| [WF-06](WF-06-fix-customer-data-or-photo-number.md) | Fix a customer's data or photo number<br>تعديل بيانات العميل وتصحيح رقم الصورة | T-006, T-007, T-010, T-011, T-012, T-013, T-014, T-016, T-025, T-036, T-039 |
 
 ### Report and activity history — التقرير وسجل النشاط
 
@@ -54,9 +54,9 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-09](WF-09-manage-an-account.md) | Manage an account from hiring to leaving<br>إدارة حساب موظف من أول يوم لحد ما يمشي | T-006, T-007, T-008, T-016, T-017, T-021, T-033, T-034 |
-| [WF-10](WF-10-create-a-role-and-use-it.md) | Create a role and give it to someone<br>إنشاء دور جديد وإعطاؤه لموظف | T-006, T-007, T-008, T-016, T-017, T-021, T-032, T-033 |
-| [WF-11](WF-11-change-photo-number-prefixes.md) | Change the camera's photo number prefixes<br>تغيير بادئات رقم الصورة | T-006, T-007, T-009, T-010, T-016, T-021, T-033, T-034 |
+| [WF-09](WF-09-manage-an-account.md) | Manage an account from hiring to leaving<br>إدارة حساب موظف من أول يوم لحد ما يمشي | T-006, T-007, T-008, T-016, T-017, T-021, T-033, T-034, T-039 |
+| [WF-10](WF-10-create-a-role-and-use-it.md) | Create a role and give it to someone<br>إنشاء دور جديد وإعطاؤه لموظف | T-006, T-007, T-008, T-016, T-017, T-021, T-032, T-033, T-039 |
+| [WF-11](WF-11-change-photo-number-prefixes.md) | Change the camera's photo number prefixes<br>تغيير بادئات رقم الصورة | T-006, T-007, T-009, T-010, T-016, T-021, T-033, T-034, T-039 |
 | [WF-12](WF-12-change-my-own-account.md) | Change my own name and login<br>تعديل بيانات حسابي وطريقة الدخول | T-006, T-007, T-008, T-016, T-021, T-024 |
 
 ### Login, app frame and system pages — الدخول والإطار العام وصفحات النظام
@@ -71,4 +71,4 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-16](WF-16-a-full-studio-day.md) | A full studio day, from the tablet to the report<br>يوم كامل في الاستوديو من التابلت للتقرير | T-005, T-006, T-007, T-009, T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-021, T-025, T-036, T-037, T-032 |
+| [WF-16](WF-16-a-full-studio-day.md) | A full studio day, from the tablet to the report<br>يوم كامل في الاستوديو من التابلت للتقرير | T-005, T-006, T-007, T-009, T-010, T-011, T-012, T-013, T-014, T-015, T-016, T-021, T-025, T-036, T-037, T-032, T-039 |
