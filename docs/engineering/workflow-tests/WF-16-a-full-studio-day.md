@@ -30,7 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-010](../tasks/T-010-customer-entry-form.md) | The entry form | Done |
 | [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | The waiting list | Done |
 | [T-012](../tasks/T-012-ready-for-printing-list.md) | The ready list | Done |
-| [T-013](../tasks/T-013-search-and-copy.md) | Search and copy | To do |
+| [T-013](../tasks/T-013-search-and-copy.md) | Search and copy | Done |
 | [T-014](../tasks/T-014-editing-entries.md) | Corrections | To do |
 | [T-015](../tasks/T-015-owner-printing-report.md) | The report | To do |
 | [T-016](../tasks/T-016-activity-history.md) | The history | Done |

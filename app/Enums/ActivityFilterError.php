@@ -3,8 +3,9 @@
 namespace App\Enums;
 
 /**
- * What was wrong with the activity history's filters (PRD 03 D3-54). The
- * page shows one line for it and the rows for the filters that remain.
+ * What was wrong with the filters of the activity history (PRD 03 D3-54) or
+ * the search (PRD 02 D2-57 h). The page shows one line for it and the rows
+ * for the filters that remain.
  */
 enum ActivityFilterError: string
 {

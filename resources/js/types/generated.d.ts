@@ -161,6 +161,37 @@ fixed: boolean,
 accountsCount: number,
 permissions: string[],
 };
+export type SearchFiltersData = {
+photoNumber: string | null,
+name: string | null,
+mobile: string | null,
+status: App.Enums.SearchStatus | null,
+period: App.Enums.SearchPeriod | null,
+from: string | null,
+to: string | null,
+older: boolean,
+sort: App.Enums.SortOrder,
+page: number,
+today: string,
+error: App.Enums.ActivityFilterError | null,
+};
+export type SearchResultData = {
+id: number,
+name: string,
+extra1: string | null,
+extra2: string | null,
+mobile: string | null,
+date: string,
+time: string,
+isToday: boolean,
+isYesterday: boolean,
+isThisYear: boolean,
+print: App.DataTransferObjects.Output.PrintStatusData,
+};
+export type SearchResultsData = {
+entries: App.DataTransferObjects.Output.SearchResultData[],
+total: number,
+};
 export type WaitingEntryData = {
 id: number,
 name: string,
@@ -195,6 +226,8 @@ export type PrintAction = 'printed' | 'unprinted';
 export type PrintStatus = 'not_printed' | 'printed';
 export type Role = 'super_admin' | 'studio_owner' | 'staff' | 'client';
 export type Screen = 'entries.create' | 'entries.waiting' | 'entries.ready' | 'search.index' | 'reports.printing' | 'activity.index' | 'photo-number-prefixes.index' | 'accounts.index' | 'roles.index';
+export type SearchPeriod = 'today' | 'yesterday' | 'last_24_hours' | 'last_7_days';
+export type SearchStatus = 'not_printed' | 'printed' | 'waiting';
 export type SortOrder = 'newest' | 'oldest';
 export type Theme = 'light' | 'dark';
 }

@@ -24,7 +24,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-006](../tasks/T-006-authentication.md) | Login | Done |
 | [T-007](../tasks/T-007-realtime-foundation.md) | Live updates | Done |
 | [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | Photo numbers on entries | Done |
-| [T-013](../tasks/T-013-search-and-copy.md) | Search and copy | To do |
+| [T-013](../tasks/T-013-search-and-copy.md) | Search and copy | Done |
 | [T-014](../tasks/T-014-editing-entries.md) | The edit button in the results | To do |
 | [T-016](../tasks/T-016-activity-history.md) | The history link's target | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu and access | Done |

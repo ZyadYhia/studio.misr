@@ -19,6 +19,22 @@ class EntryPolicy
     }
 
     /**
+     * "Search and copy" (PRD 03 permission table; PRD 02 D2-30).
+     */
+    public function search(User $user): bool
+    {
+        return $user->hasPermissionTo(Permission::SearchAndCopy);
+    }
+
+    /**
+     * "See customer mobile" (PRD 03 permission table; PRD 02 D2-57 j).
+     */
+    public function seeMobile(User $user): bool
+    {
+        return $user->hasPermissionTo(Permission::SeeCustomerMobile);
+    }
+
+    /**
      * "Mark printed / set back to not printed" (PRD 03 permission table).
      */
     public function markPrinted(User $user): bool
