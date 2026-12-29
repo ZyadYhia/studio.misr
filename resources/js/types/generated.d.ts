@@ -85,6 +85,39 @@ export type ChangedEntryData = {
 id: number,
 version: number,
 };
+export type EditedEntryData = {
+id: number,
+name: string,
+extra1: string | null,
+extra2: string | null,
+mobile: string | null,
+date: string,
+time: string,
+isToday: boolean,
+isYesterday: boolean,
+isThisYear: boolean,
+enteredBy: string,
+enteredOnTablet: boolean,
+photoNumbers: App.DataTransferObjects.Output.EditedPhotoNumberData[],
+print: App.DataTransferObjects.Output.PrintStatusData,
+canEditData: boolean,
+canAddNumbers: boolean,
+window: App.Enums.EntryEditWindow,
+closesAt: string | null,
+secondsLeft: number | null,
+};
+export type EditedPhotoNumberData = {
+id: number,
+prefix: string,
+number: string,
+status: App.Enums.PrintStatus,
+canCorrect: boolean,
+};
+export type EntryEditAccessData = {
+anyTime: boolean,
+dataSecondsLeft: number | null,
+numberSecondsLeft: number | null,
+};
 export type LoginAccountData = {
 username: string,
 name: string,
@@ -187,6 +220,7 @@ isToday: boolean,
 isYesterday: boolean,
 isThisYear: boolean,
 print: App.DataTransferObjects.Output.PrintStatusData,
+edit: App.DataTransferObjects.Output.EntryEditAccessData | null,
 };
 export type SearchResultsData = {
 entries: App.DataTransferObjects.Output.SearchResultData[],
@@ -204,6 +238,7 @@ isThisYear: boolean,
 mobileEnding: string | null,
 photosExpected: number,
 photoNumbers: string[],
+edit: App.DataTransferObjects.Output.EntryEditAccessData | null,
 };
 export type WaitingFiltersData = {
 search: string | null,
@@ -218,6 +253,7 @@ export type ActivitySubjectLabel = 'photo_number_prefixes' | 'google_drive_uploa
 export type BackupStatus = 'success' | 'failed';
 export type BroadcastChannel = 'entries' | 'accounts' | 'settings' | 'backup-status' | 'history' | 'roles';
 export type CaptionMode = 'same' | 'different';
+export type EntryEditWindow = 'any_time' | 'open' | 'own_numbers' | 'closed' | 'numbers_only';
 export type Locale = 'ar' | 'en';
 export type LoginMethod = 'pin' | 'password';
 export type Permission = 'entries.create' | 'photo_numbers.add' | 'photo_numbers.correct_own_recent' | 'photo_numbers.correct_any' | 'entries.search' | 'entries.see_mobile' | 'entries.mark_printed' | 'entries.edit_recent' | 'entries.edit_any' | 'reports.printing.view' | 'settings.manage' | 'accounts.staff.manage' | 'accounts.owner.create' | 'accounts.client.create' | 'accounts.owner.status' | 'own_account.login_method' | 'own_account.profile' | 'roles.manage' | 'roles.assign' | 'system.core' | 'system.monitoring' | 'activity_log.view' | 'backups.status' | 'tablet.log_in';

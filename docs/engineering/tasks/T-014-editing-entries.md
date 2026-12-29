@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Last groomed | 2026-12-29 |
 | Type | Feature |
 | Depends on | T-011, T-012, T-013, T-025 |
@@ -82,27 +82,34 @@ Decided with the user on 2026-12-29 while grooming; recorded in PRD 02 D2-59 unl
 - **Missing permissions:** each part by its own; a hidden mobile stays as saved (i).
 - **URLs** and one save for everything (d; architecture.md §4).
 
+**Decided while building (2026-12-29, with the user)**, recorded in PRD 02 D2-59 j – m:
+
+- **The countdown reaches zero:** the time line says «الوقت خلص» in place of the minutes left; the fields stay open.
+- **Own numbers with different ends:** the line gives the earliest one.
+- **A role that corrects numbers but doesn't edit data:** its own sentence.
+- **Entered by a staff account:** the account's name, without «(التابلت)».
+
 ## Open questions (answer before starting)
 
 None. All answered on 2026-12-12 and 2026-12-29 (see above).
 
 ## Acceptance criteria
 
-- [ ] Staff edit entry data only within 10 minutes of saving; any staff member can — tested at the boundaries.
-- [ ] Staff correct only photo numbers they added, within 10 minutes — tested.
-- [ ] Owner / super admin edit any field at any time — tested.
-- [ ] Owner / super admin change the print status of each photo on its own (D2-53) — tested.
-- [ ] Edit screen shows the check banner; saving goes through the confirmation modal ("تأكيد" saves, "رجوع للتعديل" saves nothing) — tested.
-- [ ] Concurrent save refused with the warning and fresh data — tested (Pest + Playwright).
-- [ ] Number of photos editable under the same rules, never below the photo numbers already added; raising it returns a complete entry to the waiting list — tested.
-- [ ] Every edit logged with old / new values, who, when; no delete route and no way to remove a photo number exists — tested.
-- [ ] **Added (2026-12-29):** «تعديل» shows in search and the waiting list only when the user can change something on the entry; «رجوع» returns to the same screen, and asks first when changes are not saved — tested.
-- [ ] **Added (2026-12-29):** after the entry's 10 minutes, a staff member can change only the numbers they added less than 10 minutes ago; a save after the time ran out is refused with the sentence of the design — tested.
-- [ ] **Added (2026-12-29):** another person's save shows the warning and the latest data on the open edit screen at once — tested (Playwright).
-- [ ] **Added (2026-12-29):** one save changes everything or nothing; «حفظ» is off until something changes; a failed save keeps what was typed — tested.
-- [ ] **Added (2026-12-29):** a missing number can be added; a saved number can't be emptied; a removed prefix stays only for its own number; the duplicate-today warning shows only under a changed number — tested.
-- [ ] **Added (2026-12-29):** a part without its permission is hidden and refused by the server, and a hidden mobile stays as saved — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Staff edit entry data only within 10 minutes of saving; any staff member can — tested at the boundaries. *Proof:* `EditEntryTest` "until 9:59, whoever saved the entry", "refuses staff at 10:01".
+- [x] Staff correct only photo numbers they added, within 10 minutes — tested. *Proof:* `EditEntryTest` "their own number until 9:59", "refuses staff at 10:01", "a colleague's number".
+- [x] Owner / super admin edit any field at any time — tested. *Proof:* `EditEntryTest` "opens everything" and "saves for the owner and the super admin at any time", "correct any number at any time".
+- [x] Owner / super admin change the print status of each photo on its own (D2-53) — tested. *Proof:* `EditEntryTest` "changes one photo of several, with a print event"; Vitest `entries/edit` "changes one photo of several".
+- [x] Edit screen shows the check banner; saving goes through the confirmation modal ("تأكيد" saves, "رجوع للتعديل" saves nothing) — tested. *Proof:* Vitest `entries/edit` "has the entry, who entered it, the banner and the time left", "goes through the review: back keeps what is typed and saves nothing".
+- [x] Concurrent save refused with the warning and fresh data — tested (Pest + Playwright). *Proof:* `EditEntryTest` "refuses a save that started from an older version"; `edit.spec.ts` "the second of two saves is refused and shows the first".
+- [x] Number of photos editable under the same rules, never below the photo numbers already added; raising it returns a complete entry to the waiting list — tested. *Proof:* `EditEntryTest` "the number of photos"; `edit.spec.ts` "the owner raises the number of photos: the entry waits again".
+- [x] Every edit logged with old / new values, who, when; no delete route and no way to remove a photo number exists — tested. *Proof:* `EditEntryTest` "logs only the changed fields, with old and new values, who and when", "has no route that deletes an entry or removes a photo number"; `activity.spec.ts` "staff edit an entry and the owner sees the old and new values in its history".
+- [x] **Added (2026-12-29):** «تعديل» shows in search and the waiting list only when the user can change something on the entry; «رجوع» returns to the same screen, and asks first when changes are not saved — tested. *Proof:* `EditEntryTest` "«تعديل» on the lists", "goes back to the list it was opened from"; Vitest `search`, `entries/waiting`; `edit.spec.ts` "go back to it", "leaving with unsaved changes asks first".
+- [x] **Added (2026-12-29):** after the entry's 10 minutes, a staff member can change only the numbers they added less than 10 minutes ago; a save after the time ran out is refused with the sentence of the design — tested. *Proof:* `EditEntryTest` "leaves only the own recent numbers open after that"; Vitest `entries/edit` "leaves only the own number open, and sends only it", "locks the fields when the time ran out before the save".
+- [x] **Added (2026-12-29):** another person's save shows the warning and the latest data on the open edit screen at once — tested (Playwright). *Proof:* `edit.spec.ts` "another person's save shows at once on the open screen".
+- [x] **Added (2026-12-29):** one save changes everything or nothing; «حفظ» is off until something changes; a failed save keeps what was typed — tested. *Proof:* `EditEntryTest` "one save"; Vitest `entries/edit` "is off until something changes", "keeps what is typed when the save fails".
+- [x] **Added (2026-12-29):** a missing number can be added; a saved number can't be emptied; a removed prefix stays only for its own number; the duplicate-today warning shows only under a changed number — tested. *Proof:* `EditEntryTest` "adding a missing number", "refuses an emptied number", "keeps a removed prefix for the number saved with it only"; Vitest `entries/edit` "warns only under a changed number used today".
+- [x] **Added (2026-12-29):** a part without its permission is hidden and refused by the server, and a hidden mobile stays as saved — tested. *Proof:* `EditEntryTest` "hides the mobile", "keeps the saved mobile of a user who cannot see it", the "is refused without" tests; Vitest `entries/edit` "hides each part without its permission".
+- [x] Definition of Done (tasks/README.md) met. *Proof:* `composer check` parts, `npm run build` and `npm run test:e2e` pass; the 14 states of the T-014 board compared with the built screens.
 
 ## Change log
 

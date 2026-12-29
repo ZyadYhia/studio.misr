@@ -4,6 +4,7 @@ namespace App\Http\Requests\PhotoNumbers;
 
 use App\DataTransferObjects\Input\AddPhotoNumbersData;
 use App\DataTransferObjects\Input\NewPhotoNumberData;
+use App\Http\Requests\Entries\Concerns\DescribesEntryEditor;
 use App\Http\Requests\Entries\Concerns\ValidatesCaption;
 use App\Models\Entry;
 use App\Models\PhotoNumber;
@@ -20,7 +21,7 @@ use Illuminate\Validation\Rule;
  */
 class AddPhotoNumbersRequest extends FormRequest
 {
-    use ValidatesCaption;
+    use DescribesEntryEditor, ValidatesCaption;
 
     public function authorize(): bool
     {

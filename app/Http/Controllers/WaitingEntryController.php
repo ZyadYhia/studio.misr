@@ -46,7 +46,7 @@ class WaitingEntryController extends Controller
         } catch (TooManyPhotoNumbersException) {
             // The dialog stays open with the entry's latest numbers, also
             // when it has just left the list (PRD 02 D2-54).
-            Inertia::flash('waitingEntry', $this->photoNumbers->entry($data->entryId)->toArray());
+            Inertia::flash('waitingEntry', $this->photoNumbers->entry($data->entryId, $request->editor())->toArray());
 
             return back()->withErrors(['photo_numbers' => __('waiting.dialog.changed')]);
         }

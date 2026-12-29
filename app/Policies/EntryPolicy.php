@@ -35,6 +35,37 @@ class EntryPolicy
     }
 
     /**
+     * Opens the edit screen: any of the four edit and correct permissions
+     * (PRD 02 D2-59 a, b). What is open on it follows each one, and the
+     * 10 minutes are the service's (architecture.md §5).
+     */
+    public function edit(User $user): bool
+    {
+        return $user->hasAnyPermission([
+            Permission::EditRecentEntry,
+            Permission::EditAnyEntry,
+            Permission::CorrectOwnRecentPhotoNumber,
+            Permission::CorrectAnyPhotoNumber,
+        ]);
+    }
+
+    /**
+     * "Edit entry data (within 10 min)" (PRD 03 permission table).
+     */
+    public function editRecent(User $user): bool
+    {
+        return $user->hasPermissionTo(Permission::EditRecentEntry);
+    }
+
+    /**
+     * "Edit entry data (any time)" (PRD 03 permission table).
+     */
+    public function editAny(User $user): bool
+    {
+        return $user->hasPermissionTo(Permission::EditAnyEntry);
+    }
+
+    /**
      * "Mark printed / set back to not printed" (PRD 03 permission table).
      */
     public function markPrinted(User $user): bool

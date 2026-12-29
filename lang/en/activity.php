@@ -75,11 +75,13 @@ return [
     'actions' => [
         'entry' => [
             'created' => 'Entry created',
+            'edited' => 'Entry edited',
             'printed' => 'Marked printed',
             'set_not_printed' => 'Set back to not printed',
         ],
         'photo_number' => [
             'added' => 'Photo number added',
+            'corrected' => 'Photo number corrected',
         ],
         'auth' => [
             'logged_in' => 'Logged in',

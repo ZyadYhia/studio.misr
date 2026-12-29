@@ -21,6 +21,15 @@ class PhotoNumberRepository implements PhotoNumberRepositoryContract
         ]);
     }
 
+    public function correct(PhotoNumber $photoNumber, string $prefix, string $number): void
+    {
+        $photoNumber->update([
+            'prefix' => $prefix,
+            'number' => $number,
+            'full_number' => $prefix.$number,
+        ]);
+    }
+
     public function setPrintStatus(array $ids, PrintStatus $status): void
     {
         PhotoNumber::query()->whereKey($ids)->update(['print_status' => $status]);

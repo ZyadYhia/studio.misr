@@ -27,6 +27,13 @@ interface EntryRepositoryContract
     public function getWithPhotoNumbers(int $id): Entry;
 
     /**
+     * The entry with its photo numbers and who created it, with their role.
+     *
+     * @throws ModelNotFoundException<Entry>
+     */
+    public function getForEditing(int $id): Entry;
+
+    /**
      * The entries with these IDs, with their photo numbers loaded.
      *
      * @param  list<int>  $ids
@@ -89,6 +96,19 @@ interface EntryRepositoryContract
         int $photosExpected,
         int $createdBy,
     ): Entry;
+
+    /**
+     * Writes the entry's data. The version is raised once for the whole save,
+     * by increaseVersion().
+     */
+    public function update(
+        Entry $entry,
+        string $name,
+        ?string $mobile,
+        ?string $extra1,
+        ?string $extra2,
+        int $photosExpected,
+    ): void;
 
     /**
      * Adds 1 to the entry's version, once per save (architecture.md §5).

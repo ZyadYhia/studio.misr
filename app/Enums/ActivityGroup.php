@@ -39,8 +39,8 @@ enum ActivityGroup: string
         return match ($this) {
             self::EntryCreated => ['entry.created'],
             self::PhotoNumberAdded => ['photo_number.added'],
-            self::PhotoNumberCorrected,
-            self::EntryEdited => [],
+            self::PhotoNumberCorrected => ['photo_number.corrected'],
+            self::EntryEdited => ['entry.edited'],
             self::MarkedPrinted => ['entry.printed'],
             self::SetNotPrinted => ['entry.set_not_printed'],
             self::SettingsChanged => [

@@ -14,9 +14,15 @@ use Carbon\CarbonImmutable;
 interface PhotoNumberRepositoryContract
 {
     /**
-     * `full_number` is written once from the prefix and the number (TDR-006).
+     * `full_number` is written from the prefix and the number (TDR-006).
      */
     public function create(Entry $entry, string $prefix, string $number, int $assignedBy): PhotoNumber;
+
+    /**
+     * Writes the right prefix and number on the same row, so its print
+     * status, who added it and when stay as they are (PRD 02 D2-4, D2-59).
+     */
+    public function correct(PhotoNumber $photoNumber, string $prefix, string $number): void;
 
     /**
      * @param  list<int>  $ids

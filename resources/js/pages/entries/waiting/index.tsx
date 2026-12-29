@@ -22,7 +22,11 @@ type Props = {
     photoNumbersToday: string[];
 };
 
-const ENTRY_EVENTS = ['.entry.created', '.photo_number.added'];
+const ENTRY_EVENTS = [
+    '.entry.created',
+    '.photo_number.added',
+    '.entry.updated',
+];
 const ENTRY_PROPS = ['entries', 'total', 'photoNumbersToday'];
 
 /**

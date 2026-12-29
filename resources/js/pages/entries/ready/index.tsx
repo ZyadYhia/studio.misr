@@ -39,6 +39,7 @@ const ENTRY_EVENTS = [
     '.entry.created',
     '.photo_number.added',
     '.print_status.changed',
+    '.entry.updated',
 ];
 // The day too: a reload just after midnight moves the list to the new day.
 const PROPS = ['entries', 'filters'];

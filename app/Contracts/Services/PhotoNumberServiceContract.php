@@ -3,6 +3,7 @@
 namespace App\Contracts\Services;
 
 use App\DataTransferObjects\Input\AddPhotoNumbersData;
+use App\DataTransferObjects\Input\EntryEditorData;
 use App\DataTransferObjects\Input\WaitingFilterData;
 use App\DataTransferObjects\Output\WaitingEntryData;
 use App\Exceptions\TooManyPhotoNumbersException;
@@ -36,7 +37,7 @@ interface PhotoNumberServiceContract
     /**
      * One entry as the waiting list shows it, also once it is complete.
      */
-    public function entry(int $id): WaitingEntryData;
+    public function entry(int $id, EntryEditorData $viewer): WaitingEntryData;
 
     /**
      * Adds photo numbers to an entry, all of them or none, and returns how

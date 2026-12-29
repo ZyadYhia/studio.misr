@@ -43,7 +43,7 @@ vi.mock('@inertiajs/react', () => ({
     ),
     setLayoutProps: vi.fn(),
     router: inertia,
-    usePage: () => ({ url: '/search', props: {} }),
+    usePage: () => ({ url: '/search?photo_number=45', props: {} }),
 }));
 
 // jsdom has no ResizeObserver, which a checkbox inside a form uses.
@@ -92,6 +92,7 @@ function result(
                 status: isPrinted ? 'printed' : 'not_printed',
             })),
         },
+        edit: null,
         ...overrides,
     };
 }
@@ -509,7 +510,12 @@ describe('the results', () => {
 
         expect(useLiveReload).toHaveBeenCalledWith(
             'entries',
-            ['.entry.created', '.photo_number.added', '.print_status.changed'],
+            [
+                '.entry.created',
+                '.photo_number.added',
+                '.print_status.changed',
+                '.entry.updated',
+            ],
             ['results', 'filters'],
         );
     });
@@ -587,5 +593,76 @@ describe('the print status', () => {
 
         finish();
         expect(screen.queryByTestId('printed-photos-dialog')).toBeNull();
+    });
+});
+
+describe('«تعديل» (D2-59 a, b)', () => {
+    const access = (
+        overrides: Partial<NonNullable<SearchResult['edit']>> = {},
+    ) => ({
+        anyTime: false,
+        dataSecondsLeft: null,
+        numberSecondsLeft: null,
+        ...overrides,
+    });
+    const showEdit = (edit: SearchResult['edit']) =>
+        show({ entries: [result(7, [false], { edit })] });
+    const editButton = () => screen.queryByTestId('edit-entry');
+
+    afterEach(() => vi.useRealTimers());
+
+    it('opens the entry and comes back to this search', () => {
+        showEdit(access({ anyTime: true }));
+
+        expect(editButton()).toHaveTextContent('تعديل');
+        expect(editButton()).toHaveAttribute(
+            'href',
+            '/entries/7/edit?back=%2Fsearch%3Fphoto_number%3D45',
+        );
+        expect(editButton()).not.toHaveAttribute('title');
+        expect(screen.queryByTestId('edit-locked')).toBeNull();
+    });
+
+    it.each([
+        [{ dataSecondsLeft: 301 }, 'متاح للتعديل 6 دقايق كمان'],
+        [{ dataSecondsLeft: 120 }, 'متاح للتعديل دقيقتين كمان'],
+        [{ dataSecondsLeft: 60 }, 'متاح للتعديل دقيقة كمان'],
+        [{ numberSecondsLeft: 420 }, 'تصحيح الرقم اللي ضفته متاح 7 دقايق كمان'],
+    ])('says how long is left: %o', (left, title) => {
+        showEdit(access(left));
+
+        expect(editButton()).toHaveAttribute('title', title);
+    });
+
+    it('counts down, and ends as «التعديل لصاحب الاستوديو»', () => {
+        vi.useFakeTimers();
+        showEdit(access({ dataSecondsLeft: 70 }));
+        expect(editButton()).toHaveAttribute(
+            'title',
+            'متاح للتعديل دقيقتين كمان',
+        );
+
+        act(() => void vi.advanceTimersByTime(15_000));
+        expect(editButton()).toHaveAttribute(
+            'title',
+            'متاح للتعديل دقيقة كمان',
+        );
+
+        act(() => void vi.advanceTimersByTime(60_000));
+        expect(editButton()).toBeNull();
+        expect(screen.getByTestId('edit-locked')).toHaveTextContent(
+            'التعديل لصاحب الاستوديو',
+        );
+        expect(screen.getByTestId('edit-locked')).toHaveAttribute(
+            'title',
+            'عدّت أكتر من 10 دقايق على الحفظ، التعديل متاح لصاحب الاستوديو فقط',
+        );
+    });
+
+    it('shows nothing to a user who never edits', () => {
+        showEdit(null);
+
+        expect(editButton()).toBeNull();
+        expect(screen.queryByTestId('edit-locked')).toBeNull();
     });
 });

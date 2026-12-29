@@ -251,7 +251,12 @@ describe('the list', () => {
 
         expect(useLiveReload).toHaveBeenCalledWith(
             'entries',
-            ['.entry.created', '.photo_number.added', '.print_status.changed'],
+            [
+                '.entry.created',
+                '.photo_number.added',
+                '.print_status.changed',
+                '.entry.updated',
+            ],
             ['entries', 'filters'],
         );
     });

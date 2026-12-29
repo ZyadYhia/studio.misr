@@ -229,6 +229,8 @@ describe('saving', function () {
                 throw new RuntimeException('The disk is full.');
             }
 
+            public function correct(PhotoNumber $photoNumber, string $prefix, string $number): void {}
+
             public function setPrintStatus(array $ids, PrintStatus $status): void {}
 
             public function fullNumbersSavedBetween(CarbonImmutable $from, CarbonImmutable $to): array

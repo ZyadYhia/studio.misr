@@ -14,6 +14,8 @@ type Props = {
     prefixes: string[];
     prefix: string;
     number: string;
+    /** Shown, but can't be changed (PRD 02 D2-59 b). */
+    disabled?: boolean;
     invalid?: boolean;
     prefixInvalid?: boolean;
     describedBy?: string;
@@ -33,6 +35,7 @@ export function PhotoNumberField({
     prefixes,
     prefix,
     number,
+    disabled = false,
     invalid = false,
     prefixInvalid = false,
     describedBy,
@@ -49,7 +52,12 @@ export function PhotoNumberField({
         >
             {/* Radix takes the page's direction otherwise: "IMG_" would read
                 "_IMG" on an Arabic page. */}
-            <Select dir="ltr" value={prefix} onValueChange={onPrefixChange}>
+            <Select
+                dir="ltr"
+                value={prefix}
+                disabled={disabled}
+                onValueChange={onPrefixChange}
+            >
                 <SelectTrigger
                     aria-label={t('entries.photo_numbers.prefix')}
                     aria-invalid={prefixInvalid || undefined}
@@ -78,6 +86,7 @@ export function PhotoNumberField({
                 inputMode="numeric"
                 autoComplete="off"
                 value={number}
+                disabled={disabled}
                 placeholder={t('entries.photo_numbers.number')}
                 aria-invalid={invalid || undefined}
                 aria-describedby={describedBy}

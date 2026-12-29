@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import {
     afterEach,
     beforeEach,
@@ -40,9 +41,12 @@ vi.mock('@/hooks/use-live-reload', () => ({
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
+    Link: ({ children, ...props }: { children: ReactNode; href: string }) => (
+        <a {...props}>{children}</a>
+    ),
     setLayoutProps: vi.fn(),
     router: inertia,
-    usePage: () => ({ url: '/entries/waiting', props: {} }),
+    usePage: () => ({ url: '/entries/waiting?sort=oldest', props: {} }),
 }));
 
 const prefixes = [
@@ -63,6 +67,7 @@ function entry(overrides: Partial<WaitingEntry> = {}): WaitingEntry {
         mobileEnding: '4821',
         photosExpected: 1,
         photoNumbers: [],
+        edit: null,
         ...overrides,
     };
 }
@@ -308,7 +313,7 @@ describe('the waiting list', () => {
 
         expect(useLiveReload).toHaveBeenCalledWith(
             'entries',
-            ['.entry.created', '.photo_number.added'],
+            ['.entry.created', '.photo_number.added', '.entry.updated'],
             ['entries', 'total', 'photoNumbersToday'],
         );
         expect(useLiveReload).toHaveBeenCalledWith(
@@ -488,5 +493,38 @@ describe('the add dialog', () => {
         fireEvent.click(screen.getByTestId('add-cancel'));
         expect(screen.queryByTestId('add-numbers-dialog')).toBeNull();
         expect(inertia.post).not.toHaveBeenCalled();
+    });
+});
+
+describe('«تعديل» (D2-59 a)', () => {
+    const access = {
+        anyTime: false,
+        dataSecondsLeft: 360,
+        numberSecondsLeft: null,
+    };
+
+    it('opens the entry and comes back to this list', () => {
+        render(page({ entries: [entry({ edit: access })] }));
+        const button = screen.getByTestId('edit-entry');
+
+        expect(button).toHaveAttribute(
+            'href',
+            '/entries/1/edit?back=%2Fentries%2Fwaiting%3Fsort%3Doldest',
+        );
+        expect(button).toHaveAttribute('title', 'متاح للتعديل 6 دقايق كمان');
+    });
+
+    it('is not shown when there is nothing the user can change', () => {
+        render(
+            page({
+                entries: [
+                    entry({ edit: { ...access, dataSecondsLeft: null } }),
+                    entry({ id: 2, edit: null }),
+                ],
+            }),
+        );
+
+        expect(screen.queryByTestId('edit-entry')).toBeNull();
+        expect(screen.queryByTestId('edit-locked')).toBeNull();
     });
 });

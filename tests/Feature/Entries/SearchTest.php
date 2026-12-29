@@ -163,7 +163,7 @@ describe('a result', function () {
             ->and(data_get($result, 'print.photosPrinted'))->toBe(1)
             ->and(data_get($result, 'print.photos.*.fullNumber'))->toBe(['IMG_0482', 'IMG_0483', 'IMG_0484'])
             ->and(array_keys((array) $result))->toBe([
-                'id', 'name', 'extra1', 'extra2', 'mobile', 'date', 'time', 'isToday', 'isYesterday', 'isThisYear', 'print',
+                'id', 'name', 'extra1', 'extra2', 'mobile', 'date', 'time', 'isToday', 'isYesterday', 'isThisYear', 'print', 'edit',
             ]);
     });
 

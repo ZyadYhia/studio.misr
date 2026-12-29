@@ -17,6 +17,7 @@ class SearchResultData extends Data
      * @param  string  $date  Cairo day it was entered, YYYY-MM-DD.
      * @param  string  $time  Cairo time it was entered, HH:MM.
      * @param  bool  $isThisYear  Whether the Cairo day is in this year; an earlier one shows its year.
+     * @param  EntryEditAccessData|null  $edit  Null for a user who never edits entries (D2-59 a).
      */
     public function __construct(
         public int $id,
@@ -30,5 +31,6 @@ class SearchResultData extends Data
         public bool $isYesterday,
         public bool $isThisYear,
         public PrintStatusData $print,
+        public ?EntryEditAccessData $edit,
     ) {}
 }
