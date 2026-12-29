@@ -99,6 +99,29 @@ function changePrints(PrintStatus $status, array $entries, ?User $user = null): 
         ->put(route('entries.print-status.update-many'), ['status' => $status->value, 'entries' => $entries]);
 }
 
+/**
+ * What the screens get for an entry printEntry() made.
+ *
+ * @return array<string, mixed>
+ */
+function latestStatus(Entry $entry, string $status): array
+{
+    $printed = printedPhotos($entry);
+
+    return [
+        'entryId' => $entry->id,
+        'version' => $entry->refresh()->version,
+        'status' => $status,
+        'photosPrinted' => count(array_filter($printed)),
+        'photosExpected' => $entry->photos_expected,
+        'photos' => array_map(fn (int $id, int $index): array => [
+            'id' => $id,
+            'fullNumber' => 'IMG_000'.($index + 1),
+            'status' => $printed[$index] ? 'printed' : 'not_printed',
+        ], photoIds($entry), array_keys($printed)),
+    ];
+}
+
 function expectNothingSaved(): void
 {
     expect(PrintEvent::query()->count())->toBe(0)
@@ -174,6 +197,26 @@ describe('one entry', function () {
                 && $event->broadcastOn()->name === 'private-entries'
                 && $event->broadcastWith() === ['ids' => [$entry->id]],
         );
+    });
+
+    it('sends the latest status back after a save and after a refusal', function () {
+        $entry = printEntry([false, false]);
+
+        changePrint($entry, [photoIds($entry)[0]])
+            ->assertInertiaFlash('printStatus', ['saved' => true, 'latest' => latestStatus($entry, 'not_printed')]);
+        expect($entry->refresh()->version)->toBe(2);
+
+        changePrint($entry, photoIds($entry), version: 1)
+            ->assertInertiaFlash('printStatus', ['saved' => false, 'latest' => latestStatus($entry, 'not_printed')]);
+        expect(printedPhotos($entry))->toBe([true, false]);
+    });
+
+    it('sends no status when the change is refused for another reason', function () {
+        $entry = printEntry([false], expected: 2);
+
+        changePrint($entry, photoIds($entry))
+            ->assertSessionHasErrors('print_status')
+            ->assertInertiaFlashMissing('printStatus');
     });
 
     it('saves nothing when nothing differs', function () {
@@ -293,6 +336,7 @@ describe('several entries at once', function () {
             ->assertInertiaFlash('printStatuses', [
                 'changed' => [['id' => $first->id, 'version' => 2], ['id' => $second->id, 'version' => 2]],
                 'skipped' => 0,
+                'latest' => [],
             ]);
         expect(printedPhotos($first))->toBe([true])
             ->and(printedPhotos($second))->toBe([true, true, true])
@@ -321,7 +365,15 @@ describe('several entries at once', function () {
         changePrints(PrintStatus::Printed, array_map(
             fn (Entry $entry): array => ['id' => $entry->id, 'version' => 1],
             [$stale, $good, $printed, $incomplete],
-        ))->assertInertiaFlash('printStatuses', ['changed' => [['id' => $good->id, 'version' => 2]], 'skipped' => 3]);
+        ))
+            ->assertInertiaFlash('printStatuses.changed', [['id' => $good->id, 'version' => 2]])
+            ->assertInertiaFlash('printStatuses.skipped', 3)
+            // The latest status of each one skipped (D2-56 e).
+            ->assertInertiaFlash('printStatuses.latest', [
+                latestStatus($stale, 'not_printed'),
+                latestStatus($printed, 'printed'),
+                latestStatus($incomplete, 'not_printed'),
+            ]);
 
         expect(printedPhotos($good))->toBe([true])
             ->and(printedPhotos($stale))->toBe([false])
@@ -346,7 +398,11 @@ describe('several entries at once', function () {
         $entry = printEntry([true]);
 
         changePrints(PrintStatus::Printed, [['id' => $entry->id, 'version' => 1]])
-            ->assertInertiaFlash('printStatuses', ['changed' => [], 'skipped' => 1]);
+            ->assertInertiaFlash('printStatuses', [
+                'changed' => [],
+                'skipped' => 1,
+                'latest' => [latestStatus($entry, 'printed')],
+            ]);
         expectNothingSaved();
     });
 

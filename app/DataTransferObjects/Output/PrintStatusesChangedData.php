@@ -14,9 +14,11 @@ class PrintStatusesChangedData extends Data
     /**
      * @param  list<ChangedEntryData>  $changed
      * @param  int  $skipped  How many entries were left as they are.
+     * @param  list<PrintStatusData>  $latest  The entries skipped, as they are now.
      */
     public function __construct(
         public array $changed,
         public int $skipped,
+        public array $latest,
     ) {}
 }

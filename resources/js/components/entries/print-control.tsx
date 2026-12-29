@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { update } from '@/routes/entries/print-status';
 
 type PrintStatusData = App.DataTransferObjects.Output.PrintStatusData;
+type PrintStatusChangedData =
+    App.DataTransferObjects.Output.PrintStatusChangedData;
 
 type Props = {
     entry: PrintStatusData;
@@ -16,6 +18,17 @@ type Props = {
      * moves or removes the row.
      */
     onChoosePhotos: (entry: PrintStatusData) => void;
+    /**
+     * What the server did, with the entry's latest print status: also when
+     * the change was refused because someone else changed the entry first
+     * (PRD 02 D2-55, D2-56).
+     */
+    onChanged?: (result: PrintStatusChangedData) => void;
+    /** A save started (true) or ended (false). */
+    onSaving?: (saving: boolean) => void;
+    /** While the page saves something else. */
+    disabled?: boolean;
+    className?: string;
 };
 
 /**
@@ -23,7 +36,14 @@ type Props = {
  * through the photo dialog with several (PRD 02 D2-9, D2-32, D2-42, D2-53,
  * D2-55, DS-39). Shown only to users who may mark entries printed.
  */
-export function PrintControl({ entry, onChoosePhotos }: Props) {
+export function PrintControl({
+    entry,
+    onChoosePhotos,
+    onChanged,
+    onSaving,
+    disabled = false,
+    className,
+}: Props) {
     const { t } = useTranslation();
     const [saving, setSaving] = useState(false);
 
@@ -50,6 +70,7 @@ export function PrintControl({ entry, onChoosePhotos }: Props) {
         };
 
         setSaving(true);
+        onSaving?.(true);
         router.put(
             update.url(entry.entryId),
             {
@@ -59,13 +80,21 @@ export function PrintControl({ entry, onChoosePhotos }: Props) {
             {
                 preserveScroll: true,
                 preserveState: true,
+                onFlash: ({ printStatus }) => {
+                    if (printStatus !== undefined) {
+                        onChanged?.(printStatus);
+                    }
+                },
                 onError: (errors) =>
                     toast.error(
                         errors.print_status ?? t('entries.save_failed'),
                     ),
                 onHttpException: failed,
                 onNetworkError: failed,
-                onFinish: () => setSaving(false),
+                onFinish: () => {
+                    setSaving(false);
+                    onSaving?.(false);
+                },
             },
         );
     }
@@ -75,8 +104,9 @@ export function PrintControl({ entry, onChoosePhotos }: Props) {
             type="button"
             size="sm"
             variant={setsBack ? 'ghost' : 'outline'}
+            className={className}
             onClick={press}
-            disabled={saving}
+            disabled={saving || disabled}
             data-test="print-control"
         >
             {setsBack ? (

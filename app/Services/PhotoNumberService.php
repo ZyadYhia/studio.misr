@@ -16,12 +16,13 @@ use App\Models\Entry;
 use App\Models\PhotoNumber;
 use App\Services\Concerns\RunsInTransactions;
 use App\Services\Concerns\SavesPhotoNumbers;
+use App\Services\Concerns\ShowsTimeEntered;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Config\Repository as Config;
 
 class PhotoNumberService implements PhotoNumberServiceContract
 {
-    use RunsInTransactions, SavesPhotoNumbers;
+    use RunsInTransactions, SavesPhotoNumbers, ShowsTimeEntered;
 
     public function __construct(
         private readonly PhotoNumberRepositoryContract $photoNumbers,
@@ -79,17 +80,17 @@ class PhotoNumberService implements PhotoNumberServiceContract
 
     private function row(Entry $entry, CarbonImmutable $today): WaitingEntryData
     {
-        $at = CarbonImmutable::instance($entry->created_at ?? CarbonImmutable::now())->setTimezone($today->getTimezone());
+        $entered = $this->timeEntered($entry, $today);
 
         return new WaitingEntryData(
             id: $entry->id,
             name: $entry->name,
             info: $entry->extra_1 ?? $entry->extra_2,
-            date: $at->toDateString(),
-            time: $at->format('H:i'),
-            isToday: $at->isSameDay($today),
-            isYesterday: $at->isSameDay($today->subDay()),
-            isThisYear: $at->year === $today->year,
+            date: $entered['date'],
+            time: $entered['time'],
+            isToday: $entered['isToday'],
+            isYesterday: $entered['isYesterday'],
+            isThisYear: $entered['isThisYear'],
             mobileEnding: $entry->mobile === null ? null : substr($entry->mobile, -4),
             photosExpected: $entry->photos_expected,
             photoNumbers: array_values($entry->photoNumbers

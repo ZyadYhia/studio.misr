@@ -19,9 +19,6 @@ return [
         'photo_numbers' => 'أرقام الصور',
         'action' => 'إجراء',
     ],
-    'no_info' => 'بدون معلومات إضافية',
-    'today' => 'النهاردة',
-    'yesterday' => 'امبارح',
     'progress' => ':added من :expected',
     'add' => 'إضافة رقم الصورة',
     'no_results' => [

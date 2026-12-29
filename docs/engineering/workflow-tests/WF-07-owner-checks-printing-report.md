@@ -23,7 +23,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 |---|---|---|
 | [T-006](../tasks/T-006-authentication.md) | Login | Done |
 | [T-007](../tasks/T-007-realtime-foundation.md) | Live updates | Done |
-| [T-012](../tasks/T-012-ready-for-printing-list.md) | Marking printed from the list, one and all | To do |
+| [T-012](../tasks/T-012-ready-for-printing-list.md) | Marking printed from the list, one and all | Done |
 | [T-013](../tasks/T-013-search-and-copy.md) | Marking printed from search | To do |
 | [T-015](../tasks/T-015-owner-printing-report.md) | The report | To do |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Landing page and access | Done |

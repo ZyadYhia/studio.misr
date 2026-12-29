@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Last groomed | 2026-12-28 |
 | Type | Feature |
 | Depends on | T-011, T-025 |
@@ -104,20 +104,20 @@ None. The design changes of 2026-12-25 were approved by the user the same day; t
 
 ## Acceptance criteria
 
-- [ ] List shows complete, not-printed entries for the chosen Cairo day, oldest first by default; opens on today; other days selectable — tested.
-- [ ] Sort dropdown switches oldest / newest first by entry time, kept while switching days — tested.
-- [ ] ~~Marking printed from the list (T-025) removes the entry; setting it back returns it~~ **Changed (2026-12-25):** an entry marked printed from the list stays with the printed badge and can be set back there; it leaves on a page refresh or a day change; one printed on another screen leaves at once (D2-52) — tested.
-- [ ] «تمت طباعة الكل» marks every not-printed entry of the chosen day, and «رجوع الكل لـ «لم تُطبع»» sets back only the rows still shown as printed; both only after confirming (D2-51) — tested.
-- [ ] An entry with several photos stays until all are printed, with the number printed on its row; marking all marks every photo, and setting all back leaves photos printed earlier (D2-51, D2-53) — tested.
-- [ ] Entries changed by someone else meanwhile are skipped, and the message shows how many were changed and skipped — tested.
-- [ ] A day with nothing ready shows the empty list — tested.
-- [ ] The list updates live — tested.
-- [ ] A row shows its extra info, and the day under the time when it was entered on another day than the chosen one (D2-56 a, b) — tested.
-- [ ] No future day can be chosen, a wrong or future date opens today, and at midnight a list open on today moves to the new day (D2-56 c, d) — tested.
-- [ ] A printed row that someone else changed stays with its latest data after the refusal, and can then be set back (D2-56 e) — tested.
-- [ ] The confirmation's number follows the list, confirming changes the rows shown then, and it closes at zero (D2-56 f) — tested.
-- [ ] A whole-list change that fails keeps the confirmation open with the alert; when everyone was skipped, a warning gives the number skipped (D2-56 g, h) — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] List shows complete, not-printed entries for the chosen Cairo day, oldest first by default; opens on today; other days selectable — tested.
+- [x] Sort dropdown switches oldest / newest first by entry time, kept while switching days — tested.
+- [x] ~~Marking printed from the list (T-025) removes the entry; setting it back returns it~~ **Changed (2026-12-25):** an entry marked printed from the list stays with the printed badge and can be set back there; it leaves on a page refresh or a day change; one printed on another screen leaves at once (D2-52) — tested.
+- [x] «تمت طباعة الكل» marks every not-printed entry of the chosen day, and «رجوع الكل لـ «لم تُطبع»» sets back only the rows still shown as printed; both only after confirming (D2-51) — tested.
+- [x] An entry with several photos stays until all are printed, with the number printed on its row; marking all marks every photo, and setting all back leaves photos printed earlier (D2-51, D2-53) — tested.
+- [x] Entries changed by someone else meanwhile are skipped, and the message shows how many were changed and skipped — tested.
+- [x] A day with nothing ready shows the empty list — tested.
+- [x] The list updates live — tested.
+- [x] A row shows its extra info, and the day under the time when it was entered on another day than the chosen one (D2-56 a, b) — tested.
+- [x] No future day can be chosen, a wrong or future date opens today, and at midnight a list open on today moves to the new day (D2-56 c, d) — tested.
+- [x] A printed row that someone else changed stays with its latest data after the refusal, and can then be set back (D2-56 e) — tested.
+- [x] The confirmation's number follows the list, confirming changes the rows shown then, and it closes at zero (D2-56 f) — tested.
+- [x] A whole-list change that fails keeps the confirmation open with the alert; when everyone was skipped, a warning gives the number skipped (D2-56 g, h) — tested.
+- [x] Definition of Done (tasks/README.md) met.
 
 ## Change log
 

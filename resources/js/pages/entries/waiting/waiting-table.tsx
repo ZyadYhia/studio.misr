@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
-import { dayText, mobileText } from './day';
+import { dayText } from '@/lib/entry-day';
+import { mobileText } from './mobile';
 import type { WaitingEntry } from './types';
 
 /**
@@ -52,7 +53,7 @@ export function WaitingTable({
                                         {entry.name}
                                     </span>
                                     <span className="text-xs wrap-anywhere text-muted-foreground">
-                                        {entry.info ?? t('waiting.no_info')}
+                                        {entry.info ?? t('entries.no_info')}
                                     </span>
                                 </div>
                             </td>

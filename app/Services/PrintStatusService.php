@@ -11,11 +11,14 @@ use App\DataTransferObjects\Input\ActivityData;
 use App\DataTransferObjects\Input\ChangePrintStatusData;
 use App\DataTransferObjects\Input\ChangePrintStatusesData;
 use App\DataTransferObjects\Input\EntryToChangeData;
+use App\DataTransferObjects\Input\ReadyFilterData;
 use App\DataTransferObjects\Output\ChangedEntryData;
 use App\DataTransferObjects\Output\PrintStatusData;
 use App\DataTransferObjects\Output\PrintStatusesChangedData;
+use App\DataTransferObjects\Output\ReadyEntryData;
 use App\Enums\PrintAction;
 use App\Enums\PrintStatus;
+use App\Enums\SortOrder;
 use App\Events\PrintStatusChanged;
 use App\Exceptions\EntryChangedException;
 use App\Exceptions\MissingPhotoNumbersException;
@@ -24,10 +27,12 @@ use App\Models\Entry;
 use App\Models\PhotoNumber;
 use App\Services\Concerns\RunsInTransactions;
 use App\Services\Concerns\ShowsPrintStatus;
+use App\Services\Concerns\ShowsTimeEntered;
+use Carbon\CarbonImmutable;
 
 class PrintStatusService implements PrintStatusServiceContract
 {
-    use RunsInTransactions, ShowsPrintStatus;
+    use RunsInTransactions, ShowsPrintStatus, ShowsTimeEntered;
 
     public function __construct(
         private readonly EntryRepositoryContract $entries,
@@ -35,6 +40,20 @@ class PrintStatusService implements PrintStatusServiceContract
         private readonly PrintEventRepositoryContract $printEvents,
         private readonly ActivityLogServiceContract $activities,
     ) {}
+
+    public function readyEntries(ReadyFilterData $filters): array
+    {
+        // The day starts and ends in Cairo time; the query runs on UTC.
+        return array_values($this->entries
+            ->readyForPrinting($filters->day, $filters->day->addDay(), $filters->sort === SortOrder::NewestFirst)
+            ->map(fn (Entry $entry): ReadyEntryData => $this->readyEntry($entry, $filters->today))
+            ->all());
+    }
+
+    public function latest(int $entryId): PrintStatusData
+    {
+        return $this->printStatus($this->entries->getWithPhotoNumbers($entryId));
+    }
 
     public function change(ChangePrintStatusData $data): PrintStatusData
     {
@@ -79,13 +98,21 @@ class PrintStatusService implements PrintStatusServiceContract
                 ->manyWithPhotoNumbers(array_map(fn (EntryToChangeData $sent): int => $sent->id, $data->entries))
                 ->keyBy('id');
             $changed = [];
+            $skipped = [];
             $activities = [];
 
             foreach ($data->entries as $sent) {
                 $entry = $entries->get($sent->id);
-                $photos = $entry === null ? [] : $this->photosToChange($entry, $sent, $data->status);
 
-                if ($entry === null || $photos === []) {
+                if ($entry === null) {
+                    continue;
+                }
+
+                $photos = $this->photosToChange($entry, $sent, $data->status);
+
+                if ($photos === []) {
+                    $skipped[] = $this->printStatus($entry);
+
                     continue;
                 }
 
@@ -101,8 +128,26 @@ class PrintStatusService implements PrintStatusServiceContract
                 ));
             }
 
-            return new PrintStatusesChangedData($changed, count($data->entries) - count($changed));
+            return new PrintStatusesChangedData($changed, count($data->entries) - count($changed), $skipped);
         });
+    }
+
+    private function readyEntry(Entry $entry, CarbonImmutable $today): ReadyEntryData
+    {
+        $entered = $this->timeEntered($entry, $today);
+
+        return new ReadyEntryData(
+            id: $entry->id,
+            name: $entry->name,
+            info: $entry->extra_1 ?? $entry->extra_2,
+            enteredAt: $entered['at'],
+            date: $entered['date'],
+            time: $entered['time'],
+            isToday: $entered['isToday'],
+            isYesterday: $entered['isYesterday'],
+            isThisYear: $entered['isThisYear'],
+            print: $this->printStatus($entry),
+        );
     }
 
     /**
