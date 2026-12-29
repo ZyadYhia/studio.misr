@@ -17,6 +17,9 @@ import { showLanguage } from '@/lib/i18n';
 type Entry = App.DataTransferObjects.Output.PrintStatusData;
 
 type VisitOptions = {
+    onFlash: (flash: {
+        printStatus?: App.DataTransferObjects.Output.PrintStatusChangedData;
+    }) => void;
     onSuccess: () => void;
     onError: (errors: Record<string, string>) => void;
     onHttpException: () => boolean | void;
@@ -185,6 +188,70 @@ describe('an entry with one photo', () => {
         visit().onError({ print_status: 'ناقص رقم' });
 
         expect(toast.error).toHaveBeenCalledExactlyOnceWith('ناقص رقم');
+    });
+});
+
+describe('the page', () => {
+    const result = { saved: false, latest: entry([true, false]) };
+    const events: string[] = [];
+    const listeners = {
+        onChanged: (got: unknown) => events.push(JSON.stringify(got)),
+        onSaving: (saving: boolean) => events.push(String(saving)),
+    };
+
+    it.each([
+        [
+            'control',
+            () => {
+                render(
+                    <PrintControl
+                        entry={entry([false])}
+                        onChoosePhotos={vi.fn()}
+                        {...listeners}
+                    />,
+                );
+                fireEvent.click(control());
+            },
+        ],
+        [
+            'photo dialog',
+            () => {
+                render(
+                    <PrintedPhotosDialog
+                        entry={entry([false, false])}
+                        name="مريم خالد"
+                        onClose={vi.fn()}
+                        {...listeners}
+                    />,
+                );
+                fireEvent.click(saveButton());
+            },
+        ],
+    ])(
+        'hears from the %s when a save starts, what it did and when it ends',
+        (_name, save) => {
+            events.length = 0;
+            save();
+            act(() => {
+                visit().onFlash({});
+                visit().onFlash({ printStatus: result });
+                visit().onFinish();
+            });
+
+            expect(events).toEqual(['true', JSON.stringify(result), 'false']);
+        },
+    );
+
+    it('can hold the control back while it saves something else', () => {
+        render(
+            <PrintControl
+                entry={entry([false])}
+                onChoosePhotos={vi.fn()}
+                disabled
+            />,
+        );
+
+        expect(control()).toBeDisabled();
     });
 });
 

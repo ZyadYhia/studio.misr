@@ -19,11 +19,22 @@ import {
 import { cn } from '@/lib/utils';
 import { update } from '@/routes/entries/print-status';
 
+type PrintStatusChangedData =
+    App.DataTransferObjects.Output.PrintStatusChangedData;
+
 type Props = {
     /** The entry as it was when the dialog opened: its version is sent. */
     entry: App.DataTransferObjects.Output.PrintStatusData;
     name: string;
     onClose: () => void;
+    /**
+     * What the server did, with the entry's latest print status: also when
+     * the change was refused because someone else changed the entry first
+     * (PRD 02 D2-55, D2-56).
+     */
+    onChanged?: (result: PrintStatusChangedData) => void;
+    /** A save started (true) or ended (false). */
+    onSaving?: (saving: boolean) => void;
 };
 
 /**
@@ -31,7 +42,13 @@ type Props = {
  * printed (PRD 02 D2-42, D2-53, D2-55, DS-39; design: Ready and Search
  * artboards).
  */
-export function PrintedPhotosDialog({ entry, name, onClose }: Props) {
+export function PrintedPhotosDialog({
+    entry,
+    name,
+    onClose,
+    onChanged,
+    onSaving,
+}: Props) {
     const { t } = useTranslation();
     const complete = entry.photos.length >= entry.photosExpected;
 
@@ -65,12 +82,18 @@ export function PrintedPhotosDialog({ entry, name, onClose }: Props) {
 
         setError(undefined);
         setSaving(true);
+        onSaving?.(true);
         router.put(
             update.url(entry.entryId),
             { version: entry.version, printed: ticked },
             {
                 preserveScroll: true,
                 preserveState: true,
+                onFlash: ({ printStatus }) => {
+                    if (printStatus !== undefined) {
+                        onChanged?.(printStatus);
+                    }
+                },
                 // Also when someone else changed the entry: the page has its
                 // latest data and the warning is a toast (D2-55).
                 onSuccess: onClose,
@@ -78,7 +101,10 @@ export function PrintedPhotosDialog({ entry, name, onClose }: Props) {
                     setError(errors.print_status ?? t('entries.save_failed')),
                 onHttpException: failed,
                 onNetworkError: failed,
-                onFinish: () => setSaving(false),
+                onFinish: () => {
+                    setSaving(false);
+                    onSaving?.(false);
+                },
             },
         );
     }

@@ -118,6 +118,10 @@ id: number,
 fullNumber: string,
 status: App.Enums.PrintStatus,
 };
+export type PrintStatusChangedData = {
+saved: boolean,
+latest: App.DataTransferObjects.Output.PrintStatusData,
+};
 export type PrintStatusData = {
 entryId: number,
 version: number,
@@ -129,6 +133,25 @@ photos: App.DataTransferObjects.Output.PhotoPrintStatusData[],
 export type PrintStatusesChangedData = {
 changed: App.DataTransferObjects.Output.ChangedEntryData[],
 skipped: number,
+latest: App.DataTransferObjects.Output.PrintStatusData[],
+};
+export type ReadyEntryData = {
+id: number,
+name: string,
+info: string | null,
+enteredAt: number,
+date: string,
+time: string,
+isToday: boolean,
+isYesterday: boolean,
+isThisYear: boolean,
+print: App.DataTransferObjects.Output.PrintStatusData,
+};
+export type ReadyFiltersData = {
+day: string,
+today: string,
+yesterday: string,
+sort: App.Enums.SortOrder,
 };
 export type RoleData = {
 id: number,

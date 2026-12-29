@@ -65,4 +65,8 @@ return [
         'mobile' => 'Egyptian mobile: 11 digits starting with 010, 011, 012 or 015',
         'prefix' => 'Pick the prefix',
     ],
+    // An entry's row, on every list (D2-54).
+    'no_info' => 'No extra info',
+    'today' => 'Today',
+    'yesterday' => 'Yesterday',
 ];

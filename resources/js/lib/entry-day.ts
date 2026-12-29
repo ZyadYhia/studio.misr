@@ -1,22 +1,29 @@
 import type { TFunction } from 'i18next';
-import type { WaitingEntry } from './types';
+
+/** The day an entry was entered, in Cairo time, as the server sends it. */
+type EntryDay = {
+    date: string;
+    isToday: boolean;
+    isYesterday: boolean;
+    isThisYear: boolean;
+};
 
 /**
  * The day an entry was entered: «النهاردة», «امبارح», or «الثلاثاء 15
- * ديسمبر», with the year when it isn't this one (PRD 02 D2-54). Digits are
- * English in both languages.
+ * ديسمبر», with the year when it isn't this one (PRD 02 D2-54, D2-56).
+ * Digits are English in both languages.
  */
 export function dayText(
     t: TFunction,
     language: App.Enums.Locale,
-    entry: WaitingEntry,
+    entry: EntryDay,
 ): string {
     if (entry.isToday) {
-        return t('waiting.today');
+        return t('entries.today');
     }
 
     if (entry.isYesterday) {
-        return t('waiting.yesterday');
+        return t('entries.yesterday');
     }
 
     const width = language === 'ar' ? 'long' : 'short';
@@ -39,9 +46,4 @@ export function dayText(
         part('month'),
         ...(entry.isThisYear ? [] : [part('year')]),
     ].join(' ');
-}
-
-/** «•••• 4821», or «—» without a mobile. */
-export function mobileText(entry: WaitingEntry): string {
-    return entry.mobileEnding === null ? '—' : `•••• ${entry.mobileEnding}`;
 }

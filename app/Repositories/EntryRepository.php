@@ -3,7 +3,9 @@
 namespace App\Repositories;
 
 use App\Contracts\Repositories\EntryRepositoryContract;
+use App\Enums\PrintStatus;
 use App\Models\Entry;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
@@ -46,6 +48,22 @@ class EntryRepository implements EntryRepositoryContract
     public function countMissingPhotoNumbers(): int
     {
         return $this->missing()->count();
+    }
+
+    public function readyForPrinting(CarbonImmutable $from, CarbonImmutable $to, bool $newestFirst): Collection
+    {
+        $direction = $newestFirst ? 'desc' : 'asc';
+
+        return Entry::query()
+            ->with('photoNumbers')
+            ->has('photoNumbers', '>=', DB::raw('entries.photos_expected'))
+            ->whereHas('photoNumbers', fn (Builder $photos) => $photos->where('print_status', PrintStatus::NotPrinted))
+            // The last number was added in the period: one was, and none after it.
+            ->whereHas('photoNumbers', fn (Builder $photos) => $photos->where('created_at', '>=', $from->utc()))
+            ->whereDoesntHave('photoNumbers', fn (Builder $photos) => $photos->where('created_at', '>=', $to->utc()))
+            ->orderBy('created_at', $direction)
+            ->orderBy('id', $direction)
+            ->get();
     }
 
     public function create(

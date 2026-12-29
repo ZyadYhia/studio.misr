@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OwnAccountController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\PrintStatusController;
+use App\Http\Controllers\ReadyEntryController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\WaitingEntryController;
 use App\Models\Entry;
@@ -87,6 +88,10 @@ Route::middleware(['auth'])->group(function () {
         ->whereNumber('entry')
         ->name('entries.photo-numbers.store');
 
+    // The "ready for printing" list, day by day (PRD 02 D2-18, T-012). Its
+    // changes use the two routes below.
+    Route::get('entries/ready', [ReadyEntryController::class, 'index'])->name('entries.ready');
+
     // Marking photos printed and setting them back, for one entry or for
     // several at once (PRD 02 D2-51, D2-53, T-025).
     Route::put('entries/print-status', [PrintStatusController::class, 'updateMany'])
@@ -104,7 +109,6 @@ Route::middleware(['auth'])->group(function () {
             ->name($screen->value);
     };
 
-    $placeholder('entries/ready', Screen::ReadyForPrinting);
     $placeholder('search', Screen::Search);
     $placeholder('reports/printing', Screen::PrintingReport);
 });

@@ -3,6 +3,7 @@
 namespace App\Contracts\Repositories;
 
 use App\Models\Entry;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -41,6 +42,16 @@ interface EntryRepositoryContract
     public function missingPhotoNumbers(?string $search, bool $newestFirst): Collection;
 
     public function countMissingPhotoNumbers(): int;
+
+    /**
+     * The entries that have all their photo numbers, whose last one was added
+     * from $from until just before $to, and that aren't fully printed (PRD 02
+     * D2-15, D2-41, D2-53), by the time they were saved, with their photo
+     * numbers loaded.
+     *
+     * @return Collection<int, Entry>
+     */
+    public function readyForPrinting(CarbonImmutable $from, CarbonImmutable $to, bool $newestFirst): Collection;
 
     /**
      * A new entry: no photo numbers yet, version 1 (schema.md default).

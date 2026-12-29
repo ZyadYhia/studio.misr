@@ -4,18 +4,35 @@ namespace App\Contracts\Services;
 
 use App\DataTransferObjects\Input\ChangePrintStatusData;
 use App\DataTransferObjects\Input\ChangePrintStatusesData;
+use App\DataTransferObjects\Input\ReadyFilterData;
 use App\DataTransferObjects\Output\PrintStatusData;
 use App\DataTransferObjects\Output\PrintStatusesChangedData;
+use App\DataTransferObjects\Output\ReadyEntryData;
 use App\Exceptions\EntryChangedException;
 use App\Exceptions\MissingPhotoNumbersException;
 use App\Exceptions\PhotoNumberOfAnotherEntryException;
 
 /**
- * Marking photos printed and setting them back, from every screen that offers
- * it (PRD 02 D2-9, D2-32, D2-53, architecture.md §4 "Print status").
+ * The "ready for printing" list, and marking photos printed and setting them
+ * back from every screen that offers it (PRD 02 D2-9, D2-15, D2-18, D2-32,
+ * D2-53, architecture.md §4 "Print status").
  */
 interface PrintStatusServiceContract
 {
+    /**
+     * The entries ready for printing on the chosen day: they have all their
+     * photo numbers, the last one added that day, and aren't fully printed
+     * (D2-15, D2-41, D2-53).
+     *
+     * @return list<ReadyEntryData>
+     */
+    public function readyEntries(ReadyFilterData $filters): array;
+
+    /**
+     * The entry's print status as it is now.
+     */
+    public function latest(int $entryId): PrintStatusData;
+
     /**
      * Sets which photos of one entry are printed and returns its new status.
      * Only photos whose status differs change; when none does, nothing is

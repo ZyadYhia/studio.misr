@@ -19,9 +19,6 @@ return [
         'photo_numbers' => 'Photo numbers',
         'action' => 'Action',
     ],
-    'no_info' => 'No extra info',
-    'today' => 'Today',
-    'yesterday' => 'Yesterday',
     'progress' => ':added of :expected',
     'add' => 'Add photo number',
     'no_results' => [

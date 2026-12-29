@@ -26,7 +26,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-009](../tasks/T-009-settings-photo-number-prefixes.md) | Prefixes | Done |
 | [T-010](../tasks/T-010-customer-entry-form.md) | The entries that wait | Done |
 | [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | The waiting list and adding numbers | Done |
-| [T-012](../tasks/T-012-ready-for-printing-list.md) | The ready list the entry moves to | To do |
+| [T-012](../tasks/T-012-ready-for-printing-list.md) | The ready list the entry moves to | Done |
 | [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu, access, landing page | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The add photo number dialog's place and shade (DC-02 – DC-04) | Done |

@@ -19,8 +19,9 @@ import {
 } from '@/components/ui/dialog';
 import { useLanguage } from '@/hooks/use-language';
 import { photoNumberError } from '@/lib/caption-rules';
+import { dayText } from '@/lib/entry-day';
 import { store } from '@/routes/entries/photo-numbers';
-import { dayText, mobileText } from './day';
+import { mobileText } from './mobile';
 import type { WaitingEntry } from './types';
 
 /** What was typed in one field; no prefix means the default one. */
