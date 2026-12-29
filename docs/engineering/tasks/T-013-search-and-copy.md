@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Last groomed | 2026-12-29 |
 | Type | Feature |
 | Depends on | T-011, T-012, T-025 |
@@ -91,31 +91,33 @@ Decided with the user on 2026-12-29 while grooming; all recorded in PRD 02 D2-57
 - **A copy that fails** shows an error and selects the text (k). Also DS-42.
 - **A result that no longer fits the filter** leaves at once (l).
 
+**Decided while building (2026-12-29, with the user):** opening «يوم أو فترة…» while a quick pick is chosen keeps that pick's results, and «مسح التاريخ», until a date is chosen; the design's prototype went back to today. Recorded in PRD 02 D2-57 g.
+
 ## Open questions (answer before starting)
 
 None. Answered on 2026-12-16 and 2026-12-29 (see above); the design changes of 2026-12-29 are approved (see Design).
 
 ## Acceptance criteria
 
-- [ ] Photo number search matches "contains" and ignores prefixes — tested.
-- [ ] Name, mobile, date (alone or combined) and print-status filters work — tested.
-- [ ] A result with several photos is marked and set back through the photo dialog; a partly printed one is under "not printed" with the number printed (D2-53) — tested.
-- [ ] A result still missing a photo number offers only setting back its printed photos, and no control when none is printed (D2-42) — tested.
-- [ ] Today first, "عرض الأقدم" loads older, newest to oldest by default, each result dated — tested.
-- [ ] Date range and the quick picks (today, yesterday, last 24 hours = today + yesterday, last 7 days = today + the 7 days before) work alone and combined; "عرض الأقدم" hidden while a date is chosen — tested.
-- [ ] Sort dropdown switches newest / oldest first by entry time, kept while filtering — tested.
-- [ ] One copy button per field, no "copy all", copying changes nothing — tested.
-- [ ] An entry set back from search returns to the "ready for printing" list of its day (D2-32, D2-51) — tested.
-- [ ] "Not printed", "printed" and "waiting for photo number" each find only their entries, and every entry is under one of them (D2-57 a) — tested.
-- [ ] A number with its prefix and a pasted file name are found; a name is found whatever its hamzas, here and in the waiting list (D2-57 b, c) — tested.
-- [ ] 50 results at a time with «عرض المزيد», the count is of all results, and older results stay while searching (D2-57 d, e) — tested.
-- [ ] One date field is enough, a wrong filter is left out with its line, no future day, and today moves at midnight (D2-57 g – i) — tested.
-- [ ] Without "See customer mobile" no mobile is sent, shown or searched (D2-57 j) — tested.
-- [ ] A failed copy shows the error and selects the text (D2-57 k) — tested.
-- [ ] A result that no longer fits the filter leaves at once (D2-57 l) — tested.
-- [ ] The history link shows only with "View edit history" (D3-36) — tested.
-- [ ] "No results" message only; "عميل" can't search — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Photo number search matches "contains" and ignores prefixes — tested.
+- [x] Name, mobile, date (alone or combined) and print-status filters work — tested.
+- [x] A result with several photos is marked and set back through the photo dialog; a partly printed one is under "not printed" with the number printed (D2-53) — tested.
+- [x] A result still missing a photo number offers only setting back its printed photos, and no control when none is printed (D2-42) — tested.
+- [x] Today first, "عرض الأقدم" loads older, newest to oldest by default, each result dated — tested.
+- [x] Date range and the quick picks (today, yesterday, last 24 hours = today + yesterday, last 7 days = today + the 7 days before) work alone and combined; "عرض الأقدم" hidden while a date is chosen — tested.
+- [x] Sort dropdown switches newest / oldest first by entry time, kept while filtering — tested.
+- [x] One copy button per field, no "copy all", copying changes nothing — tested.
+- [x] An entry set back from search returns to the "ready for printing" list of its day (D2-32, D2-51) — tested.
+- [x] "Not printed", "printed" and "waiting for photo number" each find only their entries, and every entry is under one of them (D2-57 a) — tested.
+- [x] A number with its prefix and a pasted file name are found; a name is found whatever its hamzas, here and in the waiting list (D2-57 b, c) — tested.
+- [x] 50 results at a time with «عرض المزيد», the count is of all results, and older results stay while searching (D2-57 d, e) — tested.
+- [x] One date field is enough, a wrong filter is left out with its line, no future day, and today moves at midnight (D2-57 g – i) — tested.
+- [x] Without "See customer mobile" no mobile is sent, shown or searched (D2-57 j) — tested.
+- [x] A failed copy shows the error and selects the text (D2-57 k) — tested.
+- [x] A result that no longer fits the filter leaves at once (D2-57 l) — tested.
+- [x] The history link shows only with "View edit history" (D3-36) — tested.
+- [x] "No results" message only; "عميل" can't search — tested.
+- [x] Definition of Done (tasks/README.md) met.
 
 ## Change log
 

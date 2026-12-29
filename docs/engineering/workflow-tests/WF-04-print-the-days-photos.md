@@ -25,7 +25,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-007](../tasks/T-007-realtime-foundation.md) | Live updates | Done |
 | [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | Entries become ready | Done |
 | [T-012](../tasks/T-012-ready-for-printing-list.md) | The ready list and its two buttons | Done |
-| [T-013](../tasks/T-013-search-and-copy.md) | Setting back from search | To do |
+| [T-013](../tasks/T-013-search-and-copy.md) | Setting back from search | Done |
 | [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu and access | Done |
 | [T-025](../tasks/T-025-print-status.md) | The print status of each photo, the photo dialog, and the change of several entries | Done |

@@ -2,8 +2,10 @@
 
 namespace App\Contracts\Repositories;
 
+use App\Enums\SearchStatus;
 use App\Models\Entry;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
@@ -36,7 +38,7 @@ interface EntryRepositoryContract
      * The entries with fewer photo numbers than photos, from all days, by
      * the time they were saved, with their photo numbers loaded.
      *
-     * @param  string|null  $search  Part of the name or the mobile.
+     * @param  string|null  $search  Part of the name, whatever its hamzas (PRD 02 D2-57 c), or of the mobile.
      * @return Collection<int, Entry>
      */
     public function missingPhotoNumbers(?string $search, bool $newestFirst): Collection;
@@ -52,6 +54,29 @@ interface EntryRepositoryContract
      * @return Collection<int, Entry>
      */
     public function readyForPrinting(CarbonImmutable $from, CarbonImmutable $to, bool $newestFirst): Collection;
+
+    /**
+     * The entries that match everything given, by the time they were saved,
+     * with their photo numbers loaded: the first $limit of them and the count
+     * of all (PRD 02 D2-5, D2-17, D2-21, D2-57).
+     *
+     * @param  string|null  $photoNumber  Digits: part of the number, whatever its prefix. Anything else: part of the full number.
+     * @param  string|null  $name  Part of the name, whatever its hamzas.
+     * @param  string|null  $mobile  Part of the mobile.
+     * @param  CarbonImmutable|null  $from  Saved at this time or later.
+     * @param  CarbonImmutable|null  $until  Saved before this time.
+     * @return LengthAwarePaginator<int, Entry>
+     */
+    public function search(
+        ?string $photoNumber,
+        ?string $name,
+        ?string $mobile,
+        ?SearchStatus $status,
+        ?CarbonImmutable $from,
+        ?CarbonImmutable $until,
+        bool $newestFirst,
+        int $limit,
+    ): LengthAwarePaginator;
 
     /**
      * A new entry: no photo numbers yet, version 1 (schema.md default).

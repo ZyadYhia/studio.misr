@@ -10,6 +10,7 @@ use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\PrintStatusController;
 use App\Http\Controllers\ReadyEntryController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SearchController;
 use App\Http\Controllers\WaitingEntryController;
 use App\Models\Entry;
 use App\Models\User;
@@ -100,6 +101,9 @@ Route::middleware(['auth'])->group(function () {
         ->whereNumber('entry')
         ->name('entries.print-status.update');
 
+    // Search and copy (PRD 02 D2-5 – D2-8, D2-57, T-013). Read only.
+    Route::get('search', [SearchController::class, 'index'])->name('search.index');
+
     // Screens not built yet: their URL, name and permission are fixed here
     // with a placeholder page; each feature task replaces the placeholder
     // and keeps the URL and name (architecture.md §4 "Screen URLs", T-021).
@@ -109,7 +113,6 @@ Route::middleware(['auth'])->group(function () {
             ->name($screen->value);
     };
 
-    $placeholder('search', Screen::Search);
     $placeholder('reports/printing', Screen::PrintingReport);
 });
 

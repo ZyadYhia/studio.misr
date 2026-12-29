@@ -243,6 +243,12 @@ describe('the list', function () {
                 ->where('filters', ['search' => '3306', 'sort' => 'oldest']));
     });
 
+    it('finds a name whatever its hamzas and vowel marks', function (string $saved, string $typed) {
+        waitingEntry($saved, '2026-12-17 11:00');
+
+        expect(waitingNames(['search' => $typed]))->toBe([$saved]);
+    })->with([['أحمد', 'احمد'], ['آية', 'ايه'], ['مصطفي', 'مصطفى'], ['محمد', 'مُحمّد']]);
+
     it('ignores a search that is not text', function () {
         waitingEntry('يوسف', '2026-12-17 11:00');
 

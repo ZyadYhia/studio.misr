@@ -1,6 +1,7 @@
 import { ArrowDownUp } from 'lucide-react';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FilterChip } from '@/components/filter-chip';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -11,7 +12,6 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { useDelayedSearch } from '@/hooks/use-delayed-search';
-import { cn } from '@/lib/utils';
 import type { Filters, ReadyQuery } from './types';
 
 /**
@@ -66,22 +66,15 @@ export function ReadyFilters({
                         { day: today, label: 'entries.today' },
                         { day: yesterday, label: 'entries.yesterday' },
                     ].map(({ day, label }) => (
-                        <button
+                        <FilterChip
                             key={label}
-                            type="button"
-                            className={cn(
-                                'inline-flex h-8 items-center rounded-full border px-3 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:opacity-50',
-                                day === shown
-                                    ? 'border-primary bg-brand-50 text-primary dark:bg-brand-950'
-                                    : 'bg-card hover:bg-accent',
-                            )}
-                            aria-pressed={day === shown}
+                            on={day === shown}
                             disabled={disabled}
                             onClick={() => choose(day)}
                             data-test={`ready-${label.split('.')[1]}`}
                         >
                             {t(label)}
-                        </button>
+                        </FilterChip>
                     ))}
                 </div>
             </div>

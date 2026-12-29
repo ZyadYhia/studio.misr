@@ -26,7 +26,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-010](../tasks/T-010-customer-entry-form.md) | The shared form, banner and confirmation | Done |
 | [T-011](../tasks/T-011-waiting-list-add-photo-numbers.md) | The waiting list the entry can return to | Done |
 | [T-012](../tasks/T-012-ready-for-printing-list.md) | The ready list it leaves | Done |
-| [T-013](../tasks/T-013-search-and-copy.md) | Finding the entry | To do |
+| [T-013](../tasks/T-013-search-and-copy.md) | Finding the entry | Done |
 | [T-014](../tasks/T-014-editing-entries.md) | Editing and correcting | To do |
 | [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
 | [T-025](../tasks/T-025-print-status.md) | Print status on the edit screen | Done |
