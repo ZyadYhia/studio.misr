@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
  * chosen option as a raised `--background` pill (design-system.md DS-29).
  * Used by the language switch and the light/dark choice, in the user menu
  * (full width) and on the tablet header (DS-9). Follows the PC / tablet
- * control height (DS-11).
+ * control height (DS-11); the options are larger on the tablet (DS-29).
  */
 export function SegmentedControl({
     className,
@@ -37,7 +37,7 @@ export function SegmentedItem({
     return (
         <ToggleGroupItem
             className={cn(
-                'h-full min-w-fit shrink gap-1.5 rounded-md px-3 whitespace-nowrap text-muted-foreground group-data-[full=true]/segmented:flex-1 first:rounded-md last:rounded-md hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm',
+                'h-full min-w-fit shrink gap-1.5 rounded-md px-3 whitespace-nowrap text-muted-foreground group-data-[full=true]/segmented:flex-1 first:rounded-md last:rounded-md hover:bg-transparent hover:text-foreground data-[state=on]:bg-background data-[state=on]:text-foreground data-[state=on]:shadow-sm [.size-tablet_&]:px-4 [.size-tablet_&]:text-base',
                 className,
             )}
             {...props}

@@ -29,6 +29,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-024](../tasks/T-024-own-account-settings.md) | The account settings item in the user menu | Done |
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | Login, shell and 403 look | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Sidebar look | Done |
+| [T-040](../tasks/T-040-tablet-message-place-and-header-switch-size.md) | The size of the language and theme switches in the tablet header (DC-19) | Done |
 
 ## Steps
 

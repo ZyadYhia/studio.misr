@@ -9,7 +9,7 @@
 | Who | "عميل" (tablet); staff to log the tablet in |
 | Starts when | The tablet is on the login page. |
 | Ends when | The entry is saved without a photo number and the form is empty, in Arabic. |
-| References | PRD 01 (all); PRD 03 D3-8, D3-21, D3-22, D3-25, D3-41; TDR-009; TDR-013; TDR-018; design-system.md DS-9, DS-11, DS-22, DS-23, DS-37 |
+| References | PRD 01 (all); PRD 03 D3-8, D3-21, D3-22, D3-25, D3-41; TDR-009; TDR-013; TDR-018; design-system.md DS-9, DS-11, DS-22, DS-23, DS-29, DS-37 |
 
 ## Goal
 
@@ -30,6 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | Tablet header | Done |
 | [T-038](../tasks/T-038-review-dialog-closes-at-once-after-saving.md) | The review dialog closes at once after «تأكيد» | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The review dialog's place and shade (DC-04) | Done |
+| [T-040](../tasks/T-040-tablet-message-place-and-header-switch-size.md) | The place of the English thank-you message (DC-07), the size of the header switches and their chosen option in dark (DC-08) | Done |
 
 ## Steps
 
@@ -65,7 +66,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-06 | Name mistakes | Tablet, Arabic | 1. Try an empty name<br>2. English letters<br>3. Tashkeel<br>4. «ـ»<br>5. A digit | Empty: «اكتب الاسم». The others: «الاسم بالحروف العربي والمسافات بس، من غير تشكيل أو علامات». The save is blocked | PRD 01 D1-11; Tablet design | Browser |
 | TC-07 | Extra info | Tablet, Arabic | 1. Try «KG2»<br>2. «KG.2 (أ)»<br>3. «الصف ٣»<br>4. «@» | The first two are accepted as typed; Arabic digits: «اكتب الأرقام بالإنجليزي (0–9)»; «@» is refused with the list of allowed characters | PRD 01 D1-12, D1-14, D1-15 | Browser |
 | TC-08 | Mobile | Tablet, Arabic | 1. Try 10 digits<br>2. 12 digits<br>3. A number starting 013<br>4. Arabic digits<br>5. A valid 010, 011, 012 and 015 number<br>6. Leave it empty | Wrong ones are refused with a message; the valid ones and the empty field are accepted | PRD 01 D1-2, D1-10, D1-13, D1-14 | Browser |
-| TC-09 | English customer | Tablet | 1. Switch to English<br>2. Fill and save | Banner, dialog and buttons are English; after saving the form is Arabic and the message is "Thank you, please go to the photographer." | PRD 01 D1-20, D1-24, D1-37 | Browser |
+| TC-09 | English customer | Tablet | 1. Switch to English<br>2. Fill and save | Banner, dialog and buttons are English; after saving the form is Arabic and the message is "Thank you, please go to the photographer.", right next to its check icon | PRD 01 D1-20, D1-24, D1-37; design-system.md DS-37 | Browser |
 | TC-10 | Cancel | Tablet, English, form filled | 1. Press "Cancel" | The form is empty, in Arabic, and nothing was saved | PRD 01 D1-22, D1-24 | Browser |
 | TC-11 | Save fails | Tablet, form filled, network turned off in the browser tools | 1. «حفظ»<br>2. «تأكيد»<br>3. Turn the network on<br>4. Save again | The dialog closes, «البيانات متحفظتش، حاول تاني» shows, everything typed stays; the second save works and removes the alert | PRD 01 D1-38 | Browser |
 | TC-12 | Only the form opens | Tablet | 1. Type `/entries/waiting`, `/search`, `/accounts` and an unknown address | Each leads back to the customer form; there is no menu and no photo number field | PRD 01 D1-3, D1-23; PRD 03 D3-8 | Browser |

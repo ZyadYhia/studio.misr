@@ -26,7 +26,7 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-01](WF-01-customer-enters-data-on-tablet.md) | Customer enters their data on the tablet<br>العميل بيدخل بياناته على التابلت | T-005, T-006, T-007, T-010, T-021, T-022, T-032, T-038, T-039 |
+| [WF-01](WF-01-customer-enters-data-on-tablet.md) | Customer enters their data on the tablet<br>العميل بيدخل بياناته على التابلت | T-005, T-006, T-007, T-010, T-021, T-022, T-032, T-038, T-039, T-040 |
 | [WF-02](WF-02-staff-enters-customer-data-on-pc.md) | Staff enter a customer's data on the PC<br>الموظف بيدخل بيانات العميل من الكمبيوتر | T-005, T-006, T-007, T-009, T-010, T-016, T-017, T-021, T-032, T-038, T-039 |
 
 ### Photo numbers and printing — أرقام الصور والطباعة
@@ -63,7 +63,7 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-13](WF-13-log-in-and-move-around.md) | Log in, move around, log out<br>تسجيل الدخول والتنقل في النظام والخروج | T-005, T-006, T-007, T-021, T-022, T-024, T-032, T-033 |
+| [WF-13](WF-13-log-in-and-move-around.md) | Log in, move around, log out<br>تسجيل الدخول والتنقل في النظام والخروج | T-005, T-006, T-007, T-021, T-022, T-024, T-032, T-033, T-040 |
 | [WF-14](WF-14-react-to-a-failed-backup.md) | Notice a failed backup and see it recover<br>تنبيه فشل النسخة الاحتياطية لحد ما تنجح | T-007, T-016, T-017, T-018, T-021, T-026 |
 | [WF-15](WF-15-update-the-system-on-the-studio-host.md) | Update the system in the studio<br>تحديث النظام على جهاز الاستوديو | T-010, T-011, T-017, T-018, T-019, T-020, T-035 |
 

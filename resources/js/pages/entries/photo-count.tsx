@@ -93,7 +93,6 @@ export function PhotoCount({
                             <SegmentedItem
                                 key={value}
                                 value={value}
-                                className="text-sm [.size-tablet_&]:px-4 [.size-tablet_&]:text-base"
                                 data-test={`caption-mode-${value}`}
                             >
                                 {t(`entries.mode.${value}`)}
