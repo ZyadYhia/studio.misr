@@ -7,6 +7,7 @@ use App\Contracts\Repositories\PhotoNumberRepositoryContract;
 use App\Contracts\Services\ActivityLogServiceContract;
 use App\Contracts\Services\PhotoNumberServiceContract;
 use App\DataTransferObjects\Input\AddPhotoNumbersData;
+use App\DataTransferObjects\Input\EntryEditorData;
 use App\DataTransferObjects\Input\WaitingFilterData;
 use App\DataTransferObjects\Output\WaitingEntryData;
 use App\Enums\SortOrder;
@@ -14,6 +15,7 @@ use App\Events\PhotoNumbersAdded;
 use App\Exceptions\TooManyPhotoNumbersException;
 use App\Models\Entry;
 use App\Models\PhotoNumber;
+use App\Services\Concerns\ChecksEditTime;
 use App\Services\Concerns\RunsInTransactions;
 use App\Services\Concerns\SavesPhotoNumbers;
 use App\Services\Concerns\ShowsTimeEntered;
@@ -22,7 +24,7 @@ use Illuminate\Contracts\Config\Repository as Config;
 
 class PhotoNumberService implements PhotoNumberServiceContract
 {
-    use RunsInTransactions, SavesPhotoNumbers, ShowsTimeEntered;
+    use ChecksEditTime, RunsInTransactions, SavesPhotoNumbers, ShowsTimeEntered;
 
     public function __construct(
         private readonly PhotoNumberRepositoryContract $photoNumbers,
@@ -45,7 +47,7 @@ class PhotoNumberService implements PhotoNumberServiceContract
 
         return array_values($this->entries
             ->missingPhotoNumbers($filters->search, $filters->sort === SortOrder::NewestFirst)
-            ->map(fn (Entry $entry): WaitingEntryData => $this->row($entry, $today))
+            ->map(fn (Entry $entry): WaitingEntryData => $this->row($entry, $today, $filters->viewer))
             ->all());
     }
 
@@ -54,9 +56,9 @@ class PhotoNumberService implements PhotoNumberServiceContract
         return $this->entries->countMissingPhotoNumbers();
     }
 
-    public function entry(int $id): WaitingEntryData
+    public function entry(int $id, EntryEditorData $viewer): WaitingEntryData
     {
-        return $this->row($this->entries->getWithPhotoNumbers($id), $this->today());
+        return $this->row($this->entries->getWithPhotoNumbers($id), $this->today(), $viewer);
     }
 
     public function add(AddPhotoNumbersData $data): int
@@ -66,10 +68,10 @@ class PhotoNumberService implements PhotoNumberServiceContract
             $missing = $entry->photos_expected - $entry->photoNumbers->count() - count($data->photoNumbers);
 
             if ($missing < 0) {
-                throw new TooManyPhotoNumbersException;
+                throw new TooManyPhotoNumbersException($entry->photoNumbers->count());
             }
 
-            $this->savePhotoNumbers($entry, $data->photoNumbers, $data->assignedBy);
+            $this->activities->recordMany($this->savePhotoNumbers($entry, $data->photoNumbers, $data->assignedBy));
             // A change to the entry: a save that started before it is refused (D2-37).
             $this->entries->increaseVersion($entry);
             $this->broadcastAfterCommit(new PhotoNumbersAdded($entry->id));
@@ -78,7 +80,7 @@ class PhotoNumberService implements PhotoNumberServiceContract
         });
     }
 
-    private function row(Entry $entry, CarbonImmutable $today): WaitingEntryData
+    private function row(Entry $entry, CarbonImmutable $today, EntryEditorData $viewer): WaitingEntryData
     {
         $entered = $this->timeEntered($entry, $today);
 
@@ -97,6 +99,7 @@ class PhotoNumberService implements PhotoNumberServiceContract
                 ->sortBy('id')
                 ->map(fn (PhotoNumber $number): string => $number->full_number)
                 ->all()),
+            edit: $this->editAccess($entry, $viewer),
         );
     }
 

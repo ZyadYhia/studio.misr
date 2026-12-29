@@ -38,6 +38,8 @@ export function liveUpdatesConfigured(): boolean {
  * @param delayMs Optional: wait this long after the last event before
  *                reloading, so a burst of events reloads once (the history
  *                uses 1 s, TDR-018). Default 0: reload at once.
+ * @param id      Optional: react only to events about this record (the edit
+ *                screen follows one entry).
  *
  * @example
  *     useLiveReload('settings', ['.prefixes.changed'], ['prefixes']);
@@ -47,6 +49,7 @@ export const useLiveReload: (
     events: string[],
     only: string[],
     delayMs?: number,
+    id?: number,
 ) => void =
     // The key is fixed at build time, so a page always calls the same hook.
     liveUpdatesConfigured() ? useLiveReloadOnEcho : () => {};
@@ -56,15 +59,20 @@ function useLiveReloadOnEcho(
     events: string[],
     only: string[],
     delayMs = 0,
+    id?: number,
 ): void {
     const timer = useRef<number | undefined>(undefined);
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
 
-    useEcho(
+    useEcho<{ ids: number[] }>(
         channel,
         events,
-        () => {
+        (event) => {
+            if (id !== undefined && !event.ids.includes(id)) {
+                return;
+            }
+
             // Async, so it never cancels a request the user has running
             // (TDR-018).
             const reload = () =>
@@ -83,7 +91,7 @@ function useLiveReloadOnEcho(
             window.clearTimeout(timer.current);
             timer.current = window.setTimeout(reload, delayMs);
         },
-        [channel, events.join(','), only.join(','), delayMs],
+        [channel, events.join(','), only.join(','), delayMs, id],
         'private',
     );
 }

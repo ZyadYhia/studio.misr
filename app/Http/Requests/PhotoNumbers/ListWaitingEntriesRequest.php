@@ -4,6 +4,7 @@ namespace App\Http\Requests\PhotoNumbers;
 
 use App\DataTransferObjects\Input\WaitingFilterData;
 use App\Enums\SortOrder;
+use App\Http\Requests\Entries\Concerns\DescribesEntryEditor;
 use App\Models\PhotoNumber;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,6 +16,8 @@ use Illuminate\Validation\Rule;
  */
 class ListWaitingEntriesRequest extends FormRequest
 {
+    use DescribesEntryEditor;
+
     public function authorize(): bool
     {
         return $this->user()?->can('create', PhotoNumber::class) ?? false;
@@ -50,6 +53,7 @@ class ListWaitingEntriesRequest extends FormRequest
         return new WaitingFilterData(
             search: $search === '' ? null : $search,
             sort: $this->enum('sort', SortOrder::class) ?? SortOrder::NewestFirst,
+            viewer: $this->editor(),
         );
     }
 }

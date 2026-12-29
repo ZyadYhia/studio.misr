@@ -76,14 +76,23 @@ Route::middleware(['auth'])->group(function () {
     Route::get('activity', [ActivityController::class, 'index'])->name('activity.index');
 
     // The customer form, on the tablet ("عميل") and the staff PC (PRD 01,
-    // T-010). The URL and name come from T-021 (architecture.md §4). No
-    // route changes or removes an entry here: editing is T-014, and entries
-    // are never deleted (PRD 00 D12).
+    // T-010). The URL and name come from T-021 (architecture.md §4).
     Route::get('entries/create', [EntryController::class, 'create'])->name('entries.create');
     Route::post('entries', [EntryController::class, 'store'])->name('entries.store');
 
+    // Editing an entry and correcting its photo numbers (PRD 02 D2-59,
+    // T-014). No route deletes an entry or removes a photo number: neither is
+    // ever done (PRD 00 D12, PRD 02 D2-43).
+    Route::get('entries/{entry}/edit', [EntryController::class, 'edit'])
+        ->whereNumber('entry')
+        ->name('entries.edit');
+    Route::put('entries/{entry}', [EntryController::class, 'update'])
+        ->whereNumber('entry')
+        ->name('entries.update');
+
     // The "waiting for photo number" list and adding numbers from it (PRD 02,
-    // T-011). A number is only added here; correcting one is T-014.
+    // T-011). A number is only added here; correcting one is on the
+    // edit screen.
     Route::get('entries/waiting', [WaitingEntryController::class, 'index'])->name('entries.waiting');
     Route::post('entries/{entry}/photo-numbers', [WaitingEntryController::class, 'store'])
         ->whereNumber('entry')

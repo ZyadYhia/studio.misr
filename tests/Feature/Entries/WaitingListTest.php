@@ -190,6 +190,7 @@ describe('the list', function () {
                     'mobileEnding' => '4821',
                     'photosExpected' => 3,
                     'photoNumbers' => ['IMG_0479'],
+                    'edit' => ['anyTime' => false, 'dataSecondsLeft' => null, 'numberSecondsLeft' => null],
                 ]]));
     });
 

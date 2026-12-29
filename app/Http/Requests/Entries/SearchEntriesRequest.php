@@ -8,6 +8,7 @@ use App\Enums\ActivityFilterError;
 use App\Enums\SearchPeriod;
 use App\Enums\SearchStatus;
 use App\Enums\SortOrder;
+use App\Http\Requests\Entries\Concerns\DescribesEntryEditor;
 use App\Models\Entry;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -23,6 +24,8 @@ use Spatie\Activitylog\Models\Activity;
  */
 class SearchEntriesRequest extends FormRequest
 {
+    use DescribesEntryEditor;
+
     /** What was wrong with the filters, if anything (PRD 03 D3-54). */
     private ?ActivityFilterError $filterError = null;
 
@@ -100,6 +103,7 @@ class SearchEntriesRequest extends FormRequest
             sort: $this->enum('sort', SortOrder::class) ?? SortOrder::NewestFirst,
             page: $this->filled('page') ? $this->integer('page') : 1,
             withMobile: $this->canSeeMobile(),
+            viewer: $this->editor(),
             today: $this->today(),
         );
     }

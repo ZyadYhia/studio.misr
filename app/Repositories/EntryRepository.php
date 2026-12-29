@@ -43,6 +43,11 @@ class EntryRepository implements EntryRepositoryContract
         return Entry::query()->with('photoNumbers')->findOrFail($id);
     }
 
+    public function getForEditing(int $id): Entry
+    {
+        return Entry::query()->with(['photoNumbers', 'creator.roles'])->findOrFail($id);
+    }
+
     public function manyWithPhotoNumbers(array $ids): Collection
     {
         return Entry::query()->with('photoNumbers')->whereKey($ids)->get();
@@ -136,6 +141,23 @@ class EntryRepository implements EntryRepositoryContract
             'extra_2' => $extra2,
             'photos_expected' => $photosExpected,
             'created_by' => $createdBy,
+        ]);
+    }
+
+    public function update(
+        Entry $entry,
+        string $name,
+        ?string $mobile,
+        ?string $extra1,
+        ?string $extra2,
+        int $photosExpected,
+    ): void {
+        $entry->update([
+            'name' => $name,
+            'mobile' => $mobile,
+            'extra_1' => $extra1,
+            'extra_2' => $extra2,
+            'photos_expected' => $photosExpected,
         ]);
     }
 

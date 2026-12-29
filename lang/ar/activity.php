@@ -75,11 +75,13 @@ return [
     'actions' => [
         'entry' => [
             'created' => 'إدخال عميل',
+            'edited' => 'تعديل بيانات',
             'printed' => 'تمت الطباعة',
             'set_not_printed' => 'رجوع لـ «لم تُطبع»',
         ],
         'photo_number' => [
             'added' => 'إضافة رقم صورة',
+            'corrected' => 'تصحيح رقم صورة',
         ],
         'auth' => [
             'logged_in' => 'تسجيل الدخول',

@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { CalendarDays, Check, Copy, History } from 'lucide-react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EditEntryButton } from '@/components/entries/edit-entry-button';
 import { PhotoNumberChip } from '@/components/entries/photo-number-chip';
 import { PrintControl } from '@/components/entries/print-control';
 import {
@@ -21,6 +22,8 @@ type Props = {
     canSeeMobile: boolean;
     canMarkPrinted: boolean;
     canViewHistory: boolean;
+    /** How long ago the page got the results. */
+    secondsSince: number;
     /** One change at a time: a second one would cancel the first's answer. */
     saving: boolean;
     /** The field copied last, on any result. */
@@ -32,14 +35,15 @@ type Props = {
 
 /**
  * An entry found by the search: its photo numbers, day and print status, and
- * its texts, each with its own copy button (PRD 02 D2-6 – D2-8, D2-42, D2-53,
- * D2-57; PRD 03 D3-36; design-system.md DS-42).
+ * its texts, each with its own copy button, and «تعديل» (PRD 02 D2-6 – D2-8,
+ * D2-42, D2-53, D2-57; PRD 03 D3-36; design-system.md DS-42).
  */
 export function ResultCard({
     result,
     canSeeMobile,
     canMarkPrinted,
     canViewHistory,
+    secondsSince,
     saving,
     copied,
     onCopy,
@@ -109,6 +113,12 @@ export function ResultCard({
                             onSaving={onSaving}
                         />
                     )}
+                    <EditEntryButton
+                        entryId={result.id}
+                        edit={result.edit}
+                        secondsSince={secondsSince}
+                        sayLocked
+                    />
                     {canViewHistory && (
                         <Button asChild variant="ghost" size="sm">
                             <Link

@@ -1,9 +1,11 @@
 import { Plus } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { EditEntryButton } from '@/components/entries/edit-entry-button';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/hooks/use-language';
+import { runsOut, useSecondsSince } from '@/hooks/use-seconds-since';
 import { dayText } from '@/lib/entry-day';
 import { mobileText } from './mobile';
 import type { WaitingEntry } from './types';
@@ -12,7 +14,7 @@ import type { WaitingEntry } from './types';
  * The waiting entries (PRD 02 D2-12, D2-15, D2-54): name with its extra
  * info, when it was entered, the last 4 mobile digits and how many photo
  * numbers are added. At phone width each row stacks, with a full-width
- * button, as the design shows.
+ * buttons, as the design shows.
  */
 export function WaitingTable({
     entries,
@@ -23,6 +25,7 @@ export function WaitingTable({
 }) {
     const { t } = useTranslation();
     const { language } = useLanguage();
+    const secondsSince = useSecondsSince(entries, runsOut(entries));
 
     return (
         <div className="overflow-x-auto rounded-xl border bg-card">
@@ -89,16 +92,24 @@ export function WaitingTable({
                                 </Badge>
                             </td>
                             <td className="px-4 py-3 text-end whitespace-nowrap max-md:block max-md:flex-[1_1_100%] max-md:p-0">
-                                <Button
-                                    type="button"
-                                    size="sm"
-                                    className="max-md:w-full"
-                                    onClick={() => onAdd(entry)}
-                                    data-test="waiting-add"
-                                >
-                                    <Plus aria-hidden="true" />
-                                    {t('waiting.add')}
-                                </Button>
+                                <div className="flex items-center justify-end gap-1.5 max-md:flex-col">
+                                    <EditEntryButton
+                                        entryId={entry.id}
+                                        edit={entry.edit}
+                                        secondsSince={secondsSince}
+                                        className="max-md:w-full"
+                                    />
+                                    <Button
+                                        type="button"
+                                        size="sm"
+                                        className="max-md:w-full"
+                                        onClick={() => onAdd(entry)}
+                                        data-test="waiting-add"
+                                    >
+                                        <Plus aria-hidden="true" />
+                                        {t('waiting.add')}
+                                    </Button>
+                                </div>
                             </td>
                         </tr>
                     ))}

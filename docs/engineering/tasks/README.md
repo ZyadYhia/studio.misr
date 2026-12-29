@@ -86,7 +86,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-011](T-011-waiting-list-add-photo-numbers.md) | "Waiting for photo number" list and adding photo numbers | T-007, T-009, T-010 | Done |
 | [T-012](T-012-ready-for-printing-list.md) | "Ready for printing" list, day by day, with buttons to mark the whole day printed or set it back | T-011, T-025 | Done |
 | [T-013](T-013-search-and-copy.md) | Search and copy | T-011, T-012, T-025 | Done |
-| [T-014](T-014-editing-entries.md) | Editing entries and correcting photo numbers | T-011, T-012, T-013, T-025 | To do |
+| [T-014](T-014-editing-entries.md) | Editing entries and correcting photo numbers | T-011, T-012, T-013, T-025 | Done |
 | [T-015](T-015-owner-printing-report.md) | Owner printing report | T-012, T-025 | To do |
 | [T-016](T-016-activity-history.md) | Activity history screen (owner, super admin) | T-004, T-006, T-007 | Done |
 | [T-017](T-017-roles-and-permissions-management.md) | Roles and permissions management (super admin) | T-004, T-006, T-007, T-008 | Done |

@@ -64,31 +64,38 @@ class PrintStatusService implements PrintStatusServiceContract
                 throw new EntryChangedException;
             }
 
-            $this->refusePhotosOfAnotherEntry($entry, $data->printed);
+            $activities = $this->setPrinted($entry, $data->printed, $data->changedBy);
 
-            $toMark = $this->photos($entry, PrintStatus::NotPrinted, $data->printed);
-            $toSetBack = array_values(array_filter(
-                $this->photos($entry, PrintStatus::Printed),
-                fn (PhotoNumber $photo): bool => ! in_array($photo->id, $data->printed, true),
-            ));
-
-            if ($toMark !== [] && $this->missesPhotoNumbers($entry)) {
-                throw new MissingPhotoNumbersException;
-            }
-
-            if ($toMark === [] && $toSetBack === []) {
+            if ($activities === []) {
                 return $this->printStatus($entry);
             }
 
-            $this->activities->recordMany([
-                ...$this->save($entry, $toMark, PrintStatus::Printed, $data->changedBy),
-                ...$this->save($entry, $toSetBack, PrintStatus::NotPrinted, $data->changedBy),
-            ]);
+            $this->activities->recordMany($activities);
             $this->entries->increaseVersion($entry);
             $this->broadcastAfterCommit(new PrintStatusChanged([$entry->id]));
 
             return $this->printStatus($this->entries->getWithPhotoNumbers($entry->id));
         });
+    }
+
+    public function setPrinted(Entry $entry, array $printed, int $changedBy): array
+    {
+        $this->refusePhotosOfAnotherEntry($entry, $printed);
+
+        $toMark = $this->photos($entry, PrintStatus::NotPrinted, $printed);
+        $toSetBack = array_values(array_filter(
+            $this->photos($entry, PrintStatus::Printed),
+            fn (PhotoNumber $photo): bool => ! in_array($photo->id, $printed, true),
+        ));
+
+        if ($toMark !== [] && $this->missesPhotoNumbers($entry)) {
+            throw new MissingPhotoNumbersException;
+        }
+
+        return [
+            ...$this->save($entry, $toMark, PrintStatus::Printed, $changedBy),
+            ...$this->save($entry, $toSetBack, PrintStatus::NotPrinted, $changedBy),
+        ];
     }
 
     public function changeMany(ChangePrintStatusesData $data): PrintStatusesChangedData

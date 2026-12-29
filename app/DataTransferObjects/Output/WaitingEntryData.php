@@ -19,6 +19,7 @@ class WaitingEntryData extends Data
      * @param  bool  $isThisYear  Whether the Cairo day is in this year; an earlier one shows its year.
      * @param  string|null  $mobileEnding  The last 4 digits of the mobile, when entered.
      * @param  list<string>  $photoNumbers  The full photo numbers already added, in the order added.
+     * @param  EntryEditAccessData|null  $edit  Null for a user who never edits entries (D2-59 a).
      */
     public function __construct(
         public int $id,
@@ -32,5 +33,6 @@ class WaitingEntryData extends Data
         public ?string $mobileEnding,
         public int $photosExpected,
         public array $photoNumbers,
+        public ?EntryEditAccessData $edit,
     ) {}
 }

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { useLiveReload } from '@/hooks/use-live-reload';
 import { useNewDayReload } from '@/hooks/use-new-day-reload';
 import { usePageTitleBreadcrumb } from '@/hooks/use-page-title-breadcrumb';
+import { runsOut, useSecondsSince } from '@/hooks/use-seconds-since';
 import { index } from '@/routes/search';
 import { hasDate } from './date-filter';
 import { SearchFilters } from './filters';
@@ -26,6 +27,7 @@ const ENTRY_EVENTS = [
     '.entry.created',
     '.photo_number.added',
     '.print_status.changed',
+    '.entry.updated',
 ];
 // The filters too: their last day moves at midnight.
 const PROPS = ['results', 'filters'];
@@ -151,6 +153,7 @@ export default function SearchPage({
         }
     }
 
+    const secondsSince = useSecondsSince(results, runsOut(results.entries));
     const dated = hasDate(filters);
     const { entries, total } = results;
     const shown = dated ? 'period' : filters.older ? 'all' : 'today';
@@ -199,6 +202,7 @@ export default function SearchPage({
                                 canSeeMobile={canSeeMobile}
                                 canMarkPrinted={canMarkPrinted}
                                 canViewHistory={canViewHistory}
+                                secondsSince={secondsSince}
                                 saving={isSaving}
                                 copied={copied}
                                 onCopy={copyField}

@@ -26,7 +26,7 @@ describe('useLiveReload', () => {
             'settings',
             ['.prefixes.changed'],
             expect.any(Function),
-            ['settings', '.prefixes.changed', 'prefixes', 0],
+            ['settings', '.prefixes.changed', 'prefixes', 0, undefined],
             'private',
         );
     });
@@ -79,6 +79,21 @@ describe('useLiveReload', () => {
             async: true,
             headers: { 'X-Live-Update': '1' },
         });
+    });
+
+    it('follows one record when it is given an ID', () => {
+        renderHook(() =>
+            useLiveReload('entries', ['.entry.updated'], ['entry'], 0, 7),
+        );
+
+        const onEvent = useEcho.mock.calls[0]?.[2] as (event: {
+            ids: number[];
+        }) => void;
+        onEvent({ ids: [6, 8] });
+        expect(reload).not.toHaveBeenCalled();
+
+        onEvent({ ids: [6, 7] });
+        expect(reload).toHaveBeenCalledOnce();
     });
 
     it('does nothing when Reverb has no app key', async () => {

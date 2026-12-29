@@ -1,10 +1,11 @@
 import { Head, router, usePage } from '@inertiajs/react';
-import { Check, CircleCheck, TriangleAlert } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckBanner } from '@/components/entries/check-banner';
 import { ConfirmEntryDialog } from '@/components/entries/confirm-entry-dialog';
-import { Alert, AlertTitle } from '@/components/ui/alert';
+import { SavedAlert, SaveFailedAlert } from '@/components/entries/form-alerts';
+import type { Slot } from '@/components/entries/photo-number-slot';
 import { Button } from '@/components/ui/button';
 import { useResetLanguage } from '@/hooks/use-language';
 import { useLiveReload } from '@/hooks/use-live-reload';
@@ -24,7 +25,7 @@ import { cn } from '@/lib/utils';
 import { store } from '@/routes/entries';
 import { CaptionCard } from './caption-card';
 import { PhotoCount } from './photo-count';
-import type { Props, Slot } from './types';
+import type { Props } from './types';
 
 /** The post-save message stays this long (PRD 01 D1-31). */
 const MESSAGE_MS = 5000;
@@ -352,34 +353,9 @@ export default function CreateEntry({
                     <p className="text-muted-foreground">{subtitle}</p>
                 </div>
 
-                {message !== null && (
-                    <Alert
-                        variant="success"
-                        role="status"
-                        className="items-center gap-x-3 rounded-[10px] text-control has-[>svg]:grid-cols-[calc(var(--spacing)*6)_1fr] [&>svg]:size-6 [&>svg]:translate-y-0 [.size-tablet_&]:px-5 [.size-tablet_&]:py-4"
-                        data-test="saved-message"
-                    >
-                        <CircleCheck aria-hidden="true" />
-                        <AlertTitle className="line-clamp-none text-[1.15em] leading-snug font-bold">
-                            {/* In its own language's direction, while every
-                                line starts next to the icon (DS-37). */}
-                            <bdi>{message}</bdi>
-                        </AlertTitle>
-                    </Alert>
-                )}
+                {message !== null && <SavedAlert message={message} />}
 
-                {saveFailed && (
-                    <Alert
-                        variant="danger"
-                        className="items-center rounded-[10px] text-control has-[>svg]:grid-cols-[calc(var(--spacing)*5)_1fr] [&>svg]:size-5 [&>svg]:translate-y-0 [.size-tablet_&]:px-5 [.size-tablet_&]:py-4"
-                        data-test="save-failed"
-                    >
-                        <TriangleAlert aria-hidden="true" />
-                        <AlertTitle className="line-clamp-none font-bold">
-                            {t('entries.save_failed')}
-                        </AlertTitle>
-                    </Alert>
-                )}
+                {saveFailed && <SaveFailedAlert />}
 
                 <CheckBanner />
 
@@ -457,7 +433,7 @@ function PhotoNumberLiveUpdates() {
     useLiveReload('settings', ['.prefixes.changed'], ['prefixes']);
     useLiveReload(
         'entries',
-        ['.entry.created', '.photo_number.added'],
+        ['.entry.created', '.photo_number.added', '.entry.updated'],
         ['photoNumbersToday'],
     );
     useNewDayReload(['photoNumbersToday']);

@@ -7,8 +7,11 @@ type PrintStatusData = App.DataTransferObjects.Output.PrintStatusData;
 /** «تمت الطباعة» or «لم تُطبع», for an entry or one photo (DS-13, DS-39). */
 export function PrintStatusBadge({
     status,
+    detail,
 }: {
     status: App.Enums.PrintStatus;
+    /** More in the same badge: «لم تُطبع — طُبع 1 من 3» (DS-44). */
+    detail?: string;
 }) {
     const { t } = useTranslation();
 
@@ -26,6 +29,7 @@ export function PrintStatusBadge({
                 aria-hidden="true"
             />
             {t(`print_status.${status}`)}
+            {detail !== undefined && ` — ${detail}`}
         </Badge>
     );
 }

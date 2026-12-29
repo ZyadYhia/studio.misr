@@ -1,11 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { DuplicateNumberWarning } from '@/components/entries/duplicate-number-warning';
-import { FieldError } from '@/components/entries/field-error';
-import { PhotoNumberField } from '@/components/photo-number-field';
-import { Input } from '@/components/ui/input';
+import { CaptionFields } from '@/components/entries/caption-fields';
+import type { Slot } from '@/components/entries/photo-number-slot';
+import { PhotoNumberSlot } from '@/components/entries/photo-number-slot';
 import type { Caption, CaptionField } from '@/lib/caption-rules';
-import { cn } from '@/lib/utils';
-import type { Slot } from './types';
 
 type Props = {
     /** 0-based place of this caption in the form. */
@@ -27,17 +24,6 @@ type Props = {
         value: string,
     ) => void;
 };
-
-const FIELDS: {
-    field: CaptionField;
-    label: string;
-    placeholder: string;
-}[] = [
-    { field: 'name', label: 'name', placeholder: 'name_placeholder' },
-    { field: 'extra_1', label: 'extra_1', placeholder: 'extra_placeholder' },
-    { field: 'extra_2', label: 'extra_2', placeholder: 'extra_placeholder' },
-    { field: 'mobile', label: 'mobile', placeholder: 'mobile_placeholder' },
-];
 
 /**
  * One set of caption fields: name (required), extra info 1 and 2, mobile
@@ -76,74 +62,13 @@ export function CaptionCard({
                 </div>
             )}
 
-            <div
-                className={cn(
-                    'grid',
-                    tablet
-                        ? 'grid-cols-1 gap-5'
-                        : 'grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4',
-                )}
-            >
-                {FIELDS.map(({ field, label, placeholder }) => {
-                    const id = `caption-${index}-${field}`;
-                    const error = errors[field];
-
-                    return (
-                        <div
-                            key={field}
-                            className={cn(
-                                'flex min-w-0 flex-col gap-2',
-                                field === 'name' && !tablet && 'col-span-full',
-                            )}
-                        >
-                            <label htmlFor={id} className="entry-label">
-                                {t(`entries.fields.${label}`)}
-                                {field === 'name' && (
-                                    <span
-                                        className="ms-1 text-destructive"
-                                        aria-hidden="true"
-                                    >
-                                        *
-                                    </span>
-                                )}
-                                {field === 'mobile' && (
-                                    <span className="ms-1 font-normal text-muted-foreground">
-                                        {t('entries.fields.optional')}
-                                    </span>
-                                )}
-                            </label>
-                            <Input
-                                id={id}
-                                dir={field === 'mobile' ? 'ltr' : 'rtl'}
-                                inputMode={field === 'mobile' ? 'tel' : 'text'}
-                                autoComplete="off"
-                                value={caption[field]}
-                                placeholder={t(`entries.fields.${placeholder}`)}
-                                aria-invalid={error !== undefined || undefined}
-                                aria-required={field === 'name' || undefined}
-                                aria-describedby={
-                                    error === undefined
-                                        ? undefined
-                                        : `${id}-error`
-                                }
-                                className={cn(
-                                    field === 'mobile' && 'tabular-nums',
-                                )}
-                                onChange={(event) =>
-                                    onChange(field, event.target.value)
-                                }
-                                data-test={`field-${field}`}
-                            />
-                            {error !== undefined && (
-                                <FieldError
-                                    id={`${id}-error`}
-                                    message={error}
-                                />
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
+            <CaptionFields
+                id={`caption-${index}`}
+                caption={caption}
+                errors={errors}
+                tablet={tablet}
+                onChange={onChange}
+            />
 
             {slots !== null && (
                 <div
@@ -159,63 +84,15 @@ export function CaptionCard({
                         </span>
                     </div>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                        {slots.map((slot, k) => {
-                            const id = `photo-number-${slot.key}`;
-                            const full = slot.prefix + slot.number;
-
-                            return (
-                                <div
-                                    key={slot.key}
-                                    className="flex min-w-0 flex-col gap-2"
-                                    data-test="photo-number-slot"
-                                >
-                                    <label
-                                        htmlFor={id}
-                                        className="entry-label font-normal"
-                                    >
-                                        {t('entries.photo_numbers.slot', {
-                                            number: firstSlotNumber + k,
-                                        })}
-                                    </label>
-                                    <PhotoNumberField
-                                        id={id}
-                                        prefixes={prefixes}
-                                        prefix={slot.prefix}
-                                        number={slot.number}
-                                        invalid={slot.error !== undefined}
-                                        prefixInvalid={slot.prefixInvalid}
-                                        describedBy={
-                                            slot.error === undefined
-                                                ? undefined
-                                                : `${id}-error`
-                                        }
-                                        onPrefixChange={(value) =>
-                                            onSlotChange(
-                                                slot.key,
-                                                'prefix',
-                                                value,
-                                            )
-                                        }
-                                        onNumberChange={(value) =>
-                                            onSlotChange(
-                                                slot.key,
-                                                'number',
-                                                value,
-                                            )
-                                        }
-                                    />
-                                    {slot.error !== undefined && (
-                                        <FieldError
-                                            id={`${id}-error`}
-                                            message={slot.error}
-                                        />
-                                    )}
-                                    {slot.duplicate && (
-                                        <DuplicateNumberWarning number={full} />
-                                    )}
-                                </div>
-                            );
-                        })}
+                        {slots.map((slot, k) => (
+                            <PhotoNumberSlot
+                                key={slot.key}
+                                slot={slot}
+                                place={firstSlotNumber + k}
+                                prefixes={prefixes}
+                                onChange={onSlotChange}
+                            />
+                        ))}
                     </div>
                 </div>
             )}

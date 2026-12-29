@@ -16,5 +16,6 @@ class WaitingFilterData extends Data
     public function __construct(
         public ?string $search,
         public SortOrder $sort,
+        public EntryEditorData $viewer,
     ) {}
 }

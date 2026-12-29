@@ -36,6 +36,7 @@ class SearchFilterData extends Data
         public SortOrder $sort,
         public int $page,
         public bool $withMobile,
+        public EntryEditorData $viewer,
         public CarbonImmutable $today,
     ) {}
 }

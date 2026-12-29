@@ -10,13 +10,14 @@ use App\DataTransferObjects\Output\SearchResultsData;
 use App\Enums\SearchPeriod;
 use App\Enums\SortOrder;
 use App\Models\Entry;
+use App\Services\Concerns\ChecksEditTime;
 use App\Services\Concerns\ShowsPrintStatus;
 use App\Services\Concerns\ShowsTimeEntered;
 use Carbon\CarbonImmutable;
 
 class EntrySearchService implements EntrySearchServiceContract
 {
-    use ShowsPrintStatus, ShowsTimeEntered;
+    use ChecksEditTime, ShowsPrintStatus, ShowsTimeEntered;
 
     /** How many results each «عرض المزيد» adds (PRD 02 D2-57 d). */
     private const int PER_PAGE = 50;
@@ -98,6 +99,7 @@ class EntrySearchService implements EntrySearchServiceContract
             isYesterday: $entered['isYesterday'],
             isThisYear: $entered['isThisYear'],
             print: $this->printStatus($entry),
+            edit: $this->editAccess($entry, $filters->viewer),
         );
     }
 }
