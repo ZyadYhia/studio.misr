@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 
 /*
  * The customer form (T-010; PRD 01 D1-2 – D1-38; PRD 02 D2-3, D2-49,
- * D2-50; design-system.md DS-23, DS-30, DS-37). Uses the local / CI test accounts
- * from DatabaseSeeder: `test-tablet` ("عميل") and `test-staff`, PIN 1234.
+ * D2-50; design-system.md DS-23, DS-29, DS-30, DS-37). Uses the local / CI
+ * test accounts from DatabaseSeeder: `test-tablet` ("عميل") and `test-staff`, PIN 1234.
  * Every entry saved here starts its name with «تجربة آلية»; the global
  * teardown removes those entries, their photo numbers and their activity
  * rows after the run.
@@ -171,6 +171,98 @@ test('the tablet saves a set with a caption per photo, in English, and goes back
     );
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('[data-test="caption"]')).toHaveCount(1);
+});
+
+for (const [language, width, height] of [
+    ['ar', 1024, 1180],
+    ['en', 1024, 1180],
+    // At phone width the English message takes two lines.
+    ['en', 390, 844],
+] as const) {
+    test(`the message sits right next to its icon after a customer saves in ${language} at ${width} px`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height });
+        await logIn(page, 'test-tablet');
+        await expect(page).toHaveURL(/\/entries\/create$/);
+
+        await page.locator(`[data-test="language-${language}"]`).click();
+        await field(page, 'name').fill(testName());
+        await page.locator('[data-test="save"]').click();
+        await page.locator('[data-test="confirm-save"]').click();
+
+        const message = page.locator('[data-test="saved-message"]');
+        await expect(message).toBeVisible();
+        await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+
+        // From the icon to where each line of the text is drawn (DS-37), not
+        // to the box around it, which could be wider than the text.
+        const gaps = await message.evaluate((alert) => {
+            const text = document.createRange();
+            text.selectNodeContents(
+                alert.querySelector('[data-slot="alert-title"]')!,
+            );
+            const icon = alert.querySelector('svg')!.getBoundingClientRect();
+
+            return Array.from(
+                text.getClientRects(),
+                (line) => icon.left - line.right,
+            );
+        });
+        expect(gaps.length).toBeGreaterThan(0);
+
+        for (const gap of gaps) {
+            expect(gap).toBeGreaterThan(0);
+            expect(gap).toBeLessThanOrEqual(16);
+        }
+    });
+}
+
+test('the language and theme switches have the tablet size in its header (DS-29)', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1024, height: 1180 });
+    await logIn(page, 'test-tablet');
+    await expect(page).toHaveURL(/\/entries\/create$/);
+
+    for (const language of ['ar', 'en']) {
+        await expect(
+            page.locator(`[data-test="language-${language}"]`),
+        ).toHaveCSS('font-size', '16px');
+    }
+
+    for (const theme of ['light', 'dark']) {
+        const option = page.locator(`[data-test="theme-${theme}"]`);
+        expect((await option.boundingBox())?.width).toBeCloseTo(52, 0);
+    }
+
+    // At phone width nothing leaves the screen.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const header = page.locator('[data-test="tablet-header"]');
+    expect(
+        await header.evaluate((element) =>
+            [element, ...element.querySelectorAll('*')].every((part) => {
+                const { left, right } = part.getBoundingClientRect();
+
+                return left >= 0 && right <= window.innerWidth;
+            }),
+        ),
+    ).toBe(true);
+});
+
+test('the switches in the PC user menu keep the PC size (DS-29)', async ({
+    page,
+}) => {
+    await logIn(page, 'test-staff');
+    await expect(page).not.toHaveURL(/\/login$/);
+    await page.locator('[data-test="sidebar-menu-button"]').click();
+
+    for (const option of ['language-ar', 'theme-light']) {
+        await expect(page.locator(`[data-test="${option}"]`)).toHaveCSS(
+            'font-size',
+            '14px',
+        );
+    }
 });
 
 test('cancel clears the tablet form and goes back to Arabic', async ({

@@ -360,11 +360,10 @@ export default function CreateEntry({
                         data-test="saved-message"
                     >
                         <CircleCheck aria-hidden="true" />
-                        <AlertTitle
-                            dir="auto"
-                            className="line-clamp-none text-[1.15em] leading-snug font-bold"
-                        >
-                            {message}
+                        <AlertTitle className="line-clamp-none text-[1.15em] leading-snug font-bold">
+                            {/* In its own language's direction, while every
+                                line starts next to the icon (DS-37). */}
+                            <bdi>{message}</bdi>
                         </AlertTitle>
                     </Alert>
                 )}

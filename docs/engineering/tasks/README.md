@@ -112,6 +112,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-037](T-037-one-live-event-for-several-history-rows.md) | One live `activity.recorded` event when one action writes several activity history rows | T-004, T-007, T-016 | Done |
 | [T-038](T-038-review-dialog-closes-at-once-after-saving.md) | The «راجع البيانات قبل الحفظ» dialog closes at once after a successful save, on the tablet and staff PC forms, instead of emptying, turning Arabic and jumping while it fades out (DS-23; WF-01 QA finding) | T-010 | Done |
 | [T-039](T-039-one-place-and-shade-for-every-dialog.md) | Every dialog opens in the middle of the screen over one grey shade, in the app and in the design canvases, instead of two places and three shades (DS-41; WF-01 QA) | T-008, T-009, T-010, T-011, T-017, T-025, T-038 | Done |
+| [T-040](T-040-tablet-message-place-and-header-switch-size.md) | On the tablet, the English thank-you message sits next to its check icon, and the header's language and theme switches have the designed size; the canvases draw the chosen option in dark as built (DS-29, DS-37; WF-01 QA) | T-010, T-032, T-039 | Done |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 
