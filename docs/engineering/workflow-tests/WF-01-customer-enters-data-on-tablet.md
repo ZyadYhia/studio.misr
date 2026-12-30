@@ -9,7 +9,7 @@
 | Who | "عميل" (tablet); staff to log the tablet in |
 | Starts when | The tablet is on the login page. |
 | Ends when | The entry is saved without a photo number and the form is empty, in Arabic. |
-| References | PRD 01 (all); PRD 03 D3-8, D3-21, D3-22, D3-25, D3-41; TDR-009; TDR-013; TDR-018; design-system.md DS-9, DS-11, DS-22, DS-23, DS-29, DS-37, DS-45 |
+| References | PRD 01 (all); PRD 03 D3-8, D3-21, D3-22, D3-25, D3-41; TDR-009; TDR-013; TDR-018; design-system.md DS-9, DS-11, DS-22, DS-23, DS-29, DS-34, DS-37, DS-45 |
 
 ## Goal
 
@@ -32,6 +32,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The review dialog's place and shade (DC-04) | Done |
 | [T-040](../tasks/T-040-tablet-message-place-and-header-switch-size.md) | The place of the English thank-you message (DC-07), the size of the header switches and their chosen option in dark (DC-08) | Done |
 | [T-041](../tasks/T-041-caption-choice-fits-narrow-screens.md) | The caption choice at phone width (TC-16, DC-11, DC-12) | Done |
+| [T-042](../tasks/T-042-customer-form-title-height-and-banner-icon.md) | The height of the title and the place of the check banner's icon (TC-17, DC-01 – DC-12) | Done |
 
 ## Steps
 
@@ -75,6 +76,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-14 | The tablet stays logged in | Tablet logged in | 1. Close and reopen the browser | The form opens with no login | PRD 03 D3-22 | Browser |
 | TC-15 | The review dialog closes at once | Tablet | 1. Switch to English, fill the form<br>2. "Save", then "Confirm", and watch the dialog<br>3. Repeat in Arabic | The dialog and its shade are gone at once; it is never seen empty, in the other language or in another place | design-system.md DS-23 (T-038) | Browser |
 | TC-16 | The caption choice on a phone | Tablet, 390 px wide | 1. Set 2 photos<br>2. Pick each option<br>3. Repeat in English | The two options sit one under the other, each on one line inside the card; the page does not scroll sideways; the picked option is marked | design-system.md DS-45 (T-041) | Browser |
+| TC-17 | The top of the form | Tablet, 1024 px, then 390 px wide | 1. Look at the title and the check banner<br>2. Repeat in English | The title line is 39 px high. The banner's icon is beside the first line of its text, also at 390 px where the text takes two lines | design-system.md DS-22, DS-34 (T-042) | Browser |
 
 ## Design states
 

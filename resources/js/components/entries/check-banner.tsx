@@ -14,7 +14,7 @@ export function CheckBanner() {
     return (
         <Alert
             role="note"
-            className="items-center rounded-[10px] bg-card text-control has-[>svg]:grid-cols-[calc(var(--spacing)*5)_1fr] [&>svg]:size-5 [&>svg]:translate-y-0 [.size-tablet_&]:px-5 [.size-tablet_&]:py-4"
+            className="rounded-[10px] bg-card text-control has-[>svg]:grid-cols-[calc(var(--spacing)*5)_1fr] [&>svg]:size-5 [.size-tablet_&]:px-5 [.size-tablet_&]:py-4"
             data-test="check-banner"
         >
             <Info aria-hidden="true" />

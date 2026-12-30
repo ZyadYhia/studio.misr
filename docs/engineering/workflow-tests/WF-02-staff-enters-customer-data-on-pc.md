@@ -33,6 +33,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-038](../tasks/T-038-review-dialog-closes-at-once-after-saving.md) | The review dialog closes at once after «تأكيد» | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The review dialog's place and shade | Done |
 | [T-041](../tasks/T-041-caption-choice-fits-narrow-screens.md) | The caption choice at phone width (TC-16, DC-07) | Done |
+| [T-042](../tasks/T-042-customer-form-title-height-and-banner-icon.md) | The place of the check banner's icon at phone width (TC-17, DC-07) | Done |
 
 ## Steps
 
@@ -74,6 +75,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-14 | The review dialog closes at once | Staff, form filled | 1. «حفظ»<br>2. «تأكيد», and watch the dialog | The dialog and its shade are gone at once; it is never seen empty | design-system.md DS-23 (T-038) | Browser |
 | TC-15 | The review dialog's place and shade | Staff, form filled | 1. «حفظ» | The dialog opens in the middle of the screen over the grey shade, as on the tablet | design-system.md DS-41 (T-039) | Browser |
 | TC-16 | The caption choice on a phone | Staff, 390 px wide | 1. Set 2 photos<br>2. Pick each option<br>3. Repeat in English | The two options sit one under the other, each on one line inside the card; the page does not scroll sideways; the picked option is marked | design-system.md DS-45 (T-041) | Browser |
+| TC-17 | The check banner on a phone | Staff, English, 390 px wide | 1. Open the form | The text takes two lines and the icon is beside the first one | design-system.md DS-22 (T-042) | Browser |
 
 ## Design states
 

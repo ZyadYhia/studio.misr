@@ -3,8 +3,9 @@ import { expect, test } from '@playwright/test';
 
 /*
  * The customer form (T-010; PRD 01 D1-2 – D1-38; PRD 02 D2-3, D2-49,
- * D2-50; design-system.md DS-23, DS-29, DS-30, DS-37, DS-45). Uses the
- * local / CI test accounts from DatabaseSeeder: `test-tablet` ("عميل") and `test-staff`, PIN 1234.
+ * D2-50; design-system.md DS-22, DS-23, DS-29, DS-30, DS-34, DS-37, DS-45).
+ * Uses the local / CI test accounts from DatabaseSeeder: `test-tablet`
+ * ("عميل") and `test-staff`, PIN 1234.
  * Every entry saved here starts its name with «تجربة آلية»; the global
  * teardown removes those entries, their photo numbers and their activity
  * rows after the run.
@@ -264,6 +265,74 @@ test('the switches in the PC user menu keep the PC size (DS-29)', async ({
         );
     }
 });
+
+for (const width of [1024, 390]) {
+    test(`the tablet form title has the designed line height at ${width} px (DS-34)`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width, height: 1180 });
+        await logIn(page, 'test-tablet');
+        await expect(page).toHaveURL(/\/entries\/create$/);
+
+        const title = page.locator('[data-test="entry-form"] h1');
+        await expect(title).toHaveCSS('font-size', '30px');
+        expect((await title.boundingBox())?.height).toBeCloseTo(39, 0);
+    });
+}
+
+for (const { who, account, language } of [
+    { who: 'the tablet', account: 'test-tablet', language: 'ar' },
+    { who: 'the tablet', account: 'test-tablet', language: 'en' },
+    { who: 'the staff', account: 'test-staff', language: 'en' },
+]) {
+    test(`the check banner icon sits beside the first of two lines at phone width for ${who} in ${language} (DS-22)`, async ({
+        page,
+    }) => {
+        // The language changes on this page only: other tests use the same
+        // staff account, so nothing is saved.
+        await page.route('**/preferences/locale', (route) => route.abort());
+        await page.setViewportSize({ width: 1024, height: 1180 });
+        await logIn(page, account);
+        await expect(page).not.toHaveURL(/\/login$/);
+        await page.goto('/entries/create');
+
+        if (language === 'en') {
+            if (account === 'test-staff') {
+                await page.locator('[data-test="sidebar-menu-button"]').click();
+            }
+
+            await page.locator('[data-test="language-en"]').click();
+            await page.keyboard.press('Escape');
+        }
+
+        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        await page.setViewportSize({ width: 390, height: 844 });
+
+        const { lines, iconBelowText } = await page
+            .locator('[data-test="check-banner"]')
+            .evaluate((banner) => {
+                const title = banner.querySelector(
+                    '[data-slot="alert-title"]',
+                )!;
+                const text = document.createRange();
+                text.selectNodeContents(title);
+
+                return {
+                    lines: new Set(
+                        Array.from(text.getClientRects(), (line) =>
+                            Math.round(line.top),
+                        ),
+                    ).size,
+                    iconBelowText:
+                        banner.querySelector('svg')!.getBoundingClientRect()
+                            .top - title.getBoundingClientRect().top,
+                };
+            });
+
+        expect(lines).toBe(2);
+        expect(iconBelowText).toBeCloseTo(2, 0);
+    });
+}
 
 /** Where the caption choice draws its two options (D1-9, DS-45). */
 async function captionChoice(page: Page) {
