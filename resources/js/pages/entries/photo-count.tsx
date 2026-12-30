@@ -46,6 +46,9 @@ export function PhotoCount({
                     <SegmentedControl
                         type="single"
                         full
+                        // The options sit one under the other when they
+                        // don't fit side by side (DS-45).
+                        className="h-auto flex-wrap gap-y-0"
                         value={mode}
                         aria-label={t('entries.mode.label')}
                         onValueChange={(value) => {
@@ -59,6 +62,7 @@ export function PhotoCount({
                             <SegmentedItem
                                 key={value}
                                 value={value}
+                                className="h-[calc(var(--control-height)-var(--spacing)*2)]"
                                 data-test={`caption-mode-${value}`}
                             >
                                 {t(`entries.mode.${value}`)}

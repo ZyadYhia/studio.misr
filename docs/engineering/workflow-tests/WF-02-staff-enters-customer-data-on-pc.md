@@ -9,7 +9,7 @@
 | Who | staff, studio owner, super admin |
 | Starts when | The staff member is logged in and opens «إدخال بيانات عميل». |
 | Ends when | The entry is saved, with or without its photo numbers. |
-| References | PRD 01 (all); PRD 02 D2-3, D2-16, D2-22, D2-23, D2-26, D2-39, D2-49, D2-50; PRD 03 permission table, D3-24; TDR-011; TDR-018; design-system.md DS-22, DS-23, DS-30, DS-37 |
+| References | PRD 01 (all); PRD 02 D2-3, D2-16, D2-22, D2-23, D2-26, D2-39, D2-49, D2-50; PRD 03 permission table, D3-24; TDR-011; TDR-018; design-system.md DS-22, DS-23, DS-30, DS-37, DS-45 |
 
 ## Goal
 
@@ -32,6 +32,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | The app shell | Done |
 | [T-038](../tasks/T-038-review-dialog-closes-at-once-after-saving.md) | The review dialog closes at once after «تأكيد» | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The review dialog's place and shade | Done |
+| [T-041](../tasks/T-041-caption-choice-fits-narrow-screens.md) | The caption choice at phone width (TC-16, DC-07) | Done |
 
 ## Steps
 
@@ -72,6 +73,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-13 | Cancel and back to edit | Staff, form filled | 1. «حفظ»<br>2. «رجوع للتعديل»<br>3. «إلغاء» | The data is kept after going back; cancel empties the form; nothing is saved | PRD 01 D1-22, D1-34 | Browser |
 | TC-14 | The review dialog closes at once | Staff, form filled | 1. «حفظ»<br>2. «تأكيد», and watch the dialog | The dialog and its shade are gone at once; it is never seen empty | design-system.md DS-23 (T-038) | Browser |
 | TC-15 | The review dialog's place and shade | Staff, form filled | 1. «حفظ» | The dialog opens in the middle of the screen over the grey shade, as on the tablet | design-system.md DS-41 (T-039) | Browser |
+| TC-16 | The caption choice on a phone | Staff, 390 px wide | 1. Set 2 photos<br>2. Pick each option<br>3. Repeat in English | The two options sit one under the other, each on one line inside the card; the page does not scroll sideways; the picked option is marked | design-system.md DS-45 (T-041) | Browser |
 
 ## Design states
 
@@ -85,6 +87,7 @@ Each frame on the workflow board is one check: open the built screen in the same
 | DC-04 | الكمبيوتر: أرقام عربي في رقم الصورة — الحفظ ممنوع | T-010 · إدخال بيانات العميل | staff | Arabic, light, PC |
 | DC-05 | الكمبيوتر: من غير صلاحية «إضافة رقم صورة» — جزء رقم الصورة مش ظاهر | T-010 · إدخال بيانات العميل | staff | Arabic, light, PC |
 | DC-06 | الكمبيوتر: بعد الحفظ وناقص رقم صورة — لو كل الصور ليها أرقام: «شكرًا لك» بس | T-010 · إدخال بيانات العميل | staff | Arabic, light, PC |
+| DC-07 | فورم الموظف: صورتين — الاختيارين تحت بعض (T-041) | T-010 · إدخال بيانات العميل | staff | English, light, phone |
 
 ## Not covered here
 
