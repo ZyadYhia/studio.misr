@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 
 /*
  * The customer form (T-010; PRD 01 D1-2 – D1-38; PRD 02 D2-3, D2-49,
- * D2-50; design-system.md DS-23, DS-29, DS-30, DS-37). Uses the local / CI
- * test accounts from DatabaseSeeder: `test-tablet` ("عميل") and `test-staff`, PIN 1234.
+ * D2-50; design-system.md DS-23, DS-29, DS-30, DS-37, DS-45). Uses the
+ * local / CI test accounts from DatabaseSeeder: `test-tablet` ("عميل") and `test-staff`, PIN 1234.
  * Every entry saved here starts its name with «تجربة آلية»; the global
  * teardown removes those entries, their photo numbers and their activity
  * rows after the run.
@@ -264,6 +264,136 @@ test('the switches in the PC user menu keep the PC size (DS-29)', async ({
         );
     }
 });
+
+/** Where the caption choice draws its two options (D1-9, DS-45). */
+async function captionChoice(page: Page) {
+    return page.locator('[data-test="photo-count"]').evaluate((card) => {
+        const box = (element: Element | Range) => {
+            const { top, bottom, left, right } =
+                element.getBoundingClientRect();
+
+            return { top, bottom, left, right };
+        };
+        const track = card.querySelector('[data-test="caption-mode"]')!;
+        const options = ['same', 'different'].map((mode) => {
+            const option = card.querySelector(
+                `[data-test="caption-mode-${mode}"]`,
+            )!;
+            const text = document.createRange();
+            text.selectNodeContents(option);
+
+            return {
+                ...box(option),
+                text: box(text),
+                lines: new Set(
+                    Array.from(text.getClientRects(), (line) =>
+                        Math.round(line.top),
+                    ),
+                ).size,
+            };
+        });
+
+        return {
+            card: box(card),
+            track: box(track),
+            options,
+            pageScrollsBy:
+                document.documentElement.scrollWidth - window.innerWidth,
+        };
+    });
+}
+
+for (const { who, account, language, height } of [
+    { who: 'the tablet', account: 'test-tablet', language: 'ar', height: 44 },
+    { who: 'the tablet', account: 'test-tablet', language: 'en', height: 44 },
+    { who: 'the staff', account: 'test-staff', language: 'ar', height: 32 },
+    { who: 'the staff', account: 'test-staff', language: 'en', height: 32 },
+]) {
+    test(`the caption options sit one under the other at phone width for ${who} in ${language} (DS-45)`, async ({
+        page,
+    }) => {
+        // The language changes on this page only: other tests use the same
+        // staff account, so nothing is saved.
+        await page.route('**/preferences/locale', (route) => route.abort());
+        await page.setViewportSize({ width: 1024, height: 1180 });
+        await logIn(page, account);
+        await expect(page).not.toHaveURL(/\/login$/);
+        await page.goto('/entries/create');
+
+        if (language === 'en') {
+            if (account === 'test-staff') {
+                await page.locator('[data-test="sidebar-menu-button"]').click();
+            }
+
+            await page.locator('[data-test="language-en"]').click();
+            await page.keyboard.press('Escape');
+        }
+
+        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.locator('[data-test="photo-count-more"]').click();
+
+        const { card, track, options, pageScrollsBy } =
+            await captionChoice(page);
+        const [same, different] = options;
+
+        // Right under each other, as the T-010 board draws them.
+        expect(different.top).toBeCloseTo(same.bottom, 0);
+        expect(track.bottom - track.top).toBeCloseTo(height * 2 + 8, 0);
+        expect(pageScrollsBy).toBeLessThanOrEqual(0);
+        expect(track.left).toBeGreaterThanOrEqual(card.left);
+        expect(track.right).toBeLessThanOrEqual(card.right);
+
+        for (const option of options) {
+            expect(option.lines).toBe(1);
+            expect(option.bottom - option.top).toBeCloseTo(height, 0);
+            // The full width of the track, less its 4 px on each side.
+            expect(option.left - track.left).toBeCloseTo(4, 0);
+            expect(track.right - option.right).toBeCloseTo(4, 0);
+            expect(option.top).toBeGreaterThanOrEqual(track.top);
+            expect(option.bottom).toBeLessThanOrEqual(track.bottom);
+            expect(option.text.left).toBeGreaterThanOrEqual(option.left);
+            expect(option.text.right).toBeLessThanOrEqual(option.right);
+        }
+
+        // Both can still be picked, and the picked one is marked.
+        for (const [picked, other] of [
+            ['different', 'same'],
+            ['same', 'different'],
+        ]) {
+            await page.locator(`[data-test="caption-mode-${picked}"]`).click();
+            await expect(
+                page.locator(`[data-test="caption-mode-${picked}"]`),
+            ).toHaveAttribute('data-state', 'on');
+            await expect(
+                page.locator(`[data-test="caption-mode-${other}"]`),
+            ).toHaveAttribute('data-state', 'off');
+        }
+    });
+}
+
+for (const { who, account, height } of [
+    { who: 'the tablet', account: 'test-tablet', height: 52 },
+    { who: 'the staff', account: 'test-staff', height: 40 },
+]) {
+    test(`the caption options stay side by side on a wide screen for ${who} (DS-45)`, async ({
+        page,
+    }) => {
+        await page.setViewportSize({ width: 1024, height: 1180 });
+        await logIn(page, account);
+        await expect(page).not.toHaveURL(/\/login$/);
+        await page.goto('/entries/create');
+        await page.locator('[data-test="photo-count-more"]').click();
+
+        const { track, options } = await captionChoice(page);
+        const [same, different] = options;
+
+        expect(different.top).toBeCloseTo(same.top, 0);
+        // Arabic: the first option is on the right.
+        expect(different.right).toBeLessThanOrEqual(same.left);
+        expect(track.bottom - track.top).toBeCloseTo(height, 0);
+    });
+}
 
 test('cancel clears the tablet form and goes back to Arabic', async ({
     page,
