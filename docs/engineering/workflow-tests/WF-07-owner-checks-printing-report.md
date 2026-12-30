@@ -25,7 +25,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-007](../tasks/T-007-realtime-foundation.md) | Live updates | Done |
 | [T-012](../tasks/T-012-ready-for-printing-list.md) | Marking printed from the list, one and all | Done |
 | [T-013](../tasks/T-013-search-and-copy.md) | Marking printed from search | Done |
-| [T-015](../tasks/T-015-owner-printing-report.md) | The report | To do |
+| [T-015](../tasks/T-015-owner-printing-report.md) | The report | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Landing page and access | Done |
 | [T-025](../tasks/T-025-print-status.md) | The record of each printing | Done |
 | [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | Done |
@@ -44,7 +44,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | # | Criterion | Source | Proved by |
 |---|---|---|---|
 | AC-1 | Only the owner and the super admin open the report | PRD 00 D16 | TC-11, TC-12 |
-| AC-2 | The total and each staff member's count match the photos printed in the period, each photo on its own, on Cairo days | PRD 00 D16; PRD 02 D2-53, D2-58 | TC-01, TC-02, TC-05, TC-06, TC-07, TC-08, TC-10, TC-13, TC-14 |
+| AC-2 | The total and each staff member's count match the photos printed in the period, each photo on its own, on Cairo days | PRD 00 D16; PRD 02 D2-53, D2-58 | TC-01, TC-02, TC-05, TC-06, TC-07, TC-08, TC-10, TC-13, TC-14, TC-16, TC-17 |
 | AC-3 | Every printing counts, including reprints and whole-list changes; setting back takes nothing away | PRD 02 D2-34, D2-51 | TC-03, TC-04 |
 | AC-4 | Customer names show when the report opens, one row per printing, and the owner can hide them | PRD 00 D16; PRD 02 D2-58 | TC-03, TC-06, TC-09, TC-15 |
 | AC-5 | An open report updates live | TDR-018 | TC-01 |
@@ -68,6 +68,8 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-13 | Date fields | Owner | 1. «فترة من – إلى»<br>2. Fill «من» only<br>3. Fill «إلى» with an earlier day (in the address) | Empty fields and unchanged numbers; from that day until today; then the wrong-range line and today's numbers | PRD 02 D2-58; PRD 03 D3-54 | Browser |
 | TC-14 | Owner and disabled account | The owner prints 1; a QA staff account prints 1 and is then disabled | 1. Look at the staff counts | Both are listed, and the counts add up to the total | PRD 02 D2-58 | Browser |
 | TC-15 | More than 50 names | 60 QA printings in one day | 1. Choose that day<br>2. «عرض المزيد» | 50 names, then 60 and the button is gone; the total is 60 | PRD 02 D2-58 | Browser |
+| TC-16 | Emptied date fields | A day with printings chosen in «يوم محدد» | 1. Empty the field<br>2. «فترة من – إلى» | The numbers and the line under the period stay those of the day, both times | PRD 02 D2-58 (j) | Browser |
+| TC-17 | The line under the period | Owner | 1. Choose a day<br>2. A range inside one month<br>3. A range over two months<br>4. The same day in both fields | «الإثنين 14 ديسمبر 2026»; «من 10 إلى 17 ديسمبر 2026»; both days in full; the day as a single day | PRD 02 D2-58 (i) | Browser |
 
 ## Design states
 

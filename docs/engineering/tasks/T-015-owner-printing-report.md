@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Last groomed | 2026-12-29 |
 | Type | Feature |
 | Depends on | T-012, T-025 |
@@ -75,24 +75,33 @@ Decided with the user on 2026-12-29 while grooming; recorded in PRD 02 D2-58 unl
 - **Midnight** moves today's report to the new day (g).
 - **T-015 waits for T-012**, so its live test uses a real screen. Recorded here and in the index.
 
+**Decided while building (2026-12-30, with the user)**, recorded in PRD 02 D2-58 i, j:
+
+- **The line under the period** names the month once for a range inside one month, and writes a range of one day like a single day.
+- **Emptied date fields keep the numbers shown**, also after a day or a range was chosen; the prototype went back to today or the last quick pick.
+
+**Found while building (2026-12-30):** the report also reloads on `.entry.updated` (TDR-018, added with T-014 after this task was groomed), so a corrected name or photo number shows at once. This adds to step 7.
+
+**Found in the review (2026-12-30):** the day summer time starts has no midnight in Cairo (Friday 24 April 2026 starts at 01:00), so the days around it are taken from the start of their own day (`PrintReportService::moveDays()`).
+
 ## Open questions (answer before starting)
 
 None.
 
 ## Acceptance criteria
 
-- [ ] Only owner and super admin can open the report — tested.
-- [ ] Any single day or range, on Cairo days — tested.
-- [ ] Total and per-staff counts of photos, each photo of an entry on its own, reprints counted every time — tested.
-- [ ] ~~Customer names shown only when the owner chooses~~ **Changed (2026-12-29):** customer names show when the report opens and can be hidden (D2-58 a) — tested.
-- [ ] One row per printing, 50 at a time with «عرض المزيد» (D2-58 b, c) — tested.
-- [ ] Everyone who printed in the period is listed, and their counts add up to the total (D2-58 d) — tested.
-- [ ] Empty date fields change nothing, one end of a range is enough, no future day, and a wrong date shows today with its line (D2-58 e) — tested.
-- [ ] A period with no printings shows 0 and its line (D2-58 f) — tested.
-- [ ] Today's report moves to the new day at midnight (D2-58 g) — tested.
-- [ ] Customer names sort dropdown, newest first by default, by entry time — tested.
-- [ ] Report refreshes live on new print events — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Only owner and super admin can open the report — tested. *Proof:* `PrintReportTest` "opens for the owner and the super admin, on today", "is refused for staff", "sends «عميل» back to the customer form", "opens for any role with «View printing report»".
+- [x] Any single day or range, on Cairo days — tested. *Proof:* `PrintReportTest` "counts whole Cairo days", "counts whole days around the start of summer time".
+- [x] Total and per-staff counts of photos, each photo of an entry on its own, reprints counted every time — tested. *Proof:* `PrintReportTest` "counts photos, every printing of them, and no set back", "keeps a printing whose photo was set back later".
+- [x] ~~Customer names shown only when the owner chooses~~ **Changed (2026-12-29):** customer names show when the report opens and can be hidden (D2-58 a) — tested. *Proof:* Vitest `reports/printing` "hides them, with the sort, and shows them again"; `report.spec.ts` "the names can be hidden".
+- [x] One row per printing, 50 at a time with «عرض المزيد» (D2-58 b, c) — tested. *Proof:* `PrintReportTest` "counts photos, every printing of them", "shows 50 at a time, with the total of all"; Vitest `reports/printing` "asks for the next 50 of the same report".
+- [x] Everyone who printed in the period is listed, and their counts add up to the total (D2-58 d) — tested. *Proof:* `PrintReportTest` "lists everyone who printed, the highest count first, then by name".
+- [x] Empty date fields change nothing, one end of a range is enough, no future day, and a wrong date shows today with its line (D2-58 e) — tested. *Proof:* `PrintReportTest` "«from» alone", "«to» alone", "shows today under the line for a wrong value", "for a backwards range"; Vitest `reports/printing` "keeps the report when the day is emptied", "takes no day after today".
+- [x] A period with no printings shows 0 and its line (D2-58 f) — tested. *Proof:* `PrintReportTest` "a day with no printings"; Vitest `reports/printing` "says so when nothing was printed".
+- [x] Today's report moves to the new day at midnight (D2-58 g) — tested. *Proof:* `PrintReportTest` "moves the quick picks to the new day at midnight"; Vitest `reports/printing` "asks for the new day".
+- [x] Customer names sort dropdown, newest first by default, by entry time — tested. *Proof:* `PrintReportTest` "sorts by when the entry was entered, newest first".
+- [x] Report refreshes live on new print events — tested. *Proof:* `report.spec.ts` "the open report counts a photo as soon as staff mark it printed"; Vitest `reports/printing` "stays live, for printings and corrected entries".
+- [x] Definition of Done (tasks/README.md) met. *Proof:* `composer check` parts, `npm run build` and `npm run test:e2e` pass; the 9 states of the T-015 board compared with the built screen.
 
 ## Change log
 

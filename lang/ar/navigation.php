@@ -1,6 +1,6 @@
 <?php
 
-// The sidebar, the header, the placeholder screens and the 403 page (design-system.md DS-25; TDR-013).
+// The sidebar, the header and the 403 page (design-system.md DS-25; TDR-013).
 return [
     'label' => 'القائمة',
     'app_subtitle' => 'نظام بيانات الصور',
@@ -38,7 +38,6 @@ return [
     ],
     // The user menu link to "My account settings" (T-024).
     'my_account' => 'إعدادات حسابي',
-    'placeholder' => 'هذه الشاشة قيد التنفيذ',
     'forbidden' => [
         'title' => 'غير مسموح',
         'message' => 'ليس لديك صلاحية لفتح هذه الصفحة',

@@ -32,7 +32,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-012](../tasks/T-012-ready-for-printing-list.md) | The ready list | Done |
 | [T-013](../tasks/T-013-search-and-copy.md) | Search and copy | Done |
 | [T-014](../tasks/T-014-editing-entries.md) | Corrections | Done |
-| [T-015](../tasks/T-015-owner-printing-report.md) | The report | To do |
+| [T-015](../tasks/T-015-owner-printing-report.md) | The report | Done |
 | [T-016](../tasks/T-016-activity-history.md) | The history | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Navigation | Done |
 | [T-025](../tasks/T-025-print-status.md) | The print status | Done |

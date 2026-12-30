@@ -112,7 +112,7 @@ const roles = [
         username: 'test',
         secret: 'password',
         landing: /\/reports\/printing$/,
-        shows: 'placeholder',
+        shows: 'report-total',
         screens: ownerScreens,
     },
     {
@@ -120,7 +120,7 @@ const roles = [
         username: 'test-admin',
         secret: 'password',
         landing: /\/reports\/printing$/,
-        shows: 'placeholder',
+        shows: 'report-total',
         screens: [...ownerScreens, 'nav-roles.index'],
     },
 ];

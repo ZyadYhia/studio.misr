@@ -1,6 +1,6 @@
 <?php
 
-// The sidebar, the header, the placeholder screens and the 403 page (design-system.md DS-25; TDR-013).
+// The sidebar, the header and the 403 page (design-system.md DS-25; TDR-013).
 return [
     'label' => 'Menu',
     'app_subtitle' => 'Photo captions system',
@@ -38,7 +38,6 @@ return [
     ],
     // The user menu link to "My account settings" (T-024).
     'my_account' => 'My account settings',
-    'placeholder' => 'This screen is not ready yet.',
     'forbidden' => [
         'title' => 'Not allowed',
         'message' => "You don't have permission to open this page.",

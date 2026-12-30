@@ -119,10 +119,3 @@ export function menuFor(screens: readonly Screen[]): MenuGroup[] {
         }))
         .filter((group) => group.items.length > 0);
 }
-
-/** The menu item of a screen, for its title on the placeholder page. */
-export function menuItemOf(screen: Screen): MenuItem | undefined {
-    return menu
-        .flatMap((group) => group.items)
-        .find((item) => item.screen === screen);
-}
