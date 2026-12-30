@@ -106,6 +106,11 @@ test('a wrong PIN is refused', async ({ page }) => {
     const alert = page.locator('[data-test="login-failed"]');
 
     await expect(alert).toHaveText('بيانات الدخول غير صحيحة');
+    // Alert text has normal letter spacing (DS-46).
+    await expect(alert.locator('[data-slot="alert-title"]')).toHaveCSS(
+        'letter-spacing',
+        'normal',
+    );
     expect((await alert.boundingBox())?.y ?? 0).toBeLessThan(
         (await page.locator('#username').boundingBox())?.y ?? 0,
     );

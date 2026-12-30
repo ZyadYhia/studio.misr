@@ -30,6 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | The 403 page | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Role names, checkboxes, page look | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The place and shade of the role dialogs (DC-04 – DC-06) | Done |
+| [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the fixed role's note (DC-03) | Done |
 
 ## Steps
 

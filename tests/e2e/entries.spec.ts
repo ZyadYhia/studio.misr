@@ -334,6 +334,43 @@ for (const { who, account, language } of [
     });
 }
 
+test('the check banner breaks its English line where the design does at phone width (DS-46)', async ({
+    page,
+}) => {
+    // The language changes on this page only: nothing is saved.
+    await page.route('**/preferences/locale', (route) => route.abort());
+    await page.setViewportSize({ width: 390, height: 844 });
+    await logIn(page, 'test-tablet');
+    await expect(page).toHaveURL(/\/entries\/create$/);
+    await page.locator('[data-test="language-en"]').click();
+
+    const title = page.locator(
+        '[data-test="check-banner"] [data-slot="alert-title"]',
+    );
+    await expect(title).toHaveText(
+        'Please make sure the data you entered is correct.',
+    );
+    await expect(title).toHaveCSS('letter-spacing', 'normal');
+
+    const firstLine = await title.evaluate((element) => {
+        const text = element.firstChild as Text;
+        const letter = document.createRange();
+        const topOf = (index: number) => {
+            letter.setStart(text, index);
+            letter.setEnd(text, index + 1);
+
+            return letter.getBoundingClientRect().top;
+        };
+        const end = Array.from(text.data).findIndex(
+            (_, index) => topOf(index) > topOf(0) + 5,
+        );
+
+        return text.data.slice(0, end).trim();
+    });
+
+    expect(firstLine).toBe('Please make sure the data');
+});
+
 /** Where the caption choice draws its two options (D1-9, DS-45). */
 async function captionChoice(page: Page) {
     return page.locator('[data-test="photo-count"]').evaluate((card) => {
