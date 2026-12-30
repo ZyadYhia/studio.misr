@@ -151,6 +151,39 @@ id: number,
 fullNumber: string,
 status: App.Enums.PrintStatus,
 };
+export type PrintReportData = {
+from: string | null,
+to: string | null,
+total: number,
+staff: App.DataTransferObjects.Output.PrintReportStaffData[],
+names: App.DataTransferObjects.Output.PrintReportNameData[],
+};
+export type PrintReportFiltersData = {
+period: App.Enums.PrintReportPeriod,
+day: string | null,
+from: string | null,
+to: string | null,
+sort: App.Enums.SortOrder,
+page: number,
+today: string,
+error: App.Enums.ActivityFilterError | null,
+};
+export type PrintReportNameData = {
+id: number,
+name: string,
+photoNumber: string,
+date: string,
+time: string,
+isToday: boolean,
+isYesterday: boolean,
+isThisYear: boolean,
+printedBy: string,
+};
+export type PrintReportStaffData = {
+id: number,
+name: string,
+count: number,
+};
 export type PrintStatusChangedData = {
 saved: boolean,
 latest: App.DataTransferObjects.Output.PrintStatusData,
@@ -259,6 +292,7 @@ export type LoginMethod = 'pin' | 'password';
 export type Permission = 'entries.create' | 'photo_numbers.add' | 'photo_numbers.correct_own_recent' | 'photo_numbers.correct_any' | 'entries.search' | 'entries.see_mobile' | 'entries.mark_printed' | 'entries.edit_recent' | 'entries.edit_any' | 'reports.printing.view' | 'settings.manage' | 'accounts.staff.manage' | 'accounts.owner.create' | 'accounts.client.create' | 'accounts.owner.status' | 'own_account.login_method' | 'own_account.profile' | 'roles.manage' | 'roles.assign' | 'system.core' | 'system.monitoring' | 'activity_log.view' | 'backups.status' | 'tablet.log_in';
 export type PermissionGroup = 'daily_work' | 'management' | 'own_account';
 export type PrintAction = 'printed' | 'unprinted';
+export type PrintReportPeriod = 'today' | 'yesterday' | 'last_7_days' | 'day' | 'range';
 export type PrintStatus = 'not_printed' | 'printed';
 export type Role = 'super_admin' | 'studio_owner' | 'staff' | 'client';
 export type Screen = 'entries.create' | 'entries.waiting' | 'entries.ready' | 'search.index' | 'reports.printing' | 'activity.index' | 'photo-number-prefixes.index' | 'accounts.index' | 'roles.index';

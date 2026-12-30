@@ -22,6 +22,7 @@ use App\Contracts\Services\EntryServiceContract;
 use App\Contracts\Services\OwnAccountServiceContract;
 use App\Contracts\Services\PhotoNumberPrefixServiceContract;
 use App\Contracts\Services\PhotoNumberServiceContract;
+use App\Contracts\Services\PrintReportServiceContract;
 use App\Contracts\Services\PrintStatusServiceContract;
 use App\Contracts\Services\RoleServiceContract;
 use App\Contracts\Services\UserPreferenceServiceContract;
@@ -45,6 +46,7 @@ use App\Services\EntryService;
 use App\Services\OwnAccountService;
 use App\Services\PhotoNumberPrefixService;
 use App\Services\PhotoNumberService;
+use App\Services\PrintReportService;
 use App\Services\PrintStatusService;
 use App\Services\RoleService;
 use App\Services\UserPreferenceService;
@@ -71,6 +73,7 @@ class ServiceLayerServiceProvider extends ServiceProvider
         OwnAccountServiceContract::class => OwnAccountService::class,
         PhotoNumberPrefixServiceContract::class => PhotoNumberPrefixService::class,
         PhotoNumberServiceContract::class => PhotoNumberService::class,
+        PrintReportServiceContract::class => PrintReportService::class,
         PrintStatusServiceContract::class => PrintStatusService::class,
         RoleServiceContract::class => RoleService::class,
         UserPreferenceServiceContract::class => UserPreferenceService::class,

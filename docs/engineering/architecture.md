@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Status | v1.0 — all points settled with Zyad (2026-12-11) |
-| Last updated | 2026-12-29 |
+| Last updated | 2026-12-30 |
 
 Sources: `docs/prd/` (business rules), `docs/tdr/` (technical decisions). This file only connects them; it never overrides them.
 
@@ -108,7 +108,7 @@ Each module maps to PRD decisions. Screens are Inertia pages.
 
 **Print status URLs (decided with the user on 2026-12-28, T-025):** `PUT /entries/{entry}/print-status` changes one entry and `PUT /entries/print-status` changes several at once (PRD 02 D2-51). Both need `entries.mark_printed`. **Added (2026-12-28, decided with the user, T-012): what they send back.** Both redirect back to the screen, so what the screen needs is sent as one-time data (`Inertia::flash`), the way the waiting list gets an entry's latest numbers. The change of one entry sends its latest print status (`PrintStatusData`: version and photos), after a save and also after a change refused for an old version. The change of several sends the entries changed with their new version, and the latest print status of each entry skipped, not only how many. The ready list needs it because a row marked printed stays on the screen while the server's list no longer has it (PRD 02 D2-52, D2-56 e).
 
-Until its feature task is built, a placeholder route checks its permission with Laravel's `can:` route middleware (it has no input and no controller); the feature task moves the check into its Form Request and policy (§6). A URL that matches no page gives a 404, except for "عميل", who is sent back to the customer form. `/` sends a logged-in user to their landing page (D3-41) and a guest to the login page; the starter kit's welcome and `/dashboard` pages are removed (T-021).
+**Changed (2026-12-30, T-015):** every screen above is built, so the placeholder page and its route helper are removed. ~~Until its feature task is built, a placeholder route checks its permission with Laravel's `can:` route middleware (it has no input and no controller); the feature task moves the check into its Form Request and policy (§6).~~ A URL that matches no page gives a 404, except for "عميل", who is sent back to the customer form. `/` sends a logged-in user to their landing page (D3-41) and a guest to the login page; the starter kit's welcome and `/dashboard` pages are removed (T-021).
 
 ## 5. Cross-cutting rules (enforced on the server, not only in the UI)
 

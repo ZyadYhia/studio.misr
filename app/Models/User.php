@@ -28,6 +28,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property bool $is_active
  * @property int $failed_login_attempts
  * @property CarbonImmutable|null $locked_until
+ * @property-read int|null $printed_count Photos marked printed, when the printing report counts them.
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */

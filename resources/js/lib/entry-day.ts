@@ -26,7 +26,31 @@ export function dayText(
         return t('entries.yesterday');
     }
 
-    const width = language === 'ar' ? 'long' : 'short';
+    const part = dateParts(
+        language,
+        entry.date,
+        language === 'ar' ? 'long' : 'short',
+    );
+
+    return [
+        part('weekday'),
+        part('day'),
+        part('month'),
+        ...(entry.isThisYear ? [] : [part('year')]),
+    ].join(' ');
+}
+
+/**
+ * The parts of a day's date in words, so each text puts them in its own
+ * order. Digits are English in both languages.
+ *
+ * @param date YYYY-MM-DD (Cairo day).
+ */
+export function dateParts(
+    language: App.Enums.Locale,
+    date: string,
+    width: 'long' | 'short',
+): (type: Intl.DateTimeFormatPartTypes) => string {
     const parts = new Intl.DateTimeFormat(
         language === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB',
         {
@@ -36,14 +60,7 @@ export function dayText(
             year: 'numeric',
             timeZone: 'UTC',
         },
-    ).formatToParts(new Date(`${entry.date}T00:00:00Z`));
-    const part = (type: Intl.DateTimeFormatPartTypes): string =>
-        parts.find((each) => each.type === type)?.value ?? '';
+    ).formatToParts(new Date(`${date}T00:00:00Z`));
 
-    return [
-        part('weekday'),
-        part('day'),
-        part('month'),
-        ...(entry.isThisYear ? [] : [part('year')]),
-    ].join(' ');
+    return (type) => parts.find((each) => each.type === type)?.value ?? '';
 }

@@ -13,7 +13,9 @@ use App\Models\PhotoNumber;
 use App\Models\PhotoNumberPrefix;
 use App\Models\PrintEvent;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -416,6 +418,16 @@ describe('several entries at once', function () {
                 if (++$this->calls === 2) {
                     throw new RuntimeException('The disk is full.');
                 }
+            }
+
+            public function countPrintedByUser(?CarbonImmutable $from, CarbonImmutable $until): array
+            {
+                return [];
+            }
+
+            public function printed(?CarbonImmutable $from, CarbonImmutable $until, bool $newestFirst, int $limit): Collection
+            {
+                return new Collection;
             }
         });
         $entries = [printEntry([false]), printEntry([false])];
