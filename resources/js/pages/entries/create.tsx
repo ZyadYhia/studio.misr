@@ -344,8 +344,10 @@ export default function CreateEntry({
                 <div className="flex flex-col gap-1">
                     <h1
                         className={cn(
-                            'leading-tight font-bold',
-                            tablet ? 'text-[30px]' : 'text-xl md:text-2xl',
+                            'font-bold',
+                            tablet
+                                ? 'text-[30px] leading-[1.3]'
+                                : 'text-xl md:text-2xl',
                         )}
                     >
                         {title}
