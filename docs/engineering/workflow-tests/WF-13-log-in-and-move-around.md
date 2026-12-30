@@ -30,6 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-032](../tasks/T-032-align-built-screens-with-designs.md) | Login, shell and 403 look | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Sidebar look | Done |
 | [T-040](../tasks/T-040-tablet-message-place-and-header-switch-size.md) | The size of the language and theme switches in the tablet header (DC-19) | Done |
+| [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the login alerts (DC-03, DC-04) | Done |
 
 ## Steps
 

@@ -29,6 +29,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | The user menu | Done |
 | [T-024](../tasks/T-024-own-account-settings.md) | The account settings screen | Done |
+| [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the staff note (DC-04) | Done |
 
 ## Steps
 
