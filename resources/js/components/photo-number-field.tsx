@@ -59,10 +59,12 @@ export function PhotoNumberField({
                 disabled={disabled}
                 onValueChange={onPrefixChange}
             >
+                {/* Filled and above the number, so its error ring isn't drawn
+                    inside the list (DS-47). */}
                 <SelectTrigger
                     aria-label={t('entries.photo_numbers.prefix')}
                     aria-invalid={prefixInvalid || undefined}
-                    className="min-w-26 shrink-0 rounded-e-none border-e-0 font-mono focus-visible:border-input focus-visible:ring-0 aria-invalid:border-input data-placeholder:font-sans"
+                    className="relative min-w-26 shrink-0 rounded-e-none border-e-0 bg-background font-mono focus-visible:border-input focus-visible:ring-0 aria-invalid:border-input data-placeholder:font-sans"
                     data-test="photo-number-prefix"
                 >
                     <SelectValue

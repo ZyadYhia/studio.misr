@@ -15,7 +15,7 @@ export default function AppLogo({ subtitle = true }: { subtitle?: boolean }) {
         <>
             <StudioLogo size="sidebar" />
             <div className="grid flex-1 text-start leading-tight group-data-[collapsible=icon]:hidden">
-                <span className="truncate text-sm font-semibold">{name}</span>
+                <span className="truncate text-sm font-bold">{name}</span>
                 {subtitle && (
                     <span className="truncate text-xs text-muted-foreground">
                         {t('navigation.app_subtitle')}

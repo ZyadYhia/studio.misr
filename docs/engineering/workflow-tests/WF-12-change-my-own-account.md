@@ -30,6 +30,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | The user menu | Done |
 | [T-024](../tasks/T-024-own-account-settings.md) | The account settings screen | Done |
 | [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the staff note (DC-04) | Done |
+| [T-045](../tasks/T-045-shell-and-field-looks-match-the-designs.md) | The ring of a field with an error and the app shell | Done |
 
 ## Steps
 

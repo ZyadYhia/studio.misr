@@ -53,7 +53,7 @@ export function CaptionCard({
         >
             {perPhoto && (
                 <div className="flex items-center gap-2.5">
-                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-sm font-bold text-primary dark:bg-brand-950 dark:text-brand-400">
+                    <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-brand-50 text-sm font-bold text-primary dark:bg-brand-950 dark:text-brand-400">
                         {index + 1}
                     </span>
                     <h2 className="text-lg leading-snug font-semibold">

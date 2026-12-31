@@ -25,17 +25,17 @@ export function UserInfo({
 
     return (
         <>
-            <Avatar className="size-8 overflow-hidden rounded-full">
+            <Avatar className="size-8 overflow-hidden rounded-md">
                 <AvatarImage src={user.avatar} alt={user.name} />
                 <AvatarFallback
-                    className="bg-brand-50 font-semibold text-primary dark:bg-brand-950"
+                    className="rounded-md bg-brand-50 font-bold text-primary dark:bg-brand-950"
                     data-test="user-avatar"
                 >
                     {getInitials(user.name)}
                 </AvatarFallback>
             </Avatar>
             <div className="grid flex-1 text-start text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
+                <span className="truncate font-bold">{user.name}</span>
                 {showUsername && (
                     <span
                         className="truncate font-mono text-xs text-muted-foreground"

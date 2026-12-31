@@ -137,6 +137,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-042](T-042-customer-form-title-height-and-banner-icon.md) | The customer form matches its design at the top: the tablet title has the drawn line height, so the form no longer sits about 8 px too low, and the check banner's icon sits beside the first line when the text takes two lines on a phone (DS-22, DS-34; WF-01 QA) | T-010, T-041 | Done |
 | [T-043](T-043-alert-text-letter-spacing.md) | The text of every alert has the drawn letter spacing: the shared alert title sets its letters closer together, so the check banner on an English phone breaks its line at another word than the design (WF-01 QA) | T-010, T-042 | Done |
 | [T-044](T-044-staff-form-banner-size-and-prefix-border.md) | The staff customer form matches its design: the check banner's text is 14 px on the PC instead of 16 px, and with no prefix chosen only the number has a red border, not the prefix list too (DS-22, DS-30; WF-02 QA) | T-010, T-014, T-043 | Done |
+| [T-045](T-045-shell-and-field-looks-match-the-designs.md) | Six small looks match the designs: the light red ring of a field with an error, the arrow of a Select, the account button, the page name in the header, «Misr Studio» in the sidebar and the photo's number square (DS-29, DS-47; WF-02 QA) | T-010, T-032, T-044 | Done |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

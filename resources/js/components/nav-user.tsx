@@ -37,7 +37,7 @@ export function NavUser() {
                             data-test="sidebar-menu-button"
                         >
                             <UserInfo user={auth.user} role={auth.role} />
-                            <ChevronsUpDown className="ms-auto size-4" />
+                            <ChevronsUpDown className="ms-auto size-4 text-muted-foreground" />
                         </SidebarMenuButton>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
