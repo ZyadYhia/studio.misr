@@ -154,10 +154,23 @@ Left behind: test data that couldn't be removed
   and no Major.
 - Name the task a finding belongs to only when you confirmed it.
 - Show the user the screenshots of the failures.
-- **Update the Google Sheet:** right after the report is saved, write the verdict and the date in the
-  workflow's row of **By workflow** (columns I and J), as "Google Sheet" in
-  `docs/engineering/tasks/README.md` says, and read the row back. This is done for every run, passed or
-  not. If the sheet can't be written, tell the user which cells are left.
+- **Update the Google Sheet, always:** right after the report is saved, and before asking the user
+  anything, write the run in the workflow's row of **By workflow**: the result (column I), the date (J)
+  and the tasks it was tested with (K), as "Google Sheet" in `docs/engineering/tasks/README.md` says.
+  This is done for every run, also when nothing changed since the last one. The colours come from the
+  sheet itself: never colour a cell by hand, and never write in «الوضع» (H), which is a formula.
+  Then read columns H – K back and check that «الوضع» says what the run found:
+
+  | The run | Result (I) starts with | «الوضع» (H) | Colour of H and I |
+  |---|---|---|---|
+  | Passed, with no finding at all | `نجحت:` | نجحت | Green |
+  | Passed, with Minor findings | `نجحت بملاحظات:` | فيها مشاكل | Red |
+  | Failed | `فشلت:` | فيها مشاكل | Red |
+  | Incomplete, with findings | `ناقصة:` | فيها مشاكل | Red |
+  | Incomplete, with no finding | `ناقصة:` | تحت المراجعة | Yellow |
+
+  If «الوضع» says something else, correct I or K, not H. If the sheet can't be written, tell the user
+  which cells are left. Tell the user the new «الوضع» with the report.
 
 **Then let the user decide.** Every task here is Done, so a fix is new work. With findings, ask with
 `AskUserQuestion`, with the counts in the question: plan the fixes as new tasks with `/plan-task` (all of
@@ -172,6 +185,6 @@ on its branch, as `qa-task` says. After the fixes, run the whole workflow again,
 - [ ] The main run was done in order, on the same records, from start to end.
 - [ ] Every test case, acceptance criterion, design state and hand-over has a result.
 - [ ] Every Pass was seen, or is marked "by automated test"; every failure was reproduced.
-- [ ] The result and date are in the workflow's row of the Google Sheet (read back), or the user was told
-      which cells are left.
+- [ ] The result, date and tested tasks are in the workflow's row of the Google Sheet, and «الوضع» read
+      back is the right one for this run (green, yellow or red), or the user was told which cells are left.
 - [ ] Settings restored, own test data removed or listed, code, specs and workflow files unchanged.
