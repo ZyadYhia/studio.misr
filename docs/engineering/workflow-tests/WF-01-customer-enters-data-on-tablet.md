@@ -35,6 +35,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-042](../tasks/T-042-customer-form-title-height-and-banner-icon.md) | The height of the title and the place of the check banner's icon (TC-17, DC-01 – DC-12) | Done |
 | [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the check banner and the form's messages (TC-17, DC-01 – DC-12) | Done |
 | [T-045](../tasks/T-045-shell-and-field-looks-match-the-designs.md) | The ring of a field with an error (DC-03) and the photo's number square (DC-02) | Done |
+| [T-046](../tasks/T-046-menu-icon-theme-name-and-empty-prefix-match-the-designs.md) | The English name of the theme switch, for screen readers (DC-09, DC-12) | Done |
 
 ## Steps
 

@@ -37,6 +37,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the check banner and the form's messages (TC-17) | Done |
 | [T-044](../tasks/T-044-staff-form-banner-size-and-prefix-border.md) | The size of the check banner's text, and the border of an unchosen prefix (TC-09, TC-17, DC-01 – DC-07) | Done |
 | [T-045](../tasks/T-045-shell-and-field-looks-match-the-designs.md) | The ring of a field with an error, the prefix list's arrow and the app shell (DC-01 – DC-06) | Done |
+| [T-046](../tasks/T-046-menu-icon-theme-name-and-empty-prefix-match-the-designs.md) | The icon of the menu button (DC-01 – DC-06) and «البادئة» while no prefix is chosen (DC-03) | Done |
 
 ## Steps
 

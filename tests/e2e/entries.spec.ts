@@ -397,7 +397,7 @@ for (const { who, account, size, line } of [
     });
 }
 
-test('with no prefix chosen only the number has the red border (DS-30, D2-49)', async ({
+test('with no prefix chosen the list has the text colour and only the number has the red border (DS-30, D2-49)', async ({
     page,
 }) => {
     // No default prefix on this page only: the studio's own stays as it is.
@@ -430,6 +430,16 @@ test('with no prefix chosen only the number has the red border (DS-30, D2-49)', 
             return getComputedStyle(element).borderTopColor;
         });
     await expect(prefix).toHaveText('البادئة');
+    // The empty prefix has the text colour, a field's placeholder doesn't.
+    const text = await page
+        .locator('body')
+        .evaluate((body) => getComputedStyle(body).color);
+    await expect(prefix).toHaveCSS('color', text);
+    expect(
+        await number.evaluate(
+            (element) => getComputedStyle(element, '::placeholder').color,
+        ),
+    ).not.toBe(text);
     const normal = await borderOf(prefix);
     expect(await borderOf(number)).toBe(normal);
 
