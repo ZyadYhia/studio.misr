@@ -55,6 +55,36 @@ given, test data or a setup you aren't sure is safe to use.
   it there; don't edit the spec without a yes.
 - **No answer yet:** the case stays a Question. It is never a pass or a failure.
 
+## Agents
+
+This skill asks for these agents to be used:
+
+| Step | Agent | What it does for you |
+|---|---|---|
+| 2 – 3 | `design-reader` | The checklist of design states, texts and values, while you read the requirements |
+| 4, before asking the Questions | `test-plan-checker` | Finds what the plan misses. Add what is right to `plan.md`, then ask every Question together |
+| 6, design cases | `design-checker` | Checks the states that only need looking at, a group of states per agent, at most 3 at once. You run every case that saves data or changes a setting |
+| 6, when a case fails | `bug-investigator` | Once you reproduced it, start one in the background per independent failure and **go on with the next case**. Its confirmed cause goes in the finding |
+| 8, after the user picked | `bug-fixer` | One finding each, one after the other when they may touch the same files. Then you run the failed cases again |
+
+- **Nothing is fixed while cases are still running**, and `check-runner` isn't started: the build would change
+  under the test, and the end-to-end teardown deletes the QA accounts.
+- Wait for every investigator before writing the report. A cause marked "not confirmed" isn't written as the
+  cause.
+- A design state counts as Pass only after you opened its screenshot yourself.
+- `design-checker` shares the site with you: while it runs, don't change a setting, role or account that its
+  states show.
+
+How to use them (their files are in `.claude/agents/`):
+- An agent doesn't see this conversation. Give it the ID, the paths, the user's answers so far and exactly
+  what to return.
+- Start agents that don't need each other's result in the same message, so they run together, and carry on
+  with work that doesn't wait for them.
+- Their report is a lead, not proof: open the lines or screenshots behind anything you act on or report.
+  The hard rules stay yours, and only you ask the user, with `AskUserQuestion`.
+- A small job (one state, one file) is quicker without an agent. If an agent isn't available or fails, do
+  its step yourself, and never skip the step.
+
 ## Workflow
 
 ### 1. Find the task and the build

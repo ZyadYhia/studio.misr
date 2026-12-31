@@ -68,6 +68,32 @@ and the general code-quality points: SOLID (one reason to change per class, depe
 concrete classes, no fat interfaces), small focused methods, no dead code, clear boundaries between
 layers.
 
+## Agents
+
+This skill asks for these agents to be used:
+
+| Step | Agent | What it does for you |
+|---|---|---|
+| 2 | `design-reader`, when a screen changed | The design list |
+| 3 | `check-runner`, then `design-checker` | The three checks, then the design check |
+| 4 | `spec-reviewer` and `code-reviewer`, together | Two separate reviews by agents that didn't write the code. Start them at step 2, they only read |
+| 4, status | `status-checker` | The task's status in every place |
+| 6, after the user picked | `bug-fixer` | One finding each, one after the other when they may touch the same files |
+
+- Do your own review of the change too. Then merge the lists: one problem is one finding, and rule 2 applies
+  to theirs as well. Open each `path:line`, and drop what you can't confirm.
+- You decide the final group (Major, Minor, Nit) of every finding.
+
+How to use them (their files are in `.claude/agents/`):
+- An agent doesn't see this conversation. Give it the ID, the paths, the user's answers so far and exactly
+  what to return.
+- Start agents that don't need each other's result in the same message, so they run together, and carry on
+  with work that doesn't wait for them.
+- Their report is a lead, not proof: open the lines or screenshots behind anything you act on or report.
+  The hard rules stay yours, and only you ask the user, with `AskUserQuestion`.
+- A small job (one state, one file) is quicker without an agent. If an agent isn't available or fails, do
+  its step yourself, and never skip the step.
+
 ## Workflow
 
 ### 1. Find the change

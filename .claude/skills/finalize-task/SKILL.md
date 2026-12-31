@@ -61,6 +61,31 @@ Calling this skill is the user's request to commit, push, open a PR and merge it
    account, or when the user doesn't answer, rule 3 applies unchanged. The choice counts for this PR
    only; ask again for the next one.
 
+## Agents
+
+This skill asks for these agents to be used:
+
+| Step | Agent | What it does for you |
+|---|---|---|
+| 1.4 and 6.5 | `status-checker` | The task's status in every place, before the commit and after the merge |
+| 5, CI failed | `bug-investigator` | One per independent failure. Give it the failed log (`gh run view <run-id> --log-failed`) saved to a file |
+| 5, a fix or a valid review comment | `bug-fixer` | One fix at a time, for this PR's scope only |
+| 5, before pushing a code fix | `check-runner` | The full set of checks |
+
+- Commits, pushes, replies to reviewers, thread resolving and the merge are always done by you, never by an
+  agent.
+- Which group a review comment is in (conflict, valid, not valid) is your decision.
+
+How to use them (their files are in `.claude/agents/`):
+- An agent doesn't see this conversation. Give it the ID, the paths, the user's answers so far and exactly
+  what to return.
+- Start agents that don't need each other's result in the same message, so they run together, and carry on
+  with work that doesn't wait for them.
+- Their report is a lead, not proof: open the lines or screenshots behind anything you act on or report.
+  The hard rules stay yours, and only you ask the user, with `AskUserQuestion`.
+- A small job (one state, one file) is quicker without an agent. If an agent isn't available or fails, do
+  its step yourself, and never skip the step.
+
 ## Workflow
 
 ### 1. Check gh and the working tree
