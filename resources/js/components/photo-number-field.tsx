@@ -64,7 +64,7 @@ export function PhotoNumberField({
                 <SelectTrigger
                     aria-label={t('entries.photo_numbers.prefix')}
                     aria-invalid={prefixInvalid || undefined}
-                    className="relative min-w-26 shrink-0 rounded-e-none border-e-0 bg-background font-mono focus-visible:border-input focus-visible:ring-0 aria-invalid:border-input data-placeholder:font-sans"
+                    className="relative min-w-26 shrink-0 rounded-e-none border-e-0 bg-background font-mono focus-visible:border-input focus-visible:ring-0 aria-invalid:border-input data-placeholder:font-sans data-[placeholder]:text-foreground"
                     data-test="photo-number-prefix"
                 >
                     <SelectValue

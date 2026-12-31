@@ -58,6 +58,17 @@ describe('the user menu', () => {
         page.account = true;
     });
 
+    it('names the light/dark switch as the designs do (DS-21)', () => {
+        renderMenu();
+        expect(screen.getByText('المظهر')).toBeInTheDocument();
+    });
+
+    it('calls it "Theme" in English (DS-21)', () => {
+        showLanguage('en');
+        renderMenu();
+        expect(screen.getByText('Theme')).toBeInTheDocument();
+    });
+
     it('links to "My account settings" before "Log out" (design, D3-60)', () => {
         renderMenu();
 

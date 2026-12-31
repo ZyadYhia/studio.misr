@@ -138,6 +138,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-043](T-043-alert-text-letter-spacing.md) | The text of every alert has the drawn letter spacing: the shared alert title sets its letters closer together, so the check banner on an English phone breaks its line at another word than the design (WF-01 QA) | T-010, T-042 | Done |
 | [T-044](T-044-staff-form-banner-size-and-prefix-border.md) | The staff customer form matches its design: the check banner's text is 14 px on the PC instead of 16 px, and with no prefix chosen only the number has a red border, not the prefix list too (DS-22, DS-30; WF-02 QA) | T-010, T-014, T-043 | Done |
 | [T-045](T-045-shell-and-field-looks-match-the-designs.md) | Six small looks match the designs: the light red ring of a field with an error, the arrow of a Select, the account button, the page name in the header, «Misr Studio» in the sidebar and the photo's number square (DS-29, DS-47; WF-02 QA) | T-010, T-032, T-044 | Done |
+| [T-046](T-046-menu-icon-theme-name-and-empty-prefix-match-the-designs.md) | Three small looks match the designs: the icon of the button that hides the menu, "Theme" as the English name of the light/dark switch, and the colour of «البادئة» while no prefix is chosen (DS-21, DS-29, DS-30; WF-01 and WF-02 QA) | T-005, T-032, T-045 | Done |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

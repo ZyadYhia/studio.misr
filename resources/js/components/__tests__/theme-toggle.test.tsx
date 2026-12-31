@@ -42,9 +42,7 @@ describe('ThemeToggle', () => {
     it('offers Light, Dark and Device, in the user language', () => {
         render(<ThemeToggle />);
 
-        expect(
-            screen.getByRole('radiogroup', { name: 'Appearance' }),
-        ).toBeVisible();
+        expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeVisible();
         expect(screen.getByRole('radio', { name: 'Light' })).toBeVisible();
         expect(screen.getByRole('radio', { name: 'Dark' })).toBeVisible();
         expect(screen.getByRole('radio', { name: 'Device' })).toHaveAttribute(
@@ -95,7 +93,7 @@ describe('ThemeToggle', () => {
     it('is a segmented control: a muted track, the chosen option raised', () => {
         render(<ThemeToggle full />);
 
-        const group = screen.getByRole('radiogroup', { name: 'Appearance' });
+        const group = screen.getByRole('radiogroup', { name: 'Theme' });
 
         expect(group).toHaveClass('bg-muted', 'w-full');
         expect(screen.getByRole('radio', { name: 'Device' })).toHaveClass(

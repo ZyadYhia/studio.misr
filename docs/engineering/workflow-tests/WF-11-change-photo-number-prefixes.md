@@ -34,6 +34,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The delete confirmation's place and shade (DC-04) | Done |
 | [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the prefix alerts (DC-05, DC-06) | Done |
 | [T-045](../tasks/T-045-shell-and-field-looks-match-the-designs.md) | The ring of a field with an error and the app shell | Done |
+| [T-046](../tasks/T-046-menu-icon-theme-name-and-empty-prefix-match-the-designs.md) | The icon of the menu button, and «البادئة» while there is no default prefix | Done |
 
 ## Steps
 

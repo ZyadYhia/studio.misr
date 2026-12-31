@@ -336,3 +336,24 @@ test('the account button, the page name and the studio name look as drawn (DS-29
             .getByText('Misr Studio', { exact: true }),
     ).toHaveCSS('font-weight', '700');
 });
+
+test('the button that hides the menu has the drawn icon, with the menu open and collapsed (DS-29)', async ({
+    page,
+}) => {
+    await logIn(page, 'test-staff', '1234');
+    await expect(page).not.toHaveURL(/\/login$/);
+
+    const button = page.locator('[data-slot="sidebar-trigger"]');
+    const icon = button.locator('svg');
+    const sidebar = page.locator('[data-slot="sidebar"][data-state]');
+
+    for (const state of ['expanded', 'collapsed']) {
+        await expect(sidebar).toHaveAttribute('data-state', state);
+        // A plain panel: its box and one line, no arrow.
+        await expect(icon).toHaveClass(/lucide-panel-right(\s|$)/);
+        await expect(icon.locator('path')).toHaveCount(1);
+        // Mirrored in Arabic, so the line is away from the menu.
+        await expect(icon).toHaveCSS('scale', '-1 1');
+        await button.click();
+    }
+});

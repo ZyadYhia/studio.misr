@@ -32,6 +32,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The place and shade of the role dialogs (DC-04 – DC-06) | Done |
 | [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the fixed role's note (DC-03) | Done |
 | [T-045](../tasks/T-045-shell-and-field-looks-match-the-designs.md) | The ring of a field with an error and the app shell | Done |
+| [T-046](../tasks/T-046-menu-icon-theme-name-and-empty-prefix-match-the-designs.md) | The icon of the menu button | Done |
 
 ## Steps
 

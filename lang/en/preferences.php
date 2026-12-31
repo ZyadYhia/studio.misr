@@ -3,7 +3,7 @@
 // The light/dark toggle and the language switch (design-system.md DS-3, DS-21; TDR-013).
 return [
     'theme' => [
-        'label' => 'Appearance',
+        'label' => 'Theme',
         'light' => 'Light',
         'dark' => 'Dark',
         'device' => 'Device',
