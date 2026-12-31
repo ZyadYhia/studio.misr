@@ -27,7 +27,7 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 | # | Workflow | Depends on |
 |---|---|---|
 | [WF-01](WF-01-customer-enters-data-on-tablet.md) | Customer enters their data on the tablet<br>العميل بيدخل بياناته على التابلت | T-005, T-006, T-007, T-010, T-021, T-022, T-032, T-038, T-039, T-040, T-041, T-042, T-043 |
-| [WF-02](WF-02-staff-enters-customer-data-on-pc.md) | Staff enter a customer's data on the PC<br>الموظف بيدخل بيانات العميل من الكمبيوتر | T-005, T-006, T-007, T-009, T-010, T-016, T-017, T-021, T-032, T-038, T-039, T-041, T-042, T-043 |
+| [WF-02](WF-02-staff-enters-customer-data-on-pc.md) | Staff enter a customer's data on the PC<br>الموظف بيدخل بيانات العميل من الكمبيوتر | T-005, T-006, T-007, T-009, T-010, T-016, T-017, T-021, T-032, T-038, T-039, T-041, T-042, T-043, T-044 |
 
 ### Photo numbers and printing — أرقام الصور والطباعة
 
@@ -41,7 +41,7 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 | # | Workflow | Depends on |
 |---|---|---|
 | [WF-05](WF-05-find-and-copy-caption.md) | Find a customer by photo number and copy the caption<br>البحث برقم الصورة ونسخ البيانات | T-006, T-007, T-011, T-013, T-014, T-016, T-021, T-025, T-036, T-039 |
-| [WF-06](WF-06-fix-customer-data-or-photo-number.md) | Fix a customer's data or photo number<br>تعديل بيانات العميل وتصحيح رقم الصورة | T-006, T-007, T-010, T-011, T-012, T-013, T-014, T-016, T-025, T-036, T-039, T-043 |
+| [WF-06](WF-06-fix-customer-data-or-photo-number.md) | Fix a customer's data or photo number<br>تعديل بيانات العميل وتصحيح رقم الصورة | T-006, T-007, T-010, T-011, T-012, T-013, T-014, T-016, T-025, T-036, T-039, T-043, T-044 |
 
 ### Report and activity history — التقرير وسجل النشاط
 

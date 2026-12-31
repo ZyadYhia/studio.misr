@@ -33,6 +33,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The review dialog's place and shade (DC-02) | Done |
 | [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the check banner and the alerts on the edit screen | Done |
+| [T-044](../tasks/T-044-staff-form-banner-size-and-prefix-border.md) | The size of the check banner's text on the edit screen | Done |
 
 ## Steps
 

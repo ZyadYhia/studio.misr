@@ -35,6 +35,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-041](../tasks/T-041-caption-choice-fits-narrow-screens.md) | The caption choice at phone width (TC-16, DC-07) | Done |
 | [T-042](../tasks/T-042-customer-form-title-height-and-banner-icon.md) | The place of the check banner's icon at phone width (TC-17, DC-07) | Done |
 | [T-043](../tasks/T-043-alert-text-letter-spacing.md) | The letter spacing of the check banner and the form's messages (TC-17) | Done |
+| [T-044](../tasks/T-044-staff-form-banner-size-and-prefix-border.md) | The size of the check banner's text, and the border of an unchosen prefix (TC-09, TC-17, DC-01 – DC-07) | Done |
 
 ## Steps
 
@@ -68,7 +69,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-06 | Same number twice in one form | Staff, 2 photos | 1. Type the same number in both fields | The warning shows; the save works | PRD 02 D2-50 | Browser |
 | TC-07 | Duplicate warning is live | Two staff screens on the form | 1. On A type a number and don't save<br>2. On B save an entry with that number | The warning appears on A without a reload | PRD 02 D2-50; TDR-018 | Two browsers |
 | TC-08 | Arabic digits or letters in the number | Staff | 1. Type `٠٠٤٥`<br>2. Then `45a`<br>3. Save | «اكتب الأرقام بالإنجليزي (0–9)»; the save is blocked | PRD 02 D2-49 | Browser |
-| TC-09 | No default prefix | The default is written down, then deleted and added again unmarked for this case | 1. Open the form<br>2. Type a number with no prefix<br>3. Save<br>4. Pick a prefix<br>5. Save | The list opens empty; «اختار البادئة»; after picking, the save works | PRD 02 D2-39, D2-49 | Browser |
+| TC-09 | No default prefix | The default is written down, then deleted and added again unmarked for this case | 1. Open the form<br>2. Type a number with no prefix<br>3. Save<br>4. Pick a prefix<br>5. Save | The list opens empty; «اختار البادئة», with a red border on the number only; after picking, the save works | PRD 02 D2-39, D2-49; design-system.md DS-30 (T-044) | Browser |
 | TC-10 | Role without "Add photo number" | A QA role with "Enter customer data" only | 1. Open the form | No photo number part; the subtitle is «سجّل بيانات العميل.» | PRD 01 D1-17 | Browser |
 | TC-11 | Owner and super admin | Each one logged in | 1. Save one entry each | Same form and result as staff | PRD 03 D3-9, D3-10 | Browser |
 | TC-12 | History | Owner, after TC-02 | 1. Open «سجل النشاط» | A «إدخال عميل» row and a «إضافة رقم صورة» row with the staff member, time and values | PRD 03 D3-24, D3-51 | Browser |
@@ -76,7 +77,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-14 | The review dialog closes at once | Staff, form filled | 1. «حفظ»<br>2. «تأكيد», and watch the dialog | The dialog and its shade are gone at once; it is never seen empty | design-system.md DS-23 (T-038) | Browser |
 | TC-15 | The review dialog's place and shade | Staff, form filled | 1. «حفظ» | The dialog opens in the middle of the screen over the grey shade, as on the tablet | design-system.md DS-41 (T-039) | Browser |
 | TC-16 | The caption choice on a phone | Staff, 390 px wide | 1. Set 2 photos<br>2. Pick each option<br>3. Repeat in English | The two options sit one under the other, each on one line inside the card; the page does not scroll sideways; the picked option is marked | design-system.md DS-45 (T-041) | Browser |
-| TC-17 | The check banner on a phone | Staff, English, 390 px wide | 1. Open the form | The text takes two lines and the icon is beside the first one; the letters have normal spacing | design-system.md DS-22 (T-042), DS-46 (T-043) | Browser |
+| TC-17 | The check banner on a phone | Staff, English, 390 px wide | 1. Open the form | The text takes two lines and the icon is beside the first one; the letters have normal spacing; the text is 14 px and its first line ends with "entered" | design-system.md DS-22 (T-042, T-044), DS-46 (T-043) | Browser |
 
 ## Design states
 

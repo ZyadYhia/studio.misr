@@ -3,7 +3,8 @@ import { expect, test } from '@playwright/test';
 
 /*
  * The customer form (T-010; PRD 01 D1-2 – D1-38; PRD 02 D2-3, D2-49,
- * D2-50; design-system.md DS-22, DS-23, DS-29, DS-30, DS-34, DS-37, DS-45).
+ * D2-50; design-system.md DS-22, DS-23, DS-29, DS-30, DS-34, DS-37, DS-45,
+ * DS-46).
  * Uses the local / CI test accounts from DatabaseSeeder: `test-tablet`
  * ("عميل") and `test-staff`, PIN 1234.
  * Every entry saved here starts its name with «تجربة آلية»; the global
@@ -334,41 +335,113 @@ for (const { who, account, language } of [
     });
 }
 
-test('the check banner breaks its English line where the design does at phone width (DS-46)', async ({
+for (const { who, account, size, line } of [
+    {
+        who: 'the tablet',
+        account: 'test-tablet',
+        size: '18px',
+        line: 'Please make sure the data',
+    },
+    {
+        who: 'the staff',
+        account: 'test-staff',
+        size: '14px',
+        line: 'Please make sure the data you entered',
+    },
+]) {
+    test(`the check banner has the drawn text size and breaks its English line where the design does for ${who} (DS-22, DS-46)`, async ({
+        page,
+    }) => {
+        // The language changes on this page only: nothing is saved.
+        await page.route('**/preferences/locale', (route) => route.abort());
+        await page.setViewportSize({ width: 1024, height: 1180 });
+        await logIn(page, account);
+        await expect(page).not.toHaveURL(/\/login$/);
+        await page.goto('/entries/create');
+
+        const title = page.locator(
+            '[data-test="check-banner"] [data-slot="alert-title"]',
+        );
+        await expect(title).toHaveCSS('font-size', size);
+
+        if (account === 'test-staff') {
+            await page.locator('[data-test="sidebar-menu-button"]').click();
+        }
+
+        await page.locator('[data-test="language-en"]').click();
+        await page.keyboard.press('Escape');
+        await page.setViewportSize({ width: 390, height: 844 });
+        await expect(title).toHaveText(
+            'Please make sure the data you entered is correct.',
+        );
+        await expect(title).toHaveCSS('font-size', size);
+        await expect(title).toHaveCSS('letter-spacing', 'normal');
+
+        const firstLine = await title.evaluate((element) => {
+            const text = element.firstChild as Text;
+            const letter = document.createRange();
+            const topOf = (index: number) => {
+                letter.setStart(text, index);
+                letter.setEnd(text, index + 1);
+
+                return letter.getBoundingClientRect().top;
+            };
+            const end = Array.from(text.data).findIndex(
+                (_, index) => topOf(index) > topOf(0) + 5,
+            );
+
+            return text.data.slice(0, end).trim();
+        });
+
+        expect(firstLine).toBe(line);
+    });
+}
+
+test('with no prefix chosen only the number has the red border (DS-30, D2-49)', async ({
     page,
 }) => {
-    // The language changes on this page only: nothing is saved.
-    await page.route('**/preferences/locale', (route) => route.abort());
-    await page.setViewportSize({ width: 390, height: 844 });
-    await logIn(page, 'test-tablet');
-    await expect(page).toHaveURL(/\/entries\/create$/);
-    await page.locator('[data-test="language-en"]').click();
+    // No default prefix on this page only: the studio's own stays as it is.
+    // The page's data is changed after it is parsed, before the app reads it.
+    await page.addInitScript(() => {
+        document.addEventListener('readystatechange', () => {
+            const data = document.querySelector('script[data-page]');
 
-    const title = page.locator(
-        '[data-test="check-banner"] [data-slot="alert-title"]',
-    );
-    await expect(title).toHaveText(
-        'Please make sure the data you entered is correct.',
-    );
-    await expect(title).toHaveCSS('letter-spacing', 'normal');
-
-    const firstLine = await title.evaluate((element) => {
-        const text = element.firstChild as Text;
-        const letter = document.createRange();
-        const topOf = (index: number) => {
-            letter.setStart(text, index);
-            letter.setEnd(text, index + 1);
-
-            return letter.getBoundingClientRect().top;
-        };
-        const end = Array.from(text.data).findIndex(
-            (_, index) => topOf(index) > topOf(0) + 5,
-        );
-
-        return text.data.slice(0, end).trim();
+            if (document.readyState === 'interactive' && data?.textContent) {
+                data.textContent = data.textContent.replaceAll(
+                    '"isDefault":true',
+                    '"isDefault":false',
+                );
+            }
+        });
     });
+    await logIn(page, 'test-staff');
+    await expect(page).not.toHaveURL(/\/login$/);
+    await page.goto('/entries/create');
 
-    expect(firstLine).toBe('Please make sure the data');
+    const prefix = page.locator('[data-test="photo-number-prefix"]');
+    const number = page.locator('[data-test="photo-number-number"]');
+    const borderOf = (field: typeof prefix) =>
+        field.evaluate(async (element) => {
+            // The colour fades in.
+            await Promise.all(
+                element.getAnimations().map((animation) => animation.finished),
+            );
+
+            return getComputedStyle(element).borderTopColor;
+        });
+    await expect(prefix).toHaveText('البادئة');
+    const normal = await borderOf(prefix);
+    expect(await borderOf(number)).toBe(normal);
+
+    await number.fill('0482');
+    await number.blur();
+    await expect(
+        page.getByText('اختار البادئة', { exact: true }),
+    ).toBeVisible();
+    await expect(prefix).toHaveAttribute('aria-invalid', 'true');
+
+    expect(await borderOf(number)).not.toBe(normal);
+    expect(await borderOf(prefix)).toBe(normal);
 });
 
 /** Where the caption choice draws its two options (D1-9, DS-45). */
