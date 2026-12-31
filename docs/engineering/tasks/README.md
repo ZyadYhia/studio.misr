@@ -43,7 +43,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 |---|---|---|
 | **Tasks** | Every task: what it depends on, status, whether it needs grooming, whether it is ready to build | Columns A – I by the skills; J – L are formulas |
 | **By dependency** | The tasks left, the ones with the fewest missing dependencies first | Formulas only |
-| **By workflow** | Every workflow: its tasks, how many are Done, what is missing, ready for QA or not | Columns A – D by the skills; E – H are formulas |
+| **By workflow** | Every workflow: its tasks, how many are Done, what is missing, ready for QA or not, and the result and date of its last QA | Columns A – D and I – J by the skills; E – H are formulas |
 | **Deployment** | The deployment tasks and workflows, done after the app is finished | Formulas only |
 
 **Rule (added 2026-12-28):** whoever changes a task's status, dependencies or grooming in the `.md` files (the `plan-task`, `groom-task`, `implement-task`, `review-task` and `finalize-task` skills, or by hand) changes it in the sheet in the same step.
@@ -66,8 +66,15 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
    | I آخر تحديث | Today's date, `YYYY-MM-DD` |
 
 3. A new task goes in the first row of **Tasks** whose column A is empty (the formulas are already there, down to row 83). A new workflow goes in the first empty row of **By workflow** (down to row 43), columns A – D; when a workflow's tasks change, its column D changes too. Never write in the formula columns or in the other two tabs.
-4. Read the row back and check that it matches the files.
-5. If the connector isn't available, or the write is refused, finish the `.md` files, don't create another sheet, and tell the user which rows and cells still have to be updated.
+4. **After every QA run of a workflow** (added 2026-12-30, decided with the user), the `qa-workflow` skill writes its result in the workflow's row of **By workflow**, found by its ID in column A. The new result replaces the old one:
+
+   | Column | Value |
+   |---|---|
+   | I نتيجة آخر QA | One short line in Arabic: the verdict (`نجحت`, `فشلت` or `ناقصة`), the Major and Minor counts, the test cases passed and the design states that match |
+   | J تاريخ آخر QA | The date of the run, `YYYY-MM-DD` |
+
+5. Read the row back and check that it matches the files (for a QA result, the run's report).
+6. If the connector isn't available, or the write is refused, finish the `.md` files, don't create another sheet, and tell the user which rows and cells still have to be updated.
 
 ## Index
 
@@ -116,6 +123,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-041](T-041-caption-choice-fits-narrow-screens.md) | On a narrow screen the two caption options («نفس الكلام لكل الصور» / «كلام مختلف لكل صورة») sit one under the other instead of being cut off and making the page scroll sideways, on the customer and staff forms (DS-45) | T-010, T-040 | Done |
 | [T-042](T-042-customer-form-title-height-and-banner-icon.md) | The customer form matches its design at the top: the tablet title has the drawn line height, so the form no longer sits about 8 px too low, and the check banner's icon sits beside the first line when the text takes two lines on a phone (DS-22, DS-34; WF-01 QA) | T-010, T-041 | Done |
 | [T-043](T-043-alert-text-letter-spacing.md) | The text of every alert has the drawn letter spacing: the shared alert title sets its letters closer together, so the check banner on an English phone breaks its line at another word than the design (WF-01 QA) | T-010, T-042 | Done |
+| [T-044](T-044-staff-form-banner-size-and-prefix-border.md) | The staff customer form matches its design: the check banner's text is 14 px on the PC instead of 16 px, and with no prefix chosen only the number has a red border, not the prefix list too (DS-22, DS-30; WF-02 QA) | T-010, T-014, T-043 | Done |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

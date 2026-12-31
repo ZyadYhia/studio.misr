@@ -26,9 +26,10 @@ type Props = {
 /**
  * One photo number: the prefix Select and the number Input joined in one
  * field, always prefix then number, left to right, with one focus ring
- * around both (design-system.md DS-30; PRD 02 D2-16, D2-23). Used on the
- * staff entry form (T-010), adding photo numbers (T-011) and correcting
- * them (T-014).
+ * around both (design-system.md DS-30; PRD 02 D2-16, D2-23). An error is red
+ * on the number only, also when the prefix is what is missing. Used on the
+ * staff entry form (T-010), adding photo numbers (T-011) and correcting them
+ * (T-014).
  */
 export function PhotoNumberField({
     id,
@@ -61,7 +62,7 @@ export function PhotoNumberField({
                 <SelectTrigger
                     aria-label={t('entries.photo_numbers.prefix')}
                     aria-invalid={prefixInvalid || undefined}
-                    className="min-w-26 shrink-0 rounded-e-none border-e-0 font-mono focus-visible:border-input focus-visible:ring-0 data-placeholder:font-sans"
+                    className="min-w-26 shrink-0 rounded-e-none border-e-0 font-mono focus-visible:border-input focus-visible:ring-0 aria-invalid:border-input data-placeholder:font-sans"
                     data-test="photo-number-prefix"
                 >
                     <SelectValue
