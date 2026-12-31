@@ -43,7 +43,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 |---|---|---|
 | **Tasks** | Every task: what it depends on, status, whether it needs grooming, whether it is ready to build | Columns A – I by the skills; J – L are formulas |
 | **By dependency** | The tasks left, the ones with the fewest missing dependencies first | Formulas only |
-| **By workflow** | Every workflow: its tasks, how many are Done, what is missing, ready for QA or not, and the result and date of its last QA | Columns A – D and I – J by the skills; E – H are formulas |
+| **By workflow** | Every workflow: its tasks, how many are Done, what is missing, its state in colour, and the result, date and tasks of its last QA | Columns A – D and I – K by the skills; E – H are formulas |
 | **Deployment** | The deployment tasks and workflows, done after the app is finished | Formulas only |
 
 **Rule (added 2026-12-28):** whoever changes a task's status, dependencies or grooming in the `.md` files (the `plan-task`, `groom-task`, `implement-task`, `review-task` and `finalize-task` skills, or by hand) changes it in the sheet in the same step.
@@ -70,8 +70,21 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 
    | Column | Value |
    |---|---|
-   | I نتيجة آخر QA | One short line in Arabic: the verdict (`نجحت`, `فشلت` or `ناقصة`), the Major and Minor counts, the test cases passed and the design states that match |
+   | I نتيجة آخر QA | One short line in Arabic that always starts with the verdict and the counts, in this form: `نجحت: 0 Major و0 Minor.` The verdict is `نجحت` (no finding at all), `نجحت بملاحظات` (passed with Minor findings), `فشلت` or `ناقصة`. After it, the test cases passed and the design states that match |
    | J تاريخ آخر QA | The date of the run, `YYYY-MM-DD` |
+   | K التاسكات وقت آخر QA | An exact copy of column D at the time of the run. When D changes later (a fix was added), the workflow goes back to «تحت المراجعة» by itself |
+
+   **The state and its colour** (added 2026-12-31, decided with the user). «الوضع» (H) is a formula, and the sheet colours it and the result (I) from their text, so no cell is coloured by hand:
+
+   | الوضع | Colour | When |
+   |---|---|---|
+   | تحت المراجعة | Yellow | Every task is Done and the workflow waits for a QA run: it was never tested, its tasks changed since the last run, or that run was incomplete with no finding |
+   | نجحت | Green | The last run passed with no finding, Major or Minor |
+   | فيها مشاكل | Red | The last run failed or has any finding, Major or Minor. It stays red until the fixes are Done |
+   | ناقصها تاسكات | Grey | A task isn't Done yet, and the last run has no finding |
+   | بعد الأبليكيشن | None | A deployment workflow whose tasks aren't all Done |
+
+   The result (I) keeps the colour of the last run itself: green, red, or yellow for an incomplete run with no finding.
 
 5. Read the row back and check that it matches the files (for a QA result, the run's report).
 6. If the connector isn't available, or the write is refused, finish the `.md` files, don't create another sheet, and tell the user which rows and cells still have to be updated.
