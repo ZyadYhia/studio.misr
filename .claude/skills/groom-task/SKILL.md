@@ -39,6 +39,30 @@ Grooming is not planning and not building. Do not write application code. Do not
 6. **A task in progress or done is not re-scoped without asking.** For those, report the findings and
    ask before you edit anything.
 
+## Agents
+
+This skill asks for these agents to be used, started together once step 1 gave the baseline:
+
+| Step | Agent | What it does for you |
+|---|---|---|
+| 2 – 3 | `spec-drift-finder` | What is stale, in conflict or missing in the specs, dependencies and other tasks. Give it the baseline commit |
+| 3.6 | `design-reader`, when the task has a screen | The design states, to compare with the scope and acceptance criteria |
+| 4 | `code-mapper` | The map of the HOW steps to the code, and the Impact list |
+| 6.5 – 6.7 | `status-checker` | Reads the statuses back after you updated them |
+
+- The product judgement (is it still the right problem, which flows are open) and every question to the user
+  stay with you.
+
+How to use them (their files are in `.claude/agents/`):
+- An agent doesn't see this conversation. Give it the ID, the paths, the user's answers so far and exactly
+  what to return.
+- Start agents that don't need each other's result in the same message, so they run together, and carry on
+  with work that doesn't wait for them.
+- Their report is a lead, not proof: open the lines or screenshots behind anything you act on or report.
+  The hard rules stay yours, and only you ask the user, with `AskUserQuestion`.
+- A small job (one state, one file) is quicker without an agent. If an agent isn't available or fails, do
+  its step yourself, and never skip the step.
+
 ## Workflow
 
 ### 1. Load the task and its context
