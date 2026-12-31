@@ -299,3 +299,40 @@ test('the header shows the live indicator once Reverb is up, and the page title'
     await expect(page).toHaveTitle('في انتظار رقم الصورة - Misr Studio');
     await expect(page.locator('body')).not.toContainText('Laravel');
 });
+
+test('the account button, the page name and the studio name look as drawn (DS-29)', async ({
+    page,
+}) => {
+    await logIn(page, 'test-staff', '1234');
+    await expect(page).not.toHaveURL(/\/login$/);
+
+    const account = page.locator('[data-test="sidebar-menu-button"]');
+    const avatar = account.locator('[data-test="user-avatar"]');
+
+    // The letter's own fill and the box that clips it.
+    for (const square of [avatar, account.locator('[data-slot="avatar"]')]) {
+        await expect(square).toHaveCSS('border-radius', '8px');
+    }
+
+    await expect(avatar).toHaveCSS('font-weight', '700');
+    await expect(account.getByText('Test Staff')).toHaveCSS(
+        'font-weight',
+        '700',
+    );
+
+    // The arrows have the muted colour of the role under the name.
+    const muted = await account
+        .locator('[data-test="user-role"]')
+        .evaluate((role) => getComputedStyle(role).color);
+    await expect(account.locator('svg')).toHaveCSS('color', muted);
+
+    await expect(page.locator('[data-slot="breadcrumb-page"]')).toHaveCSS(
+        'font-weight',
+        '500',
+    );
+    await expect(
+        page
+            .locator('[data-slot="sidebar"]')
+            .getByText('Misr Studio', { exact: true }),
+    ).toHaveCSS('font-weight', '700');
+});

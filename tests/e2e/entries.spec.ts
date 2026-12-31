@@ -701,3 +701,76 @@ for (const { who, account, language } of [
         expect(await dialogLooks(page)).toContain('shade closed');
     });
 }
+
+/** The size and strength of a field's ring, whatever the colour's format. */
+const ring = (page: Page, selector: string) =>
+    page
+        .locator(selector)
+        .first()
+        .evaluate((element) => {
+            const drawn = getComputedStyle(element)
+                .boxShadow.split(/,(?![^(]*\))/u)
+                .find((shadow) => shadow.trim().endsWith('0px 0px 0px 3px'));
+
+            return drawn === undefined
+                ? null
+                : Number(/[/,]\s*([\d.]+)\)/u.exec(drawn)?.[1]);
+        });
+
+test('a field with an error has a light red ring on the tablet, a right one has none (DS-47)', async ({
+    page,
+}) => {
+    await logIn(page, 'test-tablet');
+    await expect(page).toHaveURL(/\/entries\/create$/);
+
+    await field(page, 'name').fill('Youssef');
+    await field(page, 'name').blur();
+
+    await expect(field(page, 'name')).toHaveAttribute('aria-invalid', 'true');
+    await expect
+        .poll(() => ring(page, '[data-test="field-name"]'))
+        .toBeCloseTo(0.12, 2);
+    expect(await ring(page, '[data-test="field-extra_1"]')).toBeNull();
+});
+
+test('a wrong photo number has the ring on the number only, and the prefix arrow is not faded (DS-30, DS-47)', async ({
+    page,
+}) => {
+    await logIn(page, 'test-staff');
+    await expect(page).not.toHaveURL(/\/login$/);
+    await page.goto('/entries/create');
+
+    const number = page.locator('[data-test="photo-number-number"]').first();
+    await number.fill('٠٤٨٢');
+    await page.locator('[data-test="save"]').click();
+    await expect(number).toHaveAttribute('aria-invalid', 'true');
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+
+    await expect
+        .poll(() => ring(page, '[data-test="photo-number-number"]'))
+        .toBeCloseTo(0.12, 2);
+    expect(await ring(page, '[data-test="photo-number-prefix"]')).toBeNull();
+    // The list is filled and on top, so the ring isn't drawn inside it.
+    const prefix = page.locator('[data-test="photo-number-prefix"]').first();
+    await expect(prefix).toHaveCSS('position', 'relative');
+    await expect(prefix).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(
+        page.locator('[data-test="photo-number-prefix"] svg').first(),
+    ).toHaveCSS('opacity', '1');
+});
+
+test('the number of each photo sits in a square with 8 px corners (DS-47)', async ({
+    page,
+}) => {
+    await logIn(page, 'test-tablet');
+    await expect(page).toHaveURL(/\/entries\/create$/);
+    await page.locator('[data-test="photo-count-more"]').click();
+    await page.locator('[data-test="caption-mode-different"]').click();
+
+    await expect(
+        page
+            .locator('[data-test="caption"]')
+            .first()
+            .getByText('1', { exact: true }),
+    ).toHaveCSS('border-radius', '8px');
+});
