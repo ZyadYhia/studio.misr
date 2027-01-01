@@ -9,7 +9,7 @@
 | Who | "عميل" (saves the entry); staff, studio owner, super admin |
 | Starts when | A customer saved an entry without a photo number. |
 | Ends when | The entry has all its photo numbers and is in today's «جاهز للطباعة». |
-| References | PRD 02 D2-1 – D2-3, D2-12 – D2-16, D2-19, D2-22 – D2-24, D2-26, D2-39, D2-41, D2-45, D2-49, D2-50, D2-57; PRD 03 D3-24, D3-41; TDR-018; design-system.md DS-24, DS-30 |
+| References | PRD 02 D2-1 – D2-3, D2-12 – D2-16, D2-19, D2-22 – D2-24, D2-26, D2-39, D2-41, D2-45, D2-49, D2-50, D2-54, D2-57; PRD 03 D3-24, D3-41; TDR-018; design-system.md DS-24, DS-30, DS-48 |
 
 ## Goal
 
@@ -30,6 +30,8 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-016](../tasks/T-016-activity-history.md) | The history rows | Done |
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu, access, landing page | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The add photo number dialog's place and shade (DC-02 – DC-04) | Done |
+| [T-047](../tasks/T-047-hide-mobile-on-the-waiting-list.md) | No mobile on the list for a role without "See customer mobile" | To do |
+| [T-048](../tasks/T-048-history-row-with-the-same-photo-number-twice.md) | The history row of an entry with the same number twice | To do |
 
 ## Steps
 
@@ -52,6 +54,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | AC-5 | An entry leaves the list only when all its numbers are added, and is then in the ready list of that day | PRD 02 D2-15, D2-41 | TC-02, TC-03, TC-04, TC-10, TC-11 |
 | AC-6 | A number used today warns and never blocks | PRD 02 D2-3 | TC-08 |
 | AC-7 | "عميل" can't open the list | PRD 03 D3-8 | TC-12 |
+| AC-8 | Without "See customer mobile" the list shows no mobile and doesn't search by it | PRD 02 D2-54 g | TC-15 |
 
 ## Test cases
 
@@ -71,6 +74,8 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-12 | Access | "عميل" | 1. Type `/entries/waiting` | Back to the customer form | PRD 03 D3-8 | Browser |
 | TC-13 | History | Owner | 1. Open «سجل النشاط» after TC-02 | A «إضافة رقم صورة» row with who, when and the full number | PRD 03 D3-24, D3-51 | Browser |
 | TC-14 | Name without its hamza (built by T-013) | A waiting entry named «أحمد» | 1. Search «احمد» | It is found | PRD 02 D2-57 | Browser |
+| TC-15 | Role without the mobile | A QA role with "Add photo number" and not "See customer mobile"; a waiting QA entry with a mobile | 1. Open the list<br>2. Open the add dialog<br>3. Search the last 4 digits<br>4. Search the name | No mobile column and no digits in the dialog; «بحث بالاسم»; the digits find nobody, «جرّب اسم تاني.»; the name is found | PRD 02 D2-54 g | Browser |
+| TC-16 | Same number twice in one entry | Staff, a QA entry with 2 photos; the development server running; owner | 1. Save the same number in both fields<br>2. Owner opens «سجل النشاط» | The save works; the row shows the number twice; no error in the console | PRD 02 D2-3, D2-50; T-048 | Browser |
 
 ## Design states
 
@@ -87,6 +92,9 @@ Each frame on the workflow board is one check: open the built screen in the same
 | DC-07 | الوضع الداكن | T-011 · في انتظار رقم الصورة | staff | Arabic, dark, PC |
 | DC-08 | English (LTR) | T-011 · في انتظار رقم الصورة | staff | English, light, PC |
 | DC-09 | عرض الموبايل | T-011 · في انتظار رقم الصورة | staff | Arabic, light, phone |
+| DC-10 | من غير صلاحية رؤية الموبايل | T-011 · في انتظار رقم الصورة | a role without "See customer mobile" | Arabic, light, PC |
+| DC-11 | من غير الموبايل — إضافة رقم الصورة | T-011 · في انتظار رقم الصورة | a role without "See customer mobile" | Arabic, light, PC |
+| DC-12 | من غير الموبايل — بحث من غير نتائج | T-011 · في انتظار رقم الصورة | a role without "See customer mobile" | Arabic, light, PC |
 
 ## Not covered here
 

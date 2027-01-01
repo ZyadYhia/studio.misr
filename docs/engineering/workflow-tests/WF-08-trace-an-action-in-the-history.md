@@ -9,7 +9,7 @@
 | Who | studio owner, super admin; staff (does the actions) |
 | Starts when | A question about an entry, an account or a setting. |
 | Ends when | The owner has the row, with its old and new values. |
-| References | PRD 02 D2-36, D2-45; PRD 03 D3-23, D3-24, D3-36, D3-49, D3-51 – D3-54; TDR-011; TDR-018; design-system.md DS-24, DS-33, DS-35 |
+| References | PRD 02 D2-36, D2-45; PRD 03 D3-23, D3-24, D3-36, D3-49, D3-51 – D3-54, D3-61; TDR-011; TDR-018; design-system.md DS-24, DS-33, DS-35, DS-48 |
 
 ## Goal
 
@@ -36,6 +36,8 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-037](../tasks/T-037-one-live-event-for-several-history-rows.md) | One live history event for several rows | Done |
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Page look | Done |
 | [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Table and badge look | Done |
+| [T-048](../tasks/T-048-history-row-with-the-same-photo-number-twice.md) | The row of an entry with the same number twice | To do |
+| [T-049](../tasks/T-049-hide-mobile-in-the-activity-history.md) | The mobile hidden without "See customer mobile" | To do |
 
 ## Steps
 
@@ -57,6 +59,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | AC-5 | Only the owner and the super admin see the history and its links | PRD 03 D3-23 | TC-13, TC-14 |
 | AC-6 | No secret is ever shown, and no row can be changed or removed | TDR-011; T-016 AC 4 | TC-12 |
 | AC-7 | New rows appear live | TDR-018 | TC-11 |
+| AC-8 | Without "See customer mobile" the history never shows a mobile | PRD 03 D3-61 | TC-15 |
 
 ## Test cases
 
@@ -76,6 +79,8 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-12 | No secrets, no changes | Owner | 1. Open the login-reset and account-created rows<br>2. Look for edit or delete | The method only, never a PIN or password; no way to change a row | TDR-011 | Browser |
 | TC-13 | Access | Staff | 1. Look at the menu, a search result and the edit screen<br>2. Type `/activity` | No item, no links, 403 page | PRD 03 D3-23 | Browser |
 | TC-14 | Super admin rows | Owner, then super admin | 1. Open the user filter and the rows of a super admin | Both see the rows; only the super admin finds super admin accounts in the user list | PRD 03 D3-52 | Browser |
+| TC-15 | Role without the mobile | A QA role with "View edit history" and not "See customer mobile"; a QA entry whose mobile was changed | 1. Open the details of its «إدخال عميل» row<br>2. Of the row where the mobile changed | «رقم الموبايل» shows «مخفي» in both; no number anywhere; the owner still sees the old and new mobile | PRD 03 D3-61 | Browser |
+| TC-16 | Same number twice in one entry | Owner; a QA entry with the same photo number twice; the development server running | 1. Open «سجل النشاط» | The row shows the number twice; no error in the console | PRD 02 D2-3; T-048 | Browser |
 
 ## Design states
 
@@ -90,6 +95,8 @@ Each frame on the workflow board is one check: open the built screen in the same
 | DC-05 | الوضع الداكن | T-016 · سجل النشاط | owner | Arabic, dark, PC |
 | DC-06 | English (LTR) | T-016 · سجل النشاط | owner | English, light, PC |
 | DC-07 | عرض الموبايل | T-016 · سجل النشاط | owner | Arabic, light, phone |
+| DC-08 | من غير صلاحية رؤية الموبايل | T-016 · سجل النشاط | a role without "See customer mobile" | Arabic, light, PC |
+| DC-09 | من غير الموبايل — اتغيّر هو بس | T-016 · سجل النشاط | a role without "See customer mobile" | Arabic, light, PC |
 
 ## Not covered here
 
