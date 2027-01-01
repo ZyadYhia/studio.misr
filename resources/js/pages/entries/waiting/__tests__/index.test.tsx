@@ -30,14 +30,12 @@ const inertia = vi.hoisted(() => ({
     get: vi.fn(),
     post: vi.fn(),
     reload: vi.fn(),
+    on: vi.fn(),
 }));
 
 const useLiveReload = vi.hoisted(() => vi.fn());
 
-vi.mock('@/hooks/use-live-reload', () => ({
-    useLiveReload,
-    LIVE_UPDATE_HEADER: 'X-Live-Update',
-}));
+vi.mock('@/hooks/use-live-reload', () => ({ useLiveReload }));
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,

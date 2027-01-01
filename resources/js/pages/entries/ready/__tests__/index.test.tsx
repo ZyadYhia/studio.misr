@@ -38,6 +38,7 @@ const inertia = vi.hoisted(() => ({
     get: vi.fn(),
     put: vi.fn(),
     reload: vi.fn(),
+    on: vi.fn(),
 }));
 const useLiveReload = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => ({
@@ -46,10 +47,7 @@ const toast = vi.hoisted(() => ({
     error: vi.fn(),
 }));
 
-vi.mock('@/hooks/use-live-reload', () => ({
-    useLiveReload,
-    LIVE_UPDATE_HEADER: 'X-Live-Update',
-}));
+vi.mock('@/hooks/use-live-reload', () => ({ useLiveReload }));
 vi.mock('sonner', () => ({ toast }));
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
@@ -613,7 +611,7 @@ describe('changing the whole list', () => {
 });
 
 describe('midnight', () => {
-    it('asks for the new day, and rows marked on the old one leave', () => {
+    it('asks for the new day, and rows marked on the old one leave', async () => {
         vi.useFakeTimers();
         vi.setSystemTime(new Date('2026-12-17T21:58:30Z'));
         const reload = show([entry(1)]);
@@ -621,9 +619,7 @@ describe('midnight', () => {
         reload([]);
         expect(rows()).toHaveLength(1);
 
-        act(() => {
-            vi.advanceTimersByTime(180_000);
-        });
+        await act(() => vi.advanceTimersByTimeAsync(180_000));
         expect(inertia.reload).toHaveBeenCalledWith(
             expect.objectContaining({ only: ['entries', 'filters'] }),
         );

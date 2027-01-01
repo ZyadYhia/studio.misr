@@ -48,7 +48,7 @@ export function AppSidebar() {
                             // it keeps the logo 12 px from the edge (DS-29).
                             className="h-11.5 gap-2.5 group-data-[collapsible=icon]:h-11.5! group-data-[collapsible=icon]:w-12! group-data-[collapsible=icon]:ps-2!"
                         >
-                            <Link href={home()} prefetch>
+                            <Link href={home()}>
                                 <AppLogo subtitle={!isMobile} />
                             </Link>
                         </SidebarMenuButton>

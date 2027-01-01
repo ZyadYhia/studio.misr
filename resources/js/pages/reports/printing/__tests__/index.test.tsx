@@ -16,13 +16,14 @@ import type { Filters, Report } from '@/pages/reports/printing/types';
  * D2-46, D2-58; PRD 03 D3-54; design-system.md DS-43).
  */
 
-const inertia = vi.hoisted(() => ({ get: vi.fn(), reload: vi.fn() }));
+const inertia = vi.hoisted(() => ({
+    get: vi.fn(),
+    reload: vi.fn(),
+    on: vi.fn(),
+}));
 const useLiveReload = vi.hoisted(() => vi.fn());
 
-vi.mock('@/hooks/use-live-reload', () => ({
-    useLiveReload,
-    LIVE_UPDATE_HEADER: 'X-Live-Update',
-}));
+vi.mock('@/hooks/use-live-reload', () => ({ useLiveReload }));
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
     setLayoutProps: vi.fn(),
@@ -144,13 +145,11 @@ describe('the numbers', () => {
 });
 
 describe('midnight', () => {
-    it('asks for the new day, with as many names as the screen shows', () => {
+    it('asks for the new day, with as many names as the screen shows', async () => {
         vi.setSystemTime(new Date('2026-12-17T21:59:30Z'));
         render(page());
 
-        act(() => {
-            vi.advanceTimersByTime(180_000);
-        });
+        await act(() => vi.advanceTimersByTimeAsync(180_000));
 
         expect(inertia.reload).toHaveBeenCalledWith(
             expect.objectContaining({

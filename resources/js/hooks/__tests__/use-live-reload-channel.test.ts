@@ -10,7 +10,9 @@ import { useLiveReload } from '../use-live-reload';
  */
 
 vi.hoisted(() => vi.stubEnv('VITE_REVERB_APP_KEY', 'test-key'));
-vi.mock('@inertiajs/react', () => ({ router: { reload: vi.fn() } }));
+vi.mock('@inertiajs/react', () => ({
+    router: { reload: vi.fn(), on: vi.fn() },
+}));
 
 describe('useLiveReload on Echo', () => {
     afterEach(() => {

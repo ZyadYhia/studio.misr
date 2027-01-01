@@ -168,6 +168,113 @@ test('an entry with several photos stays until its last number, warning about on
     await expect(row).toHaveCount(0);
 });
 
+/**
+ * Holds back the answer to the page's first live reload, as the server gave
+ * it, until `release` is called (T-050).
+ */
+async function holdFirstLiveAnswer(
+    page: Page,
+): Promise<{ held: Promise<void>; release: () => Promise<void> }> {
+    let answered = (): void => {};
+    let release = (): void => {};
+    const held = new Promise<void>((resolve) => (answered = resolve));
+    const released = new Promise<void>((resolve) => (release = resolve));
+    let first = true;
+
+    await page.route(
+        (url) => url.pathname === '/entries/waiting',
+        async (route) => {
+            if (!first || !route.request().headers()['x-live-update']) {
+                return route.fallback();
+            }
+
+            first = false;
+            const response = await route.fetch();
+            answered();
+            await released;
+            // The page may have dropped the reload by now.
+            await route.fulfill({ response }).catch(() => {});
+        },
+    );
+
+    return {
+        held,
+        release: async () => {
+            release();
+            // Time for the late answer to reach the screen.
+            await page.waitForTimeout(1500);
+        },
+    };
+}
+
+test('a late live answer does not take away the customer saved after it (T-050)', async ({
+    browser,
+}) => {
+    const [staff, other] = await Promise.all([
+        open(browser, 'test-staff'),
+        open(browser, 'test-staff'),
+    ]);
+    const [first, second] = [testName(), testName()];
+    await openList(staff);
+    const { held, release } = await holdFirstLiveAnswer(staff);
+
+    await saveCustomer(other, first);
+    await held;
+    await saveCustomer(other, second);
+    await release();
+
+    await expect(rowOf(staff, first)).toBeVisible();
+    await expect(rowOf(staff, second)).toBeVisible();
+});
+
+test('a late live answer does not bring back a customer who got their number (T-050)', async ({
+    browser,
+}) => {
+    const [staff, other] = await Promise.all([
+        open(browser, 'test-staff'),
+        open(browser, 'test-staff'),
+    ]);
+    const [numbered, arrived] = [testName(), testName()];
+    await saveCustomer(other, numbered);
+    await openList(staff);
+
+    const row = rowOf(staff, numbered);
+    await row.locator('[data-test="waiting-add"]').click();
+    await field(staff).fill(testNumber());
+    const { held, release } = await holdFirstLiveAnswer(staff);
+
+    await saveCustomer(other, arrived);
+    await held;
+    await staff.locator('[data-test="add-save"]').click();
+    await expect(row).toHaveCount(0);
+    await release();
+
+    await expect(row).toHaveCount(0);
+    await expect(rowOf(staff, arrived)).toBeVisible();
+});
+
+test('the menu opens the list with what was saved after the mouse passed over it (T-050)', async ({
+    browser,
+}) => {
+    const [staff, other] = await Promise.all([
+        open(browser, 'test-staff'),
+        open(browser, 'test-staff'),
+    ]);
+    const name = testName();
+    const link = staff.locator('[data-test="nav-entries.waiting"]');
+    await staff.goto('/entries/ready');
+    await staff.waitForLoadState('networkidle');
+    await link.hover();
+    await staff.waitForTimeout(1000);
+    await staff.mouse.move(800, 600);
+
+    await saveCustomer(other, name);
+    await link.click();
+
+    await expect(staff).toHaveURL(/\/entries\/waiting$/);
+    await expect(rowOf(staff, name)).toBeVisible();
+});
+
 test('two people adding at once: the second sees the latest numbers', async ({
     browser,
 }) => {

@@ -9,12 +9,17 @@ const { useEcho, reload } = vi.hoisted(() => {
 });
 
 vi.mock('@laravel/echo-react', () => ({ useEcho }));
-vi.mock('@inertiajs/react', () => ({ router: { reload } }));
+vi.mock('@inertiajs/react', () => ({ router: { reload, on: vi.fn() } }));
 
 describe('useLiveReload', () => {
     beforeEach(() => {
         useEcho.mockReset();
         reload.mockReset();
+        // Answered at once: the order is tested in live-reloads.test.ts.
+        reload.mockImplementation(
+            ({ onFinish }: { onFinish: (visit: object) => void }) =>
+                onFinish({}),
+        );
     });
 
     it('joins the private channel for the given events', () => {
@@ -31,7 +36,7 @@ describe('useLiveReload', () => {
         );
     });
 
-    it('with a delay, reloads once, a moment after the last event of a burst', () => {
+    it('with a delay, reloads once, a moment after the last event of a burst', async () => {
         vi.useFakeTimers();
 
         try {
@@ -49,39 +54,44 @@ describe('useLiveReload', () => {
             vi.advanceTimersByTime(600);
             onEvent();
             onEvent();
-            vi.advanceTimersByTime(999);
+            await vi.advanceTimersByTimeAsync(999);
 
             expect(reload).not.toHaveBeenCalled();
 
-            vi.advanceTimersByTime(1);
+            await vi.advanceTimersByTimeAsync(1);
 
-            expect(reload).toHaveBeenCalledExactlyOnceWith({
-                only: ['activities'],
-                async: true,
-                headers: { 'X-Live-Update': '1' },
-            });
+            expect(reload).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({
+                    only: ['activities'],
+                    async: true,
+                    headers: { 'X-Live-Update': '1' },
+                }),
+            );
         } finally {
             vi.useRealTimers();
         }
     });
 
-    it('reloads only the listed props, marked as a live update, when an event arrives', () => {
+    it('reloads only the listed props, marked as a live update, when an event arrives', async () => {
         renderHook(() =>
             useLiveReload('entries', ['.entry.created'], ['waiting', 'count']),
         );
 
         const onEvent = useEcho.mock.calls[0]?.[2] as () => void;
         onEvent();
+        await Promise.resolve();
 
-        expect(reload).toHaveBeenCalledExactlyOnceWith({
-            only: ['waiting', 'count'],
-            // Never cancels a request the user has running (TDR-018).
-            async: true,
-            headers: { 'X-Live-Update': '1' },
-        });
+        expect(reload).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                only: ['waiting', 'count'],
+                // Never cancels a request the user has running (TDR-018).
+                async: true,
+                headers: { 'X-Live-Update': '1' },
+            }),
+        );
     });
 
-    it('follows one record when it is given an ID', () => {
+    it('follows one record when it is given an ID', async () => {
         renderHook(() =>
             useLiveReload('entries', ['.entry.updated'], ['entry'], 0, 7),
         );
@@ -90,9 +100,11 @@ describe('useLiveReload', () => {
             ids: number[];
         }) => void;
         onEvent({ ids: [6, 8] });
+        await Promise.resolve();
         expect(reload).not.toHaveBeenCalled();
 
         onEvent({ ids: [6, 7] });
+        await Promise.resolve();
         expect(reload).toHaveBeenCalledOnce();
     });
 

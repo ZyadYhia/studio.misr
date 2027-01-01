@@ -1,13 +1,7 @@
-import { router } from '@inertiajs/react';
 import { useEcho } from '@laravel/echo-react';
-import { useEffect, useRef } from 'react';
-
-/**
- * Marks a reload a live update started, so it doesn't count as use for the
- * 30-minute session rule (PRD 03 D3-45). Read by the ExpireIdleSessions
- * middleware (LIVE_UPDATE_HEADER).
- */
-export const LIVE_UPDATE_HEADER = 'X-Live-Update';
+import { useEffect, useMemo, useRef } from 'react';
+import type { LiveProps } from '@/hooks/live-reloads';
+import { askForReload, forgetReload } from '@/hooks/live-reloads';
 
 /**
  * Whether live updates are set up: Reverb's app key is in .env (filled in by
@@ -23,11 +17,13 @@ export function liveUpdatesConfigured(): boolean {
  *
  * Joins the private channel of a data area while the page is mounted and,
  * when one of the given events arrives, reloads only the listed Inertia props
- * (a partial, async reload that never cancels the user's own request), so the server stays the single source of the data and
- * permissions are checked again on every reload. The reload carries the
- * live-update marker, so a screen left open doesn't keep an idle session
- * alive. Events carry only record IDs (App\Events\LiveUpdate). Does nothing
- * when live updates aren't set up (liveUpdatesConfigured).
+ * (a partial, async reload that never cancels the user's own request), so the
+ * server stays the single source of the data and permissions are checked again
+ * on every reload. The page runs one live reload at a time (live-reloads.ts).
+ * The reload carries the live-update marker, so a screen left open doesn't
+ * keep an idle session alive. Events carry only record IDs
+ * (App\Events\LiveUpdate). Does nothing when live updates aren't set up
+ * (liveUpdatesConfigured).
  *
  * @param channel One of the six data-area channels; the server authorises it
  *                by permission ("عميل" joins none).
@@ -62,8 +58,14 @@ function useLiveReloadOnEcho(
     id?: number,
 ): void {
     const timer = useRef<number | undefined>(undefined);
+    const names = only.join(',');
+    const props = useMemo<LiveProps>(
+        () => ({ only: names.split(',') }),
+        [names],
+    );
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
+    useEffect(() => () => forgetReload(props), [props]);
 
     useEcho<{ ids: number[] }>(
         channel,
@@ -73,25 +75,19 @@ function useLiveReloadOnEcho(
                 return;
             }
 
-            // Async, so it never cancels a request the user has running
-            // (TDR-018).
-            const reload = () =>
-                router.reload({
-                    only,
-                    async: true,
-                    headers: { [LIVE_UPDATE_HEADER]: '1' },
-                });
-
             if (delayMs <= 0) {
-                reload();
+                askForReload(props);
 
                 return;
             }
 
             window.clearTimeout(timer.current);
-            timer.current = window.setTimeout(reload, delayMs);
+            timer.current = window.setTimeout(
+                () => askForReload(props),
+                delayMs,
+            );
         },
-        [channel, events.join(','), only.join(','), delayMs, id],
+        [channel, events.join(','), names, delayMs, id],
         'private',
     );
 }
