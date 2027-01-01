@@ -84,17 +84,20 @@ function page({
     filters = {},
     today = [],
     withPrefixes = prefixes,
+    canSeeMobile = true,
 }: {
     entries?: WaitingEntry[];
     filters?: Partial<Filters>;
     today?: string[];
     withPrefixes?: typeof prefixes;
+    canSeeMobile?: boolean;
 } = {}) {
     return (
         <Waiting
             entries={entries}
             total={8}
             filters={{ search: null, sort: 'newest', ...filters }}
+            canSeeMobile={canSeeMobile}
             prefixes={withPrefixes}
             photoNumbersToday={today}
         />
@@ -321,6 +324,72 @@ describe('the waiting list', () => {
             ['.prefixes.changed'],
             ['prefixes'],
         );
+    });
+});
+
+describe('without "See customer mobile" (D2-54 g)', () => {
+    const hidden = { canSeeMobile: false };
+    const row = entry({ mobileEnding: null });
+
+    it('has no mobile column, not even an empty one', () => {
+        render(page({ ...hidden, entries: [row] }));
+
+        expect(screen.queryByText('الموبايل')).toBeNull();
+        expect(screen.queryByTestId('waiting-mobile')).toBeNull();
+        expect(screen.getByTestId('waiting-row')).not.toHaveTextContent('—');
+        expect(screen.getAllByRole('columnheader')).toHaveLength(4);
+    });
+
+    it('asks for the name only, in both languages', () => {
+        render(page({ ...hidden, entries: [], filters: { search: '3306' } }));
+
+        expect(screen.getByLabelText('بحث بالاسم')).toHaveAttribute(
+            'placeholder',
+            'اكتب الاسم',
+        );
+        expect(screen.getByText('جرّب اسم تاني.')).toBeVisible();
+
+        act(() => showLanguage('en'));
+        expect(screen.getByLabelText('Find by name')).toHaveAttribute(
+            'placeholder',
+            'Type the name',
+        );
+        expect(screen.getByText('Try another name.')).toBeVisible();
+    });
+
+    it('still says when nobody is waiting', () => {
+        render(page({ ...hidden, entries: [] }));
+
+        expect(
+            screen.getByText('أي عميل جديد هيظهر هنا على طول.'),
+        ).toBeVisible();
+    });
+
+    it('shows no mobile in the add dialog', () => {
+        openDialog({ ...hidden, entries: [row] });
+
+        expect(dialog()).toHaveTextContent('12:04');
+        expect(dialog()).not.toHaveTextContent('—');
+    });
+});
+
+describe('with "See customer mobile"', () => {
+    it('searches by the mobile too, and shows it in the add dialog', () => {
+        openDialog();
+
+        expect(screen.getByLabelText('بحث بالاسم أو الموبايل')).toHaveAttribute(
+            'placeholder',
+            'اكتب الاسم أو آخر أرقام الموبايل',
+        );
+        expect(dialog()).toHaveTextContent('•••• 4821');
+    });
+
+    it('suggests the mobile digits when a search finds nobody', () => {
+        render(page({ entries: [], filters: { search: 'نادر' } }));
+
+        expect(
+            screen.getByText('جرّب اسم تاني أو آخر 4 أرقام من الموبايل.'),
+        ).toBeVisible();
     });
 });
 

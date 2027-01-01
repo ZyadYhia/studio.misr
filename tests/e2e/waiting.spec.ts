@@ -5,11 +5,16 @@ import { expect, test } from '@playwright/test';
  * The "waiting for photo number" list (T-011; PRD 02 D2-1 – D2-3, D2-12 –
  * D2-16, D2-45, D2-50, D2-54). The live tests need Reverb running next to
  * the app (`php artisan reverb:start`). Every entry saved here starts its
- * name with «تجربة آلية»; the global teardown removes them.
+ * name with «تجربة آلية»; the global teardown removes them, with the role
+ * (`e2e-role-…`) and the account (`e2e-…`) of the last test.
  */
 
 /** A logged-in page of its own browser session. */
-async function open(browser: Browser, username: string): Promise<Page> {
+async function open(
+    browser: Browser,
+    username: string,
+    secret = '1234',
+): Promise<Page> {
     const context = await browser.newContext();
     const page = await context.newPage();
 
@@ -24,7 +29,7 @@ async function open(browser: Browser, username: string): Promise<Page> {
     await page.waitForLoadState('networkidle');
     await page.locator('[data-test="toggle-username-mode"]').click();
     await page.locator('#username').fill(username);
-    await page.locator('#password').fill('1234');
+    await page.locator('#password').fill(secret);
     await page.locator('[data-test="login-button"]').click();
     await expect(page).not.toHaveURL(/\/login$/);
 
@@ -249,5 +254,80 @@ test('the search and the sort work together, and opening again starts newest fir
     await staff.locator('[data-test="waiting-search"]').fill('لا أحد بهذا');
     await expect(staff.locator('[data-test="waiting-empty"]')).toContainText(
         'مفيش نتائج',
+    );
+});
+
+test('a role without "See customer mobile" gets no mobile on the list (T-047)', async ({
+    browser,
+}) => {
+    const stamp = Date.now();
+    const roleName = `e2e-role-wait-${stamp}`;
+    const username = `e2e-wait-${stamp}`;
+    const [admin, staff] = await Promise.all([
+        open(browser, 'test-admin', 'password'),
+        open(browser, 'test-staff'),
+    ]);
+    const name = testName();
+    await saveCustomer(staff, name);
+
+    await admin.goto('/roles');
+    await admin.locator('[data-test="create-role"]').click();
+    await admin.locator('#role-name').fill(roleName);
+    await admin
+        .locator('[data-test="role-name-form"] button[type="submit"]')
+        .click();
+    await expect(
+        admin
+            .locator('[data-test="role-permissions"]')
+            .getByRole('heading', { name: roleName }),
+    ).toBeVisible();
+    await admin.locator('[id="permission-photo_numbers.add"]').click();
+    const saved = admin.waitForResponse(
+        (response) =>
+            response.request().method() === 'PUT' &&
+            response.url().endsWith('/permissions'),
+    );
+    await admin.locator('[data-test="save-permissions"]').click();
+    await saved;
+
+    await admin.goto('/accounts');
+    await admin.locator('[data-test="create-account"]').click();
+    await admin.locator('#account-name').fill('مصور تجربة');
+    await admin.locator('#account-username').fill(username);
+    await admin.locator('[data-test="account-role"]').click();
+    await admin.getByRole('option', { name: roleName }).click();
+    await admin.locator('#account-secret').fill('4321');
+    await admin
+        .locator('[data-test="create-account-form"] button[type="submit"]')
+        .click();
+    await expect(
+        admin.locator(`[data-test="account-${username}"]`),
+    ).toBeVisible();
+
+    const page = await open(browser, username, '4321');
+    await page.goto('/entries/waiting');
+    const search = page.getByLabel('بحث بالاسم', { exact: true });
+    const row = rowOf(page, name);
+
+    await expect(search).toHaveAttribute('placeholder', 'اكتب الاسم');
+    await search.fill(name);
+    await expect(page.locator('[data-test="waiting-row"]')).toHaveCount(1);
+    await expect(page.locator('[data-test="waiting-mobile"]')).toHaveCount(0);
+    await expect(row).not.toContainText('4821');
+
+    await row.locator('[data-test="waiting-add"]').click();
+    await expect(page.getByRole('dialog')).toContainText(name);
+    await expect(page.getByRole('dialog')).not.toContainText('4821');
+    await page.keyboard.press('Escape');
+
+    // The same at phone width, where each row stacks.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(row).toBeVisible();
+    await expect(row).not.toContainText('4821');
+
+    // The digits find nobody: no customer's name has them.
+    await search.fill('01012344821');
+    await expect(page.locator('[data-test="waiting-empty"]')).toContainText(
+        'جرّب اسم تاني.',
     );
 });

@@ -29,6 +29,7 @@ type Typed = { prefix?: string; number: string };
 
 type Props = {
     entry: WaitingEntry;
+    canSeeMobile: boolean;
     prefixes: App.DataTransferObjects.Output.PhotoNumberPrefixData[];
     photoNumbersToday: string[];
     /** Someone else changed the entry: its latest numbers (D2-54). */
@@ -43,6 +44,7 @@ type Props = {
  */
 export function AddNumbersDialog({
     entry,
+    canSeeMobile,
     prefixes,
     photoNumbersToday,
     onEntryChange,
@@ -215,9 +217,11 @@ export function AddNumbersDialog({
                                         {entry.time}
                                     </span>
                                 </span>
-                                <span className="tabular-nums" dir="ltr">
-                                    {mobileText(entry)}
-                                </span>
+                                {canSeeMobile && (
+                                    <span className="tabular-nums" dir="ltr">
+                                        {mobileText(entry)}
+                                    </span>
+                                )}
                             </div>
                         </DialogDescription>
                     </DialogHeader>

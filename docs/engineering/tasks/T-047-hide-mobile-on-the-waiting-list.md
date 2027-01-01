@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-011, T-013, T-014 |
 | Related | T-017 (roles created later), T-049 (the same rule in the activity history) |
@@ -64,8 +64,8 @@ None.
 
 ## Acceptance criteria
 
-- [ ] Without "See customer mobile", the server sends no digits, in the list and in the entry sent back after a refused save — tested.
-- [ ] Without it, a search by mobile finds nobody and a search by name works — tested.
-- [ ] Without it, the list, the add dialog and the search texts match the T-047 board, in Arabic, English, dark and at phone width — tested.
-- [ ] With it, nothing changes: the digits show, «—» shows for a customer with no mobile, and the search finds by mobile — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Without "See customer mobile", the server sends no digits, in the list and in the entry sent back after a refused save — tested.
+- [x] Without it, a search by mobile finds nobody and a search by name works — tested.
+- [x] Without it, the list, the add dialog and the search texts match the T-047 board, in Arabic, English, dark and at phone width — tested.
+- [x] With it, nothing changes: the digits show, «—» shows for a customer with no mobile, and the search finds by mobile — tested.
+- [x] Definition of Done (tasks/README.md) met.

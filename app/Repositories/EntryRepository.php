@@ -53,7 +53,7 @@ class EntryRepository implements EntryRepositoryContract
         return Entry::query()->with('photoNumbers')->whereKey($ids)->get();
     }
 
-    public function missingPhotoNumbers(?string $search, bool $newestFirst): Collection
+    public function missingPhotoNumbers(?string $search, bool $withMobile, bool $newestFirst): Collection
     {
         $direction = $newestFirst ? 'desc' : 'asc';
 
@@ -61,7 +61,8 @@ class EntryRepository implements EntryRepositoryContract
             ->with('photoNumbers')
             ->when($search !== null, fn (Builder $query) => $query->where(fn (Builder $either) => $either
                 ->where(fn (Builder $entry) => $this->nameContains($entry, (string) $search))
-                ->orWhere(fn (Builder $entry) => $this->contains($entry, 'mobile', (string) $search))))
+                ->when($withMobile, fn (Builder $either) => $either
+                    ->orWhere(fn (Builder $entry) => $this->contains($entry, 'mobile', (string) $search)))))
             ->orderBy('created_at', $direction)
             ->orderBy('id', $direction)
             ->get();

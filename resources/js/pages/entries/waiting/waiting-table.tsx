@@ -12,15 +12,17 @@ import type { WaitingEntry } from './types';
 
 /**
  * The waiting entries (PRD 02 D2-12, D2-15, D2-54): name with its extra
- * info, when it was entered, the last 4 mobile digits and how many photo
- * numbers are added. At phone width each row stacks, with a full-width
- * buttons, as the design shows.
+ * info, when it was entered, the last 4 mobile digits (only with "See
+ * customer mobile", D2-54 g) and how many photo numbers are added. At phone
+ * width each row stacks, with full-width buttons, as the design shows.
  */
 export function WaitingTable({
     entries,
+    canSeeMobile,
     onAdd,
 }: {
     entries: WaitingEntry[];
+    canSeeMobile: boolean;
     onAdd: (entry: WaitingEntry) => void;
 }) {
     const { t } = useTranslation();
@@ -34,7 +36,7 @@ export function WaitingTable({
                     <tr>
                         <Th>{t('waiting.columns.name')}</Th>
                         <Th>{t('waiting.columns.entered')}</Th>
-                        <Th>{t('waiting.columns.mobile')}</Th>
+                        {canSeeMobile && <Th>{t('waiting.columns.mobile')}</Th>}
                         <Th>{t('waiting.columns.photo_numbers')}</Th>
                         <Th>
                             <span className="sr-only">
@@ -70,15 +72,17 @@ export function WaitingTable({
                                     </span>
                                 </div>
                             </td>
-                            <td className="px-4 py-3 max-md:block max-md:p-0">
-                                <span
-                                    className="whitespace-nowrap text-muted-foreground tabular-nums"
-                                    dir="ltr"
-                                    data-test="waiting-mobile"
-                                >
-                                    {mobileText(entry)}
-                                </span>
-                            </td>
+                            {canSeeMobile && (
+                                <td className="px-4 py-3 max-md:block max-md:p-0">
+                                    <span
+                                        className="whitespace-nowrap text-muted-foreground tabular-nums"
+                                        dir="ltr"
+                                        data-test="waiting-mobile"
+                                    >
+                                        {mobileText(entry)}
+                                    </span>
+                                </td>
+                            )}
                             <td className="px-4 py-3 max-md:block max-md:p-0">
                                 <Badge
                                     variant="outline"

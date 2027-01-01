@@ -9,6 +9,9 @@ return [
     'count' => ':number waiting',
     'search' => 'Find by name or mobile',
     'search_placeholder' => 'Type the name or the last mobile digits',
+    // Without "See customer mobile" (D2-54 g).
+    'search_name' => 'Find by name',
+    'search_name_placeholder' => 'Type the name',
     'sort' => 'Sort',
     'newest' => 'Newest first',
     'oldest' => 'Oldest first',
@@ -24,6 +27,7 @@ return [
     'no_results' => [
         'title' => 'No results',
         'hint' => 'Try another name or the last 4 mobile digits.',
+        'hint_name' => 'Try another name.',
     ],
     'empty' => [
         'title' => 'Nobody is waiting for a photo number',
