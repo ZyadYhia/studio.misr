@@ -6,6 +6,7 @@ use App\DataTransferObjects\Input\ActivityData;
 use App\DataTransferObjects\Input\ActivityFilterData;
 use App\DataTransferObjects\Output\ActivityPageData;
 use App\DataTransferObjects\Output\ActivityRowData;
+use App\Enums\Permission;
 use App\Enums\Role;
 use App\Enums\Screen;
 use App\Events\ActivityLog\ActivityRecorded;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route as RouteFacade;
 use Inertia\Testing\AssertableInertia as Assert;
 use Spatie\Activitylog\Models\Activity;
+use Spatie\Permission\Models\Role as RoleModel;
 
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\get;
@@ -155,7 +157,7 @@ describe('what a row shows', function () {
                 ->where('activities.rows.0.subjectName', 'كريم عادل')
                 ->where('activities.rows.0.subjectLabel', null)
                 ->where('activities.rows.0.changes', [
-                    ['field' => 'is_active', 'old' => 'true', 'new' => 'false'],
+                    ['field' => 'is_active', 'old' => 'true', 'new' => 'false', 'hidden' => false],
                 ]));
     });
 
@@ -187,7 +189,7 @@ describe('what a row shows', function () {
                 ->where('activities.rows.0.subjectName', 'يوسف أحمد')
                 ->where('activities.rows.0.photoNumbers', ['IMG_0482'])
                 ->where('activities.rows.0.changes', [
-                    ['field' => 'extra_1', 'old' => 'مواليد 2007', 'new' => 'مواليد 2008'],
+                    ['field' => 'extra_1', 'old' => 'مواليد 2007', 'new' => 'مواليد 2008', 'hidden' => false],
                 ]));
     });
 
@@ -210,8 +212,8 @@ describe('what a row shows', function () {
                 ->where('activities.rows.3.subjectName', 'nobody')
                 ->where('activities.rows.3.subjectLabel', null)
                 ->where('activities.rows.3.changes', [
-                    ['field' => 'username', 'old' => null, 'new' => 'nobody'],
-                    ['field' => 'reason', 'old' => null, 'new' => 'unknown_username'],
+                    ['field' => 'username', 'old' => null, 'new' => 'nobody', 'hidden' => false],
+                    ['field' => 'reason', 'old' => null, 'new' => 'unknown_username', 'hidden' => false],
                 ]));
     });
 
@@ -235,6 +237,43 @@ describe('what a row shows', function () {
         expect($page)->toBeInstanceOf(ActivityPageData::class)
             ->and($page->rows)->each->toBeInstanceOf(ActivityRowData::class);
     });
+});
+
+describe('the mobile (D3-61)', function () {
+    beforeEach(function () {
+        $entry = Entry::factory()->create(['name' => 'مريم خالد']);
+        logAction('entry.created', subject: $entry, new: ['name' => 'مريم خالد', 'mobile' => '01012344821']);
+        logAction('entry.edited', subject: $entry,
+            old: ['extra_1' => 'مواليد 2007', 'mobile' => '01012344821'],
+            new: ['extra_1' => 'مواليد 2008', 'mobile' => '01155667710']);
+    });
+
+    it('is hidden without "See customer mobile", and its values are not sent', function () {
+        RoleModel::findOrCreate('Auditor')->syncPermissions([Permission::ViewActivityHistory->value]);
+
+        actingAs(User::factory()->create()->assignRole('Auditor'))
+            ->get(route(Screen::ActivityHistory->value, ['sort' => 'oldest']))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('activities.rows.0.changes', [
+                    ['field' => 'name', 'old' => null, 'new' => 'مريم خالد', 'hidden' => false],
+                    ['field' => 'mobile', 'old' => null, 'new' => null, 'hidden' => true],
+                ])
+                ->where('activities.rows.1.changes', [
+                    ['field' => 'extra_1', 'old' => 'مواليد 2007', 'new' => 'مواليد 2008', 'hidden' => false],
+                    ['field' => 'mobile', 'old' => null, 'new' => null, 'hidden' => true],
+                ]))
+            ->assertDontSee('01012344821')
+            ->assertDontSee('01155667710');
+    });
+
+    it('shows with its old and new values to the studio owner and the super admin', function (Role $role) {
+        actingAs(historyUser($role))
+            ->get(route(Screen::ActivityHistory->value, ['sort' => 'oldest']))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('activities.rows.0.changes.1', ['field' => 'mobile', 'old' => null, 'new' => '01012344821', 'hidden' => false])
+                ->where('activities.rows.1.changes.1', ['field' => 'mobile', 'old' => '01012344821', 'new' => '01155667710', 'hidden' => false]));
+    })->with([Role::StudioOwner, Role::SuperAdmin]);
 });
 
 describe('order and paging', function () {

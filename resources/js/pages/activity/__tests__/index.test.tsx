@@ -36,7 +36,9 @@ function row(overrides: Partial<Row> = {}): Row {
         subjectRole: null,
         subjectLabel: null,
         photoNumbers: [],
-        changes: [{ field: 'is_active', old: 'true', new: 'false' }],
+        changes: [
+            { field: 'is_active', old: 'true', new: 'false', hidden: false },
+        ],
         ...overrides,
     };
 }
@@ -133,6 +135,8 @@ describe('ActivityHistory', () => {
         expect(within(change).getByTestId('change-new')).toHaveTextContent(
             'موقوف',
         );
+        // The small arrow of the design between the two (T-049).
+        expect(change.querySelector('svg')).toHaveClass('lucide-chevron-right');
         expect(
             within(details).getByText('Mozilla/5.0 Chrome/131'),
         ).toBeInTheDocument();
@@ -160,11 +164,13 @@ describe('ActivityHistory', () => {
                             field: 'print_status',
                             old: 'not_printed',
                             new: 'printed',
+                            hidden: false,
                         },
                         {
                             field: 'photo_numbers',
                             old: null,
                             new: '["IMG_0471","IMG_0472"]',
+                            hidden: false,
                         },
                     ],
                 }),
@@ -202,8 +208,9 @@ describe('ActivityHistory', () => {
                         field: 'extra_1',
                         old: 'مواليد 2007',
                         new: 'مواليد 2008',
+                        hidden: false,
                     },
-                    { field: 'name', old: null, new: 'حسام' },
+                    { field: 'name', old: null, new: 'حسام', hidden: false },
                 ],
             }),
         ]);
@@ -218,6 +225,89 @@ describe('ActivityHistory', () => {
         expect(
             within(screen.getByTestId('change-name')).getByTestId('change-old'),
         ).toHaveTextContent('—');
+    });
+
+    it.each([
+        ['ar', 'رقم الموبايل', 'مخفي'],
+        ['en', 'Mobile number', 'Hidden'],
+    ] as const)(
+        'says a mobile changed without its values when it is hidden, in %s (D3-61)',
+        (language, field, text) => {
+            showLanguage(language);
+            renderHistory([
+                row({
+                    action: 'entry.edited',
+                    group: 'entry_edited',
+                    changes: [
+                        {
+                            field: 'extra_1',
+                            old: 'مواليد 2007',
+                            new: 'مواليد 2008',
+                            hidden: false,
+                        },
+                        { field: 'mobile', old: null, new: null, hidden: true },
+                    ],
+                }),
+            ]);
+            fireEvent.click(screen.getByTestId('activity-details-button'));
+
+            const mobile = screen.getByTestId('change-mobile');
+            expect(mobile).toHaveTextContent(field);
+            expect(
+                within(mobile).getByTestId('change-hidden'),
+            ).toHaveTextContent(text);
+            expect(within(mobile).queryByTestId('change-old')).toBeNull();
+            expect(within(mobile).queryByTestId('change-new')).toBeNull();
+            expect(
+                within(screen.getByTestId('change-extra_1')).getByTestId(
+                    'change-new',
+                ),
+            ).toHaveTextContent('مواليد 2008');
+        },
+    );
+
+    it('does not say nothing changed when only a hidden mobile did', () => {
+        renderHistory([
+            row({
+                action: 'entry.edited',
+                group: 'entry_edited',
+                changes: [
+                    { field: 'mobile', old: null, new: null, hidden: true },
+                ],
+            }),
+        ]);
+        fireEvent.click(screen.getByTestId('activity-details-button'));
+
+        const details = screen.getByTestId('activity-details');
+        expect(details).toHaveTextContent('مخفي');
+        expect(details).not.toHaveTextContent('مفيش قيم اتغيرت في الإجراء ده.');
+    });
+
+    it('shows a mobile with its old and new values to a user who may see it', () => {
+        renderHistory([
+            row({
+                action: 'entry.edited',
+                group: 'entry_edited',
+                changes: [
+                    {
+                        field: 'mobile',
+                        old: '01012344821',
+                        new: '01155667710',
+                        hidden: false,
+                    },
+                ],
+            }),
+        ]);
+        fireEvent.click(screen.getByTestId('activity-details-button'));
+
+        const mobile = screen.getByTestId('change-mobile');
+        expect(within(mobile).getByTestId('change-old')).toHaveTextContent(
+            '01012344821',
+        );
+        expect(within(mobile).getByTestId('change-new')).toHaveTextContent(
+            '01155667710',
+        );
+        expect(within(mobile).queryByTestId('change-hidden')).toBeNull();
     });
 
     it('shows «النظام» and a fixed subject for rows with no user', () => {

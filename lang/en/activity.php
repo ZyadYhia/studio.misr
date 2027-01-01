@@ -39,6 +39,8 @@ return [
         'close' => 'Close',
         'changes' => 'Changes',
         'no_changes' => 'No values changed in this action.',
+        // A mobile without "See customer mobile" (D3-61).
+        'hidden' => 'Hidden',
         'account' => 'Account',
         'device' => 'Device',
         'ip' => 'IP',

@@ -20,6 +20,7 @@ export type ActivityChangeData = {
 field: string,
 old: string | null,
 new: string | null,
+hidden: boolean,
 };
 export type ActivityEntryData = {
 id: number,

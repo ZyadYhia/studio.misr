@@ -39,6 +39,8 @@ return [
         'close' => 'إغلاق',
         'changes' => 'التغييرات',
         'no_changes' => 'مفيش قيم اتغيرت في الإجراء ده.',
+        // A mobile without "See customer mobile" (D3-61).
+        'hidden' => 'مخفي',
         'account' => 'الحساب',
         'device' => 'الجهاز',
         'ip' => 'IP',

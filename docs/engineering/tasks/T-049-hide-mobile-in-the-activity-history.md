@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-013, T-014, T-016 |
 | Related | T-017 (roles created later), T-047 (the same rule on the waiting list), T-048 (the same screen) |
@@ -13,7 +13,7 @@
 
 On «سجل النشاط», a user whose role has "View edit history" but not "See customer mobile" gets customers' full mobiles in the details of the rows «إدخال عميل» and «تعديل بيانات». They must see that a mobile was entered or changed, not the number (PRD 03 D3-61).
 
-**How it was found:** in the code on 2026-12-31 (`main` @ `53fda77`), while planning T-047. It hasn't been reproduced in the browser yet; step 1 does that.
+**How it was found:** in the code on 2026-12-31 (`main` @ `53fda77`), while planning T-047. Reproduced on 2027-01-01 by the Pest test of step 1, which failed before the fix: the role got the full mobile.
 
 **Cause:** `EntryService` stores `mobile` in the values of these rows, as it must (TDR-011), and `ActivityHistoryService::changeList()` sends every stored field without checking `EntryPolicy::seeMobile`.
 
@@ -26,7 +26,7 @@ On «سجل النشاط», a user whose role has "View edit history" but not "S
 
 ### Scope
 
-In: the values of the `mobile` field in the details of a history row.
+In: the values of the `mobile` field in the details of a history row, and the arrow between the old and new values there (added 2027-01-01).
 
 Out:
 - What is stored in the history: unchanged (TDR-011).
@@ -52,6 +52,7 @@ None.
 
 - The history follows "See customer mobile" too — decided with the user on 2026-12-31; recorded in PRD 03 D3-61.
 - The field stays, as «مخفي» / "Hidden", so a row where only the mobile changed doesn't say that nothing changed — decided with the user on 2026-12-31; recorded in PRD 03 D3-61 and DS-48.
+- **Decided while building (2027-01-01, with the user):** the arrow between the old and new values, which T-016 built as a full arrow, becomes the small arrow of the design (`ChevronRight`), in this task.
 
 ## Open questions (answer before starting)
 
@@ -59,8 +60,8 @@ None.
 
 ## Acceptance criteria
 
-- [ ] Without "See customer mobile", the server sends no mobile in any history row — tested.
-- [ ] Without it, a row where the mobile was entered or changed shows «رقم الموبايل: مخفي», also when only the mobile changed — tested.
-- [ ] With it, the old and new mobile show as before — tested.
-- [ ] The details match the T-049 board, in Arabic, English, dark and at phone width.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Without "See customer mobile", the server sends no mobile in any history row — tested.
+- [x] Without it, a row where the mobile was entered or changed shows «رقم الموبايل: مخفي», also when only the mobile changed — tested.
+- [x] With it, the old and new mobile show as before — tested.
+- [x] The details match the T-049 board, in Arabic, English, dark and at phone width.
+- [x] Definition of Done (tasks/README.md) met.

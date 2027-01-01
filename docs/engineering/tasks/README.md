@@ -141,7 +141,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-046](T-046-menu-icon-theme-name-and-empty-prefix-match-the-designs.md) | Three small looks match the designs: the icon of the button that hides the menu, "Theme" as the English name of the light/dark switch, and the colour of «البادئة» while no prefix is chosen (DS-21, DS-29, DS-30; WF-01 and WF-02 QA) | T-005, T-032, T-045 | Done |
 | [T-047](T-047-hide-mobile-on-the-waiting-list.md) | The "waiting for photo number" list and its add dialog show no mobile, and search names only, for a role without "See customer mobile" (PRD 02 D2-54 g; DS-48; WF-03 QA) | T-011, T-013, T-014 | Done |
 | [T-048](T-048-history-row-with-the-same-photo-number-twice.md) | An activity history row of an entry with the same photo number twice no longer logs a React duplicate key error (WF-03 QA) | T-016 | To do |
-| [T-049](T-049-hide-mobile-in-the-activity-history.md) | The activity history shows a changed mobile as «مخفي» / "Hidden", without its values, for a role without "See customer mobile" (PRD 03 D3-61; DS-48) | T-013, T-014, T-016 | To do |
+| [T-049](T-049-hide-mobile-in-the-activity-history.md) | The activity history shows a changed mobile as «مخفي» / "Hidden", without its values, for a role without "See customer mobile" (PRD 03 D3-61; DS-48) | T-013, T-014, T-016 | Done |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 
