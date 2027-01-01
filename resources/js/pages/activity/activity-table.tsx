@@ -127,9 +127,9 @@ function ActivityTableRow({
                     <span className="wrap-anywhere">
                         {subjectLabel(t, row)}
                     </span>
-                    {row.photoNumbers.map((number) => (
+                    {row.photoNumbers.map((number, index) => (
                         <span
-                            key={number}
+                            key={index}
                             className="inline-flex h-[22px] items-center rounded-md border bg-muted px-2 font-mono text-xs"
                             dir="ltr"
                         >

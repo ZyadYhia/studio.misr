@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-016 |
 | Related | T-011 (its dialog lists numbers the same way), T-049 (the same screen) |
@@ -54,6 +54,6 @@ None.
 
 ## Acceptance criteria
 
-- [ ] A history row of an entry with the same photo number twice shows both and logs no console error — tested.
-- [ ] The look of the row is unchanged.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] A history row of an entry with the same photo number twice shows both and logs no console error — tested.
+- [x] The look of the row is unchanged.
+- [x] Definition of Done (tasks/README.md) met.

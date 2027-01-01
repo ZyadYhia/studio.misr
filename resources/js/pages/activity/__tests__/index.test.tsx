@@ -310,6 +310,16 @@ describe('ActivityHistory', () => {
         expect(within(mobile).queryByTestId('change-hidden')).toBeNull();
     });
 
+    it('shows the same photo number twice without a console error (T-048)', () => {
+        const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        renderHistory([row({ photoNumbers: ['IMG_1701', 'IMG_1701'] })]);
+
+        expect(screen.getAllByText('IMG_1701')).toHaveLength(2);
+        expect(error).not.toHaveBeenCalled();
+        error.mockRestore();
+    });
+
     it('shows «النظام» and a fixed subject for rows with no user', () => {
         renderHistory([
             row({

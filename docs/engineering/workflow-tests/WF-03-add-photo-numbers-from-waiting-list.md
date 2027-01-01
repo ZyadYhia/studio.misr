@@ -31,7 +31,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-021](../tasks/T-021-navigation-and-home-page.md) | Menu, access, landing page | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The add photo number dialog's place and shade (DC-02 – DC-04) | Done |
 | [T-047](../tasks/T-047-hide-mobile-on-the-waiting-list.md) | No mobile on the list for a role without "See customer mobile" | Done |
-| [T-048](../tasks/T-048-history-row-with-the-same-photo-number-twice.md) | The history row of an entry with the same number twice | To do |
+| [T-048](../tasks/T-048-history-row-with-the-same-photo-number-twice.md) | The history row of an entry with the same number twice | Done |
 
 ## Steps
 
