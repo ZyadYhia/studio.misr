@@ -46,9 +46,10 @@ interface EntryRepositoryContract
      * the time they were saved, with their photo numbers loaded.
      *
      * @param  string|null  $search  Part of the name, whatever its hamzas (PRD 02 D2-57 c), or of the mobile.
+     * @param  bool  $withMobile  Whether the mobile is searched too (PRD 02 D2-54 g).
      * @return Collection<int, Entry>
      */
-    public function missingPhotoNumbers(?string $search, bool $newestFirst): Collection;
+    public function missingPhotoNumbers(?string $search, bool $withMobile, bool $newestFirst): Collection;
 
     public function countMissingPhotoNumbers(): int;
 

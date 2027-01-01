@@ -102,6 +102,7 @@ describe('opening the list', function () {
                 ->where('entries', [])
                 ->where('total', 0)
                 ->where('filters', ['search' => null, 'sort' => 'newest'])
+                ->where('canSeeMobile', true)
                 ->where('prefixes.0.value', 'IMG_')
                 ->where('prefixes.0.isDefault', true)
                 ->where('prefixes.1.isDefault', false)
@@ -274,6 +275,52 @@ describe('the list', function () {
             ->assertInertia(fn (Assert $page) => $page
                 ->has('prefixes', 1)
                 ->where('prefixes.0.isDefault', false));
+    });
+});
+
+describe('without "See customer mobile" (D2-54 g)', function () {
+    beforeEach(function () {
+        travelTo(CarbonImmutable::parse('2026-12-17 12:30', 'Africa/Cairo'));
+        RoleModel::findOrCreate('Photographer')->syncPermissions([Permission::AddPhotoNumber->value]);
+    });
+
+    it('sends no mobile', function () {
+        waitingEntry('يوسف', '2026-12-17 11:00', mobile: '01012344821');
+
+        actingAs(waitingUser('Photographer'))
+            ->get(route('entries.waiting'))
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('canSeeMobile', false)
+                ->where('entries.0.name', 'يوسف')
+                ->where('entries.0.mobileEnding', null))
+            ->assertDontSee('4821');
+    });
+
+    it('finds by the name and never by the mobile', function () {
+        waitingEntry('أحمد علي', '2026-12-17 11:00', mobile: '01112343306');
+        waitingEntry('سلمى', '2026-12-17 10:00', mobile: '01012340917');
+        $user = waitingUser('Photographer');
+        $found = fn (string $search): mixed => data_get(
+            actingAs($user)->get(route('entries.waiting', ['search' => $search]))->assertOk()->inertiaProps(),
+            'entries.*.name',
+        );
+
+        expect($found('3306'))->toBe([])
+            ->and($found('01112343306'))->toBe([])
+            ->and($found('احمد'))->toBe(['أحمد علي']);
+    });
+
+    it('sends no mobile with the latest numbers after a refused save', function () {
+        $entry = waitingEntry('يوسف', '2026-12-17 11:00', mobile: '01012344821');
+        numberOf($entry, '0479');
+
+        addNumbers($entry, [['IMG_', '0482']], waitingUser('Photographer'))
+            ->assertSessionHasErrors('photo_numbers')
+            ->assertInertiaFlash('waitingEntry.photoNumbers', ['IMG_0479'])
+            ->assertInertiaFlash('waitingEntry.mobileEnding', null);
+
+        addNumbers($entry, [['IMG_', '0482']])
+            ->assertInertiaFlash('waitingEntry.mobileEnding', '4821');
     });
 });
 

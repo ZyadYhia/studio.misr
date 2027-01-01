@@ -46,7 +46,11 @@ class PhotoNumberService implements PhotoNumberServiceContract
         $today = $this->today();
 
         return array_values($this->entries
-            ->missingPhotoNumbers($filters->search, $filters->sort === SortOrder::NewestFirst)
+            ->missingPhotoNumbers(
+                $filters->search,
+                $filters->viewer->seesMobile,
+                $filters->sort === SortOrder::NewestFirst,
+            )
             ->map(fn (Entry $entry): WaitingEntryData => $this->row($entry, $today, $filters->viewer))
             ->all());
     }
@@ -93,7 +97,8 @@ class PhotoNumberService implements PhotoNumberServiceContract
             isToday: $entered['isToday'],
             isYesterday: $entered['isYesterday'],
             isThisYear: $entered['isThisYear'],
-            mobileEnding: $entry->mobile === null ? null : substr($entry->mobile, -4),
+            // Never sent without "See customer mobile" (D2-54 g).
+            mobileEnding: $entry->mobile === null || ! $viewer->seesMobile ? null : substr($entry->mobile, -4),
             photosExpected: $entry->photos_expected,
             photoNumbers: array_values($entry->photoNumbers
                 ->sortBy('id')

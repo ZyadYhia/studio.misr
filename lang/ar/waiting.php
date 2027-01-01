@@ -9,6 +9,9 @@ return [
     'count' => ':number في الانتظار',
     'search' => 'بحث بالاسم أو الموبايل',
     'search_placeholder' => 'اكتب الاسم أو آخر أرقام الموبايل',
+    // Without "See customer mobile" (D2-54 g).
+    'search_name' => 'بحث بالاسم',
+    'search_name_placeholder' => 'اكتب الاسم',
     'sort' => 'الترتيب',
     'newest' => 'الأحدث أولاً',
     'oldest' => 'الأقدم أولاً',
@@ -24,6 +27,7 @@ return [
     'no_results' => [
         'title' => 'مفيش نتائج',
         'hint' => 'جرّب اسم تاني أو آخر 4 أرقام من الموبايل.',
+        'hint_name' => 'جرّب اسم تاني.',
     ],
     'empty' => [
         'title' => 'مفيش حد في انتظار رقم الصورة',

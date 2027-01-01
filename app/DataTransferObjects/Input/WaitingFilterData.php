@@ -11,7 +11,7 @@ use Spatie\LaravelData\Data;
 class WaitingFilterData extends Data
 {
     /**
-     * @param  string|null  $search  Part of a name or a mobile.
+     * @param  string|null  $search  Part of a name, or of a mobile when the viewer sees it (D2-54 g).
      */
     public function __construct(
         public ?string $search,

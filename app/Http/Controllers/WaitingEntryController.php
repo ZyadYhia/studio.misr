@@ -32,6 +32,7 @@ class WaitingEntryController extends Controller
             'entries' => fn () => $this->photoNumbers->waitingEntries($filters),
             'total' => fn () => $this->photoNumbers->waitingCount(),
             'filters' => new WaitingFiltersData($filters->search, $filters->sort),
+            'canSeeMobile' => $filters->viewer->seesMobile,
             'prefixes' => fn () => $this->prefixes->list(),
             'photoNumbersToday' => fn () => $this->photoNumbers->usedToday(),
         ]);

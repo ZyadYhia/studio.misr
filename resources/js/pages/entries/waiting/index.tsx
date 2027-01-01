@@ -17,6 +17,8 @@ type Props = {
     /** Everyone waiting, whatever is searched. */
     total: number;
     filters: Filters;
+    /** "See customer mobile": without it the list is by name only (D2-54 g). */
+    canSeeMobile: boolean;
     prefixes: App.DataTransferObjects.Output.PhotoNumberPrefixData[];
     /** Today's full photo numbers, for the duplicate warning (PRD 02 D2-50). */
     photoNumbersToday: string[];
@@ -38,6 +40,7 @@ export default function Waiting({
     entries,
     total,
     filters,
+    canSeeMobile,
     prefixes,
     photoNumbersToday,
 }: Props) {
@@ -119,12 +122,23 @@ export default function Waiting({
                     </p>
                 </div>
 
-                <WaitingFilters filters={filters} onChange={changeFilters} />
+                <WaitingFilters
+                    filters={filters}
+                    canSeeMobile={canSeeMobile}
+                    onChange={changeFilters}
+                />
 
                 {entries.length > 0 ? (
-                    <WaitingTable entries={entries} onAdd={setAdding} />
+                    <WaitingTable
+                        entries={entries}
+                        canSeeMobile={canSeeMobile}
+                        onAdd={setAdding}
+                    />
                 ) : (
-                    <NothingToShow searched={filters.search !== null} />
+                    <NothingToShow
+                        searched={filters.search !== null}
+                        canSeeMobile={canSeeMobile}
+                    />
                 )}
             </div>
 
@@ -132,6 +146,7 @@ export default function Waiting({
                 <AddNumbersDialog
                     key={adding.id}
                     entry={adding}
+                    canSeeMobile={canSeeMobile}
                     prefixes={prefixes}
                     photoNumbersToday={photoNumbersToday}
                     onEntryChange={setAdding}
@@ -143,10 +158,17 @@ export default function Waiting({
 }
 
 /** Nothing found by the search, or nobody waiting at all (D2-54). */
-function NothingToShow({ searched }: { searched: boolean }) {
+function NothingToShow({
+    searched,
+    canSeeMobile,
+}: {
+    searched: boolean;
+    canSeeMobile: boolean;
+}) {
     const { t } = useTranslation();
     const Icon = searched ? Search : CircleCheck;
     const text = searched ? 'waiting.no_results' : 'waiting.empty';
+    const hint = searched && !canSeeMobile ? 'hint_name' : 'hint';
 
     return (
         <div
@@ -157,7 +179,7 @@ function NothingToShow({ searched }: { searched: boolean }) {
             <p className="font-semibold text-foreground">
                 {t(`${text}.title`)}
             </p>
-            <p className="text-sm">{t(`${text}.hint`)}</p>
+            <p className="text-sm">{t(`${text}.${hint}`)}</p>
         </div>
     );
 }
