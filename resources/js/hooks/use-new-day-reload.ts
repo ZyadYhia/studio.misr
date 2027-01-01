@@ -1,6 +1,5 @@
-import { router } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
-import { LIVE_UPDATE_HEADER } from '@/hooks/use-live-reload';
+import { askForReload, forgetReload } from '@/hooks/live-reloads';
 
 /** How often the day is checked; also works after the PC was asleep. */
 const CHECK_MS = 60_000;
@@ -21,16 +20,25 @@ function today(): string {
 
 /**
  * Reloads the given page props when a new Cairo day starts while the page is
- * open, for data that means "today" (PRD 02 D2-3, D2-50). Like a live update,
- * the reload never cancels the user's own request and doesn't count as use
- * for the 30-minute session rule (PRD 03 D3-45). A failed reload is tried
- * again at the next check.
+ * open, for data that means "today" (PRD 02 D2-3, D2-50). It is a live reload
+ * like any other (live-reloads.ts): it waits for the one under way, never
+ * cancels the user's own request and doesn't count as use for the 30-minute
+ * session rule (PRD 03 D3-45). A failed reload is tried again at the next
+ * check.
  */
 export function useNewDayReload(only: string[]): void {
     const day = useRef(today());
-    const props = only.join(',');
+    const names = only.join(',');
 
     useEffect(() => {
+        let asked = day.current;
+        const props = {
+            only: names.split(','),
+            onSuccess: () => {
+                day.current = asked;
+            },
+        };
+
         const timer = window.setInterval(() => {
             const now = today();
 
@@ -38,16 +46,13 @@ export function useNewDayReload(only: string[]): void {
                 return;
             }
 
-            router.reload({
-                only: props.split(','),
-                async: true,
-                headers: { [LIVE_UPDATE_HEADER]: '1' },
-                onSuccess: () => {
-                    day.current = now;
-                },
-            });
+            asked = now;
+            askForReload(props);
         }, CHECK_MS);
 
-        return () => window.clearInterval(timer);
-    }, [props]);
+        return () => {
+            window.clearInterval(timer);
+            forgetReload(props);
+        };
+    }, [names]);
 }

@@ -14,12 +14,10 @@ vi.mock('@inertiajs/react', () => ({
     Link: ({
         href,
         children,
-        prefetch: _prefetch,
         ...props
     }: {
         href: string | { url: string };
         children: ReactNode;
-        prefetch?: boolean;
     }) => (
         <a href={typeof href === 'string' ? href : href.url} {...props}>
             {children}

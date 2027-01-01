@@ -29,15 +29,13 @@ const inertia = vi.hoisted(() => ({
     put: vi.fn(),
     visit: vi.fn(),
     reload: vi.fn(),
+    on: vi.fn(),
 }));
 const useLiveReload = vi.hoisted(() => vi.fn());
 const setLayoutProps = vi.hoisted(() => vi.fn());
 const screens = vi.hoisted(() => ({ allowed: ['search.index'] }));
 
-vi.mock('@/hooks/use-live-reload', () => ({
-    useLiveReload,
-    LIVE_UPDATE_HEADER: 'X-Live-Update',
-}));
+vi.mock('@/hooks/use-live-reload', () => ({ useLiveReload }));
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
     Link: ({ children, ...props }: { children: ReactNode; href: string }) => (

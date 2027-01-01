@@ -51,7 +51,6 @@ export function NavMain({ groups }: { groups: MenuGroup[] }) {
                             >
                                 <Link
                                     href={item.href}
-                                    prefetch
                                     data-test={`nav-${item.screen}`}
                                 >
                                     <item.icon />

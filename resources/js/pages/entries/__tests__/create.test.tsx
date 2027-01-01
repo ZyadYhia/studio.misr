@@ -20,7 +20,7 @@ type VisitOptions = {
     onError?: (errors: Record<string, string>) => void;
     onHttpException?: () => boolean | void;
     onNetworkError?: () => boolean | void;
-    onFinish?: () => void;
+    onFinish?: (visit?: object) => void;
 };
 
 const inertia = vi.hoisted(() => ({
@@ -31,15 +31,12 @@ const inertia = vi.hoisted(() => ({
 
 const useLiveReload = vi.hoisted(() => vi.fn());
 
-vi.mock('@/hooks/use-live-reload', () => ({
-    useLiveReload,
-    LIVE_UPDATE_HEADER: 'X-Live-Update',
-}));
+vi.mock('@/hooks/use-live-reload', () => ({ useLiveReload }));
 
 vi.mock('@inertiajs/react', () => ({
     Head: () => null,
     setLayoutProps: vi.fn(),
-    router: { post: inertia.post, reload: inertia.reload },
+    router: { post: inertia.post, reload: inertia.reload, on: vi.fn() },
     usePage: () => ({
         url: '/entries/create',
         props: { errors: {}, navigation: { tablet: inertia.tablet } },
@@ -414,20 +411,16 @@ describe('customer form', () => {
             );
         });
 
-        it("reloads today's numbers when a new Cairo day starts", () => {
+        it("reloads today's numbers when a new Cairo day starts", async () => {
             vi.useFakeTimers();
             // 23:58 in Cairo (UTC+2 in winter).
             vi.setSystemTime(new Date('2026-12-25T21:58:00Z'));
             renderStaff(true, ['IMG_0482']);
 
-            act(() => {
-                vi.advanceTimersByTime(60_000);
-            });
+            await act(() => vi.advanceTimersByTimeAsync(60_000));
             expect(inertia.reload).not.toHaveBeenCalled();
 
-            act(() => {
-                vi.advanceTimersByTime(2 * 60_000);
-            });
+            await act(() => vi.advanceTimersByTimeAsync(2 * 60_000));
             expect(inertia.reload).toHaveBeenCalledOnce();
             const options = inertia.reload.mock.calls[0][0] as VisitOptions;
             expect(options).toMatchObject({
@@ -437,9 +430,10 @@ describe('customer form', () => {
             });
 
             // Once a day.
-            act(() => {
+            await act(async () => {
                 options.onSuccess?.();
-                vi.advanceTimersByTime(5 * 60_000);
+                options.onFinish?.({});
+                await vi.advanceTimersByTimeAsync(5 * 60_000);
             });
             expect(inertia.reload).toHaveBeenCalledOnce();
         });
