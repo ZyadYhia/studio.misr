@@ -4,10 +4,11 @@ import { expect, test } from '@playwright/test';
 /*
  * The activity history (T-016; PRD 03 D3-23, D3-24, D3-36; TDR-018). Uses the
  * local / CI test accounts from DatabaseSeeder: `test` (studio owner,
- * password `password`) and `test-staff` (staff, PIN 1234). The live
- * update needs Reverb running next to the app (`php artisan reverb:start`).
+ * password `password`), `test-admin` (super admin, password `password`) and
+ * `test-staff` (staff, PIN 1234). The live update needs Reverb running next to
+ * the app (`php artisan reverb:start`).
  * The entry saved here starts its name with «تجربة آلية»; the global teardown
- * removes it.
+ * removes it, with the role (`e2e-role-…`) and the accounts (`e2e-…`).
  */
 
 test.describe.configure({ mode: 'serial' });
@@ -33,6 +34,18 @@ async function logIn(
     await page.locator('#password').fill(secret);
     await page.locator('[data-test="login-button"]').click();
     await expect(page).toHaveURL(landing);
+}
+
+const ARABIC = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
+
+/** A name only this test run uses: Arabic letters, as D1-11 allows. */
+function testName(): string {
+    const letters = Array.from(
+        { length: 8 },
+        () => ARABIC[Math.floor(Math.random() * ARABIC.length)],
+    ).join('');
+
+    return `تجربة آلية ${letters}`;
 }
 
 const username = `e2e-history-${Date.now()}`;
@@ -84,11 +97,7 @@ test('staff edit an entry and the owner sees the old and new values in its histo
     page,
     browser,
 }) => {
-    const letters = 'ابتثجحخدذرزسشصضطظعغفقكلمنهوي';
-    const customer = `تجربة آلية ${Array.from(
-        { length: 8 },
-        () => letters[Math.floor(Math.random() * letters.length)],
-    ).join('')}`;
+    const customer = testName();
 
     const staff = await browser.newPage();
     await logIn(staff, 'test-staff', '1234', /\/entries\/waiting$/);
@@ -130,6 +139,86 @@ test('staff edit an entry and the owner sees the old and new values in its histo
     await expect(change.locator('[data-test="change-new"]')).toHaveText(
         `${customer} جديد`,
     );
+});
+
+test('a role without "See customer mobile" sees a mobile as hidden (T-049)', async ({
+    page,
+    browser,
+}) => {
+    test.setTimeout(90_000);
+    const stamp = Date.now();
+    const roleName = `e2e-role-history-${stamp}`;
+    const auditor = `e2e-auditor-${stamp}`;
+    const customer = testName();
+
+    // The super admin builds the role and gives it to an account.
+    await logIn(page, 'test-admin', 'password', /\/reports\/printing$/);
+    await page.goto('/roles');
+    await page.locator('[data-test="create-role"]').click();
+    await page.locator('#role-name').fill(roleName);
+    await page
+        .locator('[data-test="role-name-form"] button[type="submit"]')
+        .click();
+    await expect(
+        page
+            .locator('[data-test="role-permissions"]')
+            .getByRole('heading', { name: roleName }),
+    ).toBeVisible();
+    await page.locator('[id="permission-activity_log.view"]').click();
+    const saved = page.waitForResponse(
+        (response) =>
+            response.request().method() === 'PUT' &&
+            response.url().endsWith('/permissions'),
+    );
+    await page.locator('[data-test="save-permissions"]').click();
+    await saved;
+    await page.goto('/accounts');
+    await page.locator('[data-test="create-account"]').click();
+    await page.locator('#account-name').fill('مراجع تجربة');
+    await page.locator('#account-username').fill(auditor);
+    await page.locator('[data-test="account-role"]').click();
+    await page.getByRole('option', { name: roleName }).click();
+    await page.locator('#account-secret').fill('4321');
+    await page
+        .locator('[data-test="create-account-form"] button[type="submit"]')
+        .click();
+    await expect(
+        page.locator(`[data-test="account-${auditor}"]`),
+    ).toBeVisible();
+
+    // A customer with a mobile.
+    await page.goto('/entries/create');
+    await page.locator('[data-test="field-name"]').fill(customer);
+    await page.locator('[data-test="field-mobile"]').fill('01012344821');
+    await page.locator('[data-test="save"]').click();
+    await page.locator('[data-test="confirm-save"]').click();
+    await expect(page.locator('[data-test="saved-message"]')).toBeVisible();
+
+    const openDetails = async (viewer: Page) => {
+        await viewer.goto('/activity?group=entry_created');
+        await viewer
+            .locator('tr[data-test^="activity-"]', { hasText: customer })
+            .locator('[data-test="activity-details-button"]')
+            .click();
+
+        return viewer.locator('[data-test="change-mobile"]');
+    };
+
+    await expect(
+        (await openDetails(page)).locator('[data-test="change-new"]'),
+    ).toHaveText('01012344821');
+
+    const viewer = await browser.newPage();
+    await logIn(viewer, auditor, '4321', /\/activity$/);
+    const mobile = await openDetails(viewer);
+    await expect(mobile).toContainText('رقم الموبايل');
+    await expect(mobile.locator('[data-test="change-hidden"]')).toHaveText(
+        'مخفي',
+    );
+    await expect(
+        viewer.locator('[data-test="activity-details"]'),
+    ).not.toContainText('01012344821');
+    await viewer.close();
 });
 
 test('staff can not open the history', async ({ page }) => {

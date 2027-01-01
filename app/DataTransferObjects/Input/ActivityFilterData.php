@@ -20,6 +20,7 @@ class ActivityFilterData extends Data
      * @param  CarbonImmutable|null  $to  Last Cairo day (date only).
      * @param  string|null  $photoNumber  Rows whose entry has a photo number containing this.
      * @param  int|null  $entryId  Only one entry's rows (the per-entry link).
+     * @param  bool  $seesMobile  Whether the viewer has "See customer mobile" (D3-61).
      */
     public function __construct(
         public ?int $userId = null,
@@ -31,5 +32,6 @@ class ActivityFilterData extends Data
         public ?int $entryId = null,
         public SortOrder $sort = SortOrder::NewestFirst,
         public int $page = 1,
+        public bool $seesMobile = false,
     ) {}
 }

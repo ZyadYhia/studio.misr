@@ -37,7 +37,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-033](../tasks/T-033-fix-roles-screen-qa-findings.md) | Page look | Done |
 | [T-034](../tasks/T-034-match-tables-fields-and-badges-to-designs.md) | Table and badge look | Done |
 | [T-048](../tasks/T-048-history-row-with-the-same-photo-number-twice.md) | The row of an entry with the same number twice | To do |
-| [T-049](../tasks/T-049-hide-mobile-in-the-activity-history.md) | The mobile hidden without "See customer mobile" | To do |
+| [T-049](../tasks/T-049-hide-mobile-in-the-activity-history.md) | The mobile hidden without "See customer mobile" | Done |
 
 ## Steps
 

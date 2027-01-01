@@ -8,6 +8,7 @@ use App\Enums\ActivityFilterError;
 use App\Enums\ActivityGroup;
 use App\Enums\Role;
 use App\Enums\SortOrder;
+use App\Models\Entry;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -116,6 +117,7 @@ class ListActivityRequest extends FormRequest
             entryId: $this->filled('entry') ? $this->integer('entry') : null,
             sort: $this->enum('sort', SortOrder::class) ?? SortOrder::NewestFirst,
             page: $this->filled('page') ? $this->integer('page') : 1,
+            seesMobile: $this->user()?->can('seeMobile', Entry::class) ?? false,
         );
     }
 

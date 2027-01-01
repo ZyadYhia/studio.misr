@@ -59,7 +59,7 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
 
         return new ActivityPageData(
             rows: array_values(array_map(
-                fn (Activity $activity): ActivityRowData => $this->row($activity, $today),
+                fn (Activity $activity): ActivityRowData => $this->row($activity, $today, $filters->seesMobile),
                 $page->items(),
             )),
             page: $page->currentPage(),
@@ -90,7 +90,7 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
         );
     }
 
-    private function row(Activity $activity, string $today): ActivityRowData
+    private function row(Activity $activity, string $today, bool $seesMobile): ActivityRowData
     {
         $at = CarbonImmutable::instance($activity->created_at ?? CarbonImmutable::now())->setTimezone($this->timezone());
         $causer = $activity->causer;
@@ -117,7 +117,7 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
             subjectRole: $this->subjectRole($activity),
             subjectLabel: $this->subjectLabel($activity, $action),
             photoNumbers: $subject instanceof Entry ? $this->photoNumbers($subject) : [],
-            changes: $this->changeList($activity),
+            changes: $this->changeList($activity, $seesMobile),
         );
     }
 
@@ -160,21 +160,27 @@ class ActivityHistoryService implements ActivityHistoryServiceContract
     }
 
     /**
-     * Every field in the old or new values, old first (PRD 03 D3-53).
+     * Every field in the old or new values, old first (PRD 03 D3-53). A mobile
+     * goes without its values to a viewer who may not see it (D3-61).
      *
      * @return list<ActivityChangeData>
      */
-    private function changeList(Activity $activity): array
+    private function changeList(Activity $activity, bool $seesMobile): array
     {
         $old = $this->changes($activity, 'old');
         $new = $this->changes($activity, 'attributes');
 
         return array_map(
-            fn (string $field): ActivityChangeData => new ActivityChangeData(
-                field: $field,
-                old: $this->fieldValue($field, $old[$field] ?? null),
-                new: $this->fieldValue($field, $new[$field] ?? null),
-            ),
+            function (string $field) use ($old, $new, $seesMobile): ActivityChangeData {
+                $hidden = $field === 'mobile' && ! $seesMobile;
+
+                return new ActivityChangeData(
+                    field: $field,
+                    old: $hidden ? null : $this->fieldValue($field, $old[$field] ?? null),
+                    new: $hidden ? null : $this->fieldValue($field, $new[$field] ?? null),
+                    hidden: $hidden,
+                );
+            },
             array_values(array_unique([...array_keys($old), ...array_keys($new)])),
         );
     }
