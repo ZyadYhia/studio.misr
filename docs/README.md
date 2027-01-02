@@ -93,6 +93,13 @@ The app works on the studio network without internet; internet is only used for 
 | Printing report in detail: names shown when it opens, one row per printing, 50 names at a time, everyone who printed in the period, dates as in search, a period with no printings, and midnight | PRD 00 D16; PRD 02 D2-58; TDR-018; design-system DS-43; T-015 |
 | The edit screen in detail: opened from search and the waiting list, a staff member's own number after the entry's 10 minutes, one save for everything, someone else's change shown at once, numbers added or emptied there, removed prefixes, unsaved changes, and permissions | PRD 01 D1-36, D1-38; PRD 02 D2-59 (and D2-4, D2-24, D2-37, D2-50); architecture.md §4; TDR-018; design-system DS-44; T-014 |
 
+## Requirement changes (2027-01-02)
+
+| Change | Where it is recorded |
+|---|---|
+| Searching by a name or a mobile finds entries of all days at once, without «عرض الأقدم»; only a chosen date narrows it | PRD 02 D2-21, D2-27; design-system DS-42; T-055 |
+| Coming back to search keeps the same search; Arabic digits find nothing; a day after today in the address is left out with a line | PRD 02 D2-45, D2-57, D2-59 |
+
 ## Documentation
 
 **Product (business rules only)** — `docs/prd/`

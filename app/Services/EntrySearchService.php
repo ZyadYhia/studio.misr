@@ -52,7 +52,8 @@ class EntrySearchService implements EntrySearchServiceContract
 
     /**
      * The first moment searched and the first one after it, in Cairo time;
-     * null is without a limit (PRD 02 D2-27, D2-46, D2-47, D2-57 g).
+     * null is without a limit. A name or a mobile searches all days, and only
+     * a chosen date narrows it (PRD 02 D2-21, D2-27, D2-46, D2-47, D2-57 g).
      *
      * @return array{CarbonImmutable|null, CarbonImmutable|null}
      */
@@ -67,7 +68,7 @@ class EntrySearchService implements EntrySearchServiceContract
             $filters->period === SearchPeriod::Last24Hours => [$today->subDay(), $tomorrow],
             $filters->period === SearchPeriod::Last7Days => [$today->subDays(7), $tomorrow],
             $filters->from !== null || $filters->to !== null => [$filters->from, ($filters->to ?? $today)->addDay()],
-            $filters->older => [null, null],
+            $filters->older, $filters->name !== null, $filters->mobile !== null => [null, null],
             default => [$today, $tomorrow],
         };
     }

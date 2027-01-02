@@ -482,6 +482,36 @@ describe('the results', () => {
         expect(screen.queryByTestId('show-older')).toBeNull();
     });
 
+    it.each([
+        ['a name', { name: 'خالد' }],
+        ['a mobile', { mobile: '0150' }],
+        [
+            'a name with a wrong range',
+            { name: 'خالد', error: 'range' as const },
+        ],
+    ])('searches all days for %s, until a date is chosen', (_, typed) => {
+        const update = show({ filters: typed });
+        expect(byId('results-title')).toHaveTextContent('كل النتائج');
+        expect(screen.queryByTestId('show-older')).toBeNull();
+
+        update({ filters: { ...typed, error: null, period: 'today' } });
+        expect(byId('results-title')).toHaveTextContent(
+            'النتائج في الفترة المختارة',
+        );
+        expect(screen.queryByTestId('show-older')).toBeNull();
+
+        update({ filters: {} });
+        expect(byId('results-title')).toHaveTextContent('نتائج النهاردة');
+        expect(byId('show-older')).toBeInTheDocument();
+    });
+
+    it('stays on today for a photo number or a print status', () => {
+        show({ filters: { photoNumber: '45', status: 'printed' } });
+
+        expect(byId('results-title')).toHaveTextContent('نتائج النهاردة');
+        expect(byId('show-older')).toBeInTheDocument();
+    });
+
     it('adds the next 50 once, however often the button is pressed', () => {
         const update = show({
             entries: [result(1)],

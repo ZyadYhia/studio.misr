@@ -303,3 +303,28 @@ test('dates, older results and the sort are kept together', async ({
     await expect(staff).toHaveURL(/\/search$/);
     await expect(title).toHaveText('نتائج النهاردة');
 });
+
+test('a name searches all days until it is cleared', async ({ browser }) => {
+    const staff = await open(browser, 'test-staff');
+    const name = testName();
+    await saveEntry(staff, name, testNumbers());
+    await staff.goto('/search');
+    const title = staff.locator('[data-test="results-title"]');
+    const older = staff.locator('[data-test="show-older"]');
+    await expect(title).toHaveText('نتائج النهاردة');
+
+    await field(staff, 'name').fill(name);
+    await expect(title).toHaveText('كل النتائج');
+    await expect(older).toHaveCount(0);
+    await expect(resultOf(staff, name)).toBeVisible();
+
+    await staff.locator('[data-test="period-yesterday"]').click();
+    await expect(title).toHaveText('النتائج في الفترة المختارة');
+    await expect(resultOf(staff, name)).toHaveCount(0);
+    await staff.locator('[data-test="period-yesterday"]').click();
+    await expect(title).toHaveText('كل النتائج');
+
+    await field(staff, 'name').fill('');
+    await expect(title).toHaveText('نتائج النهاردة');
+    await expect(older).toBeVisible();
+});

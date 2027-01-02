@@ -147,6 +147,9 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-052](T-052-whole-list-buttons-side-by-side-on-a-phone.md) | On a 390 px phone, «رجوع الكل لـ «لم تُطبع»» and «تمت طباعة الكل» sit side by side as designed, with 14 px text, instead of one under the other (DS-11, DS-38; WF-04 QA) | T-012 | Done |
 | [T-053](T-053-toasts-as-wide-as-their-text.md) | Every toast is as wide as its text, so the message that a customer was skipped is on one line as designed instead of three (DS-40; WF-04 QA) | T-011, T-012, T-025 | Done |
 | [T-054](T-054-toast-close-button-without-a-background-in-dark.md) | In dark, the close button of every toast has no black square behind it, as designed (DS-40; WF-04 QA) | T-011 | Done |
+| [T-055](T-055-name-or-mobile-searches-all-days.md) | In search, a name or a mobile finds entries of all days at once, under «كل النتائج» and without «عرض الأقدم»; only a chosen date narrows it (PRD 02 D2-21, D2-27; DS-42; WF-05 QA) | T-013 | Done |
+| [T-056](T-056-calendar-icon-of-a-search-result.md) | The calendar icon beside the date of a search result is the empty one of the design, not the one with dots (DS-12; WF-05 QA) | T-013 | To do |
+| [T-057](T-057-search-result-header-on-one-line.md) | At 1280 px, the header of a search result with several photo numbers and a locked edit stays on one line as designed, instead of two (DS-42; WF-05 QA) | T-013, T-014, T-025 | To do |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 
