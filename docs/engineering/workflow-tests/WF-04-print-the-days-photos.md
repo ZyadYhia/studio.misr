@@ -32,6 +32,8 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-036](../tasks/T-036-print-status-per-photo-in-the-database.md) | The status of each photo in the database | Done |
 | [T-037](../tasks/T-037-one-live-event-for-several-history-rows.md) | One live history event for several rows | Done |
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The place and shade of the photo dialog and the confirmations | Done |
+| [T-052](../tasks/T-052-whole-list-buttons-side-by-side-on-a-phone.md) | The two whole-list buttons side by side on a phone (DC-20) | To do |
+| [T-053](../tasks/T-053-toasts-as-wide-as-their-text.md) | The message with the number skipped on one line (DC-08) | To do |
 
 ## Steps
 
