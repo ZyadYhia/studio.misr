@@ -55,7 +55,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | AC-2 | Staff correct only a photo number they added, within 10 minutes of adding it | PRD 02 D2-4; PRD 03 D3-5 | TC-04, TC-05, TC-06, TC-17 |
 | AC-3 | Owner and super admin edit everything at any time | PRD 02 D2-35 | TC-07, TC-12 |
 | AC-4 | Saving goes through the same rules, banner and confirmation as a new entry | PRD 01 D1-36, D1-38 | TC-01, TC-08, TC-23 |
-| AC-5 | When two people edit the same entry, the second save is refused and nothing is lost silently | PRD 02 D2-37, D2-59 | TC-09, TC-16, TC-19 |
+| AC-5 | When two people edit the same entry, the second save is refused and nothing is lost silently | PRD 02 D2-37, D2-59 | TC-09, TC-16, TC-19, TC-25 |
 | AC-6 | The number of photos never goes below the numbers added; raising it sends a complete entry back to waiting | PRD 02 D2-44 | TC-10, TC-11, TC-13 |
 | AC-7 | Every edit is in the history; no entry or photo number can be removed | PRD 02 D2-36, D2-43; PRD 03 D3-7 | TC-14, TC-15 |
 | AC-8 | The owner changes the print status of each photo on its own | PRD 02 D2-35, D2-53 | TC-11, TC-12 |
@@ -91,6 +91,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-22 | A removed prefix | Owner; a QA entry with 2 numbers, the first with a prefix removed since | 1. Open both prefix lists<br>2. Correct the first number and keep its prefix<br>3. Save | Only the first list has the removed prefix; the save works | PRD 02 D2-24, D2-59 | Browser |
 | TC-23 | The save fails | Staff, edit screen, server unreachable | 1. Change the name<br>2. «حفظ», «تأكيد» | «البيانات متحفظتش، حاول تاني»; what was typed stays | PRD 01 D1-38 | Browser |
 | TC-24 | Missing permissions | A QA role that edits data at any time, without "See customer mobile" and "Mark printed" | 1. Open the edit screen<br>2. Change the name, save<br>3. Owner opens the entry | No mobile field and no print status; the saved mobile is unchanged | PRD 02 D2-59 | Browser |
+| TC-25 | Back to the edit screen after a change | Staff on the edit screen of an entry; the owner | 1. Staff open another page from the menu<br>2. The owner saves a change to the entry<br>3. Staff press the browser's Back button<br>4. The same once more with Forward | «البيانات اتغيّرت» and the owner's version show, without a refresh | PRD 02 D2-59 e; TDR-018; T-051 | Two browsers |
 
 ## Design states
 
