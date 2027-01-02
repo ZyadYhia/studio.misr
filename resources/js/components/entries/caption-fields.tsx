@@ -44,77 +44,70 @@ export function CaptionFields({
 }: Props) {
     const { t } = useTranslation();
 
-    return (
-        <div
-            className={cn(
-                'grid',
-                tablet
-                    ? 'grid-cols-1 gap-5'
-                    : 'grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4',
-            )}
-        >
-            {FIELDS.filter(({ field }) => withMobile || field !== 'mobile').map(
-                ({ field, label, placeholder }) => {
-                    const id = `${prefix}-${field}`;
-                    const error = errors[field];
+    const [name, ...others] = FIELDS.filter(
+        ({ field }) => withMobile || field !== 'mobile',
+    );
+    const show = ({ field, label, placeholder }: (typeof FIELDS)[number]) => {
+        const id = `${prefix}-${field}`;
+        const error = errors[field];
 
-                    return (
-                        <div
-                            key={field}
-                            className={cn(
-                                'flex min-w-0 flex-col gap-2',
-                                field === 'name' && !tablet && 'col-span-full',
-                            )}
+        return (
+            <div key={field} className="flex min-w-0 flex-col gap-2">
+                <label htmlFor={id} className="entry-label">
+                    {t(`entries.fields.${label}`)}
+                    {field === 'name' && (
+                        <span
+                            className="ms-1 text-destructive"
+                            aria-hidden="true"
                         >
-                            <label htmlFor={id} className="entry-label">
-                                {t(`entries.fields.${label}`)}
-                                {field === 'name' && (
-                                    <span
-                                        className="ms-1 text-destructive"
-                                        aria-hidden="true"
-                                    >
-                                        *
-                                    </span>
-                                )}
-                                {field === 'mobile' && (
-                                    <span className="ms-1 font-normal text-muted-foreground">
-                                        {t('entries.fields.optional')}
-                                    </span>
-                                )}
-                            </label>
-                            <Input
-                                id={id}
-                                dir={field === 'mobile' ? 'ltr' : 'rtl'}
-                                inputMode={field === 'mobile' ? 'tel' : 'text'}
-                                autoComplete="off"
-                                value={caption[field]}
-                                disabled={disabled}
-                                placeholder={t(`entries.fields.${placeholder}`)}
-                                aria-invalid={error !== undefined || undefined}
-                                aria-required={field === 'name' || undefined}
-                                aria-describedby={
-                                    error === undefined
-                                        ? undefined
-                                        : `${id}-error`
-                                }
-                                className={cn(
-                                    field === 'mobile' && 'tabular-nums',
-                                )}
-                                onChange={(event) =>
-                                    onChange(field, event.target.value)
-                                }
-                                data-test={`field-${field}`}
-                            />
-                            {error !== undefined && (
-                                <FieldError
-                                    id={`${id}-error`}
-                                    message={error}
-                                />
-                            )}
-                        </div>
-                    );
-                },
-            )}
+                            *
+                        </span>
+                    )}
+                    {field === 'mobile' && (
+                        <span className="ms-1 font-normal text-muted-foreground">
+                            {t('entries.fields.optional')}
+                        </span>
+                    )}
+                </label>
+                <Input
+                    id={id}
+                    dir={field === 'mobile' ? 'ltr' : 'rtl'}
+                    inputMode={field === 'mobile' ? 'tel' : 'text'}
+                    autoComplete="off"
+                    value={caption[field]}
+                    disabled={disabled}
+                    placeholder={t(`entries.fields.${placeholder}`)}
+                    aria-invalid={error !== undefined || undefined}
+                    aria-required={field === 'name' || undefined}
+                    aria-describedby={
+                        error === undefined ? undefined : `${id}-error`
+                    }
+                    className={cn(field === 'mobile' && 'tabular-nums')}
+                    onChange={(event) => onChange(field, event.target.value)}
+                    data-test={`field-${field}`}
+                />
+                {error !== undefined && (
+                    <FieldError id={`${id}-error`} message={error} />
+                )}
+            </div>
+        );
+    };
+
+    return (
+        <div className={cn('grid grid-cols-1', tablet ? 'gap-5' : 'gap-4')}>
+            {show(name)}
+            {/* Apart from the name: a field across every column would keep an
+                empty one where the mobile isn't shown (DS-44). */}
+            <div
+                className={cn(
+                    'grid',
+                    tablet
+                        ? 'grid-cols-1 gap-5'
+                        : 'grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4',
+                )}
+            >
+                {others.map(show)}
+            </div>
         </div>
     );
 }

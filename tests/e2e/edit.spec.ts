@@ -11,8 +11,9 @@ import { expect, test } from '@playwright/test';
 /** A logged-in page of its own browser session. */
 async function open(
     browser: Browser,
-    username: 'test' | 'test-staff',
+    username: string,
     live = true,
+    secret = username === 'test' ? 'password' : '1234',
 ): Promise<Page> {
     const context = await browser.newContext();
     const page = await context.newPage();
@@ -33,9 +34,7 @@ async function open(
     await page.waitForLoadState('networkidle');
     await page.locator('[data-test="toggle-username-mode"]').click();
     await page.locator('#username').fill(username);
-    await page
-        .locator('#password')
-        .fill(username === 'test' ? 'password' : '1234');
+    await page.locator('#password').fill(secret);
     await page.locator('[data-test="login-button"]').click();
     await expect(page).not.toHaveURL(/\/login$/);
 
@@ -235,6 +234,89 @@ test('in the review dialog a value of digits starts where the name starts (T-060
     expect(
         Math.abs((await start('extra_2')) - (await start('name'))),
     ).toBeLessThanOrEqual(1);
+});
+
+test('without "See customer mobile" the other fields fill the row (T-061)', async ({
+    browser,
+}) => {
+    const stamp = Date.now();
+    const roleName = `e2e-role-edit-${stamp}`;
+    const username = `e2e-edit-${stamp}`;
+    const [admin, staff] = await Promise.all([
+        open(browser, 'test-admin', true, 'password'),
+        open(browser, 'test-staff'),
+    ]);
+    const name = testName();
+    await saveEntry(staff, name, []);
+    await edit(staff, name);
+
+    /** The fields' widths at 1280 px, and whether the last ones are level. */
+    const widths = async (page: Page, names: string[]) => {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        const boxes = await Promise.all(
+            names.map((of) => field(page, of).boundingBox()),
+        );
+        expect(new Set(boxes.slice(1).map((box) => box!.y)).size).toBe(1);
+
+        return boxes.map((box) => box!.width);
+    };
+    const gap = 16;
+
+    // With the mobile, the three fields share the row.
+    const three = await widths(staff, ['name', 'extra_1', 'extra_2', 'mobile']);
+    expect(three[1] + three[2] + three[3] + 2 * gap).toBeCloseTo(three[0], 0);
+
+    await admin.goto('/roles');
+    await admin.locator('[data-test="create-role"]').click();
+    await admin.locator('#role-name').fill(roleName);
+    await admin
+        .locator('[data-test="role-name-form"] button[type="submit"]')
+        .click();
+    await expect(
+        admin
+            .locator('[data-test="role-permissions"]')
+            .getByRole('heading', { name: roleName }),
+    ).toBeVisible();
+    await admin.locator('[id="permission-entries.edit_any"]').click();
+    const savedRole = admin.waitForResponse(
+        (response) =>
+            response.request().method() === 'PUT' &&
+            response.url().endsWith('/permissions'),
+    );
+    await admin.locator('[data-test="save-permissions"]').click();
+    await savedRole;
+
+    await admin.goto('/accounts');
+    await admin.locator('[data-test="create-account"]').click();
+    await admin.locator('#account-name').fill('محرر تجربة');
+    await admin.locator('#account-username').fill(username);
+    await admin.locator('[data-test="account-role"]').click();
+    await admin.getByRole('option', { name: roleName }).click();
+    await admin.locator('#account-secret').fill('4321');
+    await admin
+        .locator('[data-test="create-account-form"] button[type="submit"]')
+        .click();
+    await expect(
+        admin.locator(`[data-test="account-${username}"]`),
+    ).toBeVisible();
+
+    const page = await open(browser, username, true, '4321');
+    await page.goto(new URL(staff.url()).pathname);
+    await expect(field(page, 'name')).toHaveValue(name);
+    await expect(field(page, 'mobile')).toHaveCount(0);
+
+    const two = await widths(page, ['name', 'extra_1', 'extra_2']);
+    expect(two[1] + two[2] + gap).toBeCloseTo(two[0], 0);
+
+    // On a phone each field has its own row.
+    await page.setViewportSize({ width: 390, height: 844 });
+    const phone = await Promise.all(
+        ['name', 'extra_1', 'extra_2'].map((of) =>
+            field(page, of).boundingBox(),
+        ),
+    );
+    expect(new Set(phone.map((box) => box!.width)).size).toBe(1);
+    expect(new Set(phone.map((box) => box!.y)).size).toBe(3);
 });
 
 test('leaving with unsaved changes asks first', async ({ browser }) => {
