@@ -41,6 +41,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-059](../tasks/T-059-breadcrumb-arrow-points-to-the-next-part.md) | The arrow in the header (DC-01 – DC-14) | Done |
 | [T-060](../tasks/T-060-review-dialog-values-start-together.md) | Where the values start in the review dialog (DC-02) | Done |
 | [T-061](../tasks/T-061-fields-fill-the-row-without-the-mobile.md) | The fields' widths without the mobile (TC-24) | Done |
+| [T-062](../tasks/T-062-print-control-for-a-number-just-typed.md) | The print control of a number just typed (TC-29, TC-30) | Done |
 
 ## Steps
 
@@ -63,7 +64,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | AC-5 | When two people edit the same entry, the second save is refused and nothing is lost silently | PRD 02 D2-37, D2-59 | TC-09, TC-16, TC-19, TC-25 |
 | AC-6 | The number of photos never goes below the numbers added; raising it sends a complete entry back to waiting | PRD 02 D2-44 | TC-10, TC-11, TC-13 |
 | AC-7 | Every edit is in the history; no entry or photo number can be removed | PRD 02 D2-36, D2-43; PRD 03 D3-7 | TC-14, TC-15 |
-| AC-8 | The owner changes the print status of each photo on its own | PRD 02 D2-35, D2-53 | TC-11, TC-12, TC-29 |
+| AC-8 | The owner changes the print status of each photo on its own | PRD 02 D2-35, D2-53 | TC-11, TC-12, TC-29, TC-30 |
 | AC-9 | «تعديل» is offered only where something can be changed, and leaving with unsaved changes asks first | PRD 02 D2-59 | TC-02, TC-17, TC-18, TC-20, TC-26, TC-28 |
 | AC-10 | Photo numbers on the edit screen: a missing one can be added, a saved one can't be emptied, a removed prefix stays only for its own number, and the duplicate warning shows only under a changed one | PRD 02 D2-43, D2-50, D2-59 | TC-21, TC-22, TC-27 |
 | AC-11 | Each part of the screen follows its own permission | PRD 02 D2-59 | TC-24 |
@@ -100,7 +101,8 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-26 | Leaving another way with unsaved changes | Staff, edit screen | 1. Change the name<br>2. Open another page from the menu<br>3. The same with the link above the title, the browser's Back button and a refresh | No question; the changes are dropped and nothing is saved | PRD 02 D2-59 h | Browser |
 | TC-27 | A prefix deleted while it is chosen | Owner on the edit screen; a QA prefix, in a second browser | 1. Choose the QA prefix for a number, don't save<br>2. Delete it in the settings<br>3. «حفظ»<br>4. Choose another prefix and save | The field goes back to no prefix and the typed number stays; «اختار البادئة» and no save; then it is saved | PRD 02 D2-59 g, D2-54 h | Two browsers |
 | TC-28 | Back to the same waiting list | Staff; entries waiting | 1. Choose «الأقدم أولاً» and search for a name<br>2. «تعديل»<br>3. «رجوع» | The list has the same sort and the same search | PRD 02 D2-59 a, D2-45 | Browser |
-| TC-29 | The last number and the print status together | Owner; a QA entry with 1 of 2 numbers | 1. Look at the badge beside the title and the print control<br>2. Type the second number<br>3. Set both photos to «تمت الطباعة»<br>4. Save | The badge says «لم تُطبع» and the control is closed; it opens once the number is typed; one save stores the number and «تمت الطباعة» | PRD 02 D2-42, D2-59 n | Browser |
+| TC-29 | The last number and the print status together | Owner; a QA entry with 1 of 2 numbers | 1. Look at the badge beside the title and the print control<br>2. Type the second number<br>3. Set both photos to «تمت الطباعة»<br>4. Save | The badge says «لم تُطبع» and the control is closed; once the number is typed each of the two photos has its own control, open; one save stores the number and both photos printed | PRD 02 D2-42, D2-59 n | Browser |
+| TC-30 | The only number and the print status together | Owner; a QA entry with 0 of 1 numbers | 1. Look for the print control<br>2. Type the number<br>3. «تمت الطباعة»<br>4. Empty the number, then type it again<br>5. «تمت الطباعة», save | No control before the number is typed, and one after it; emptying the number drops the control and its choice; one save stores the number and «تمت الطباعة» | PRD 02 D2-42; design-system.md DS-44 | Browser |
 
 ## Design states
 

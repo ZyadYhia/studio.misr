@@ -15,7 +15,7 @@ import { CountAndPrint } from './count-and-print';
 import { LeaveDialog } from './leave-dialog';
 import type { Abilities, EditedEntry, Outcome, Prefix } from './types';
 import type { NumberSlot } from './use-number-slots';
-import { useNumberSlots } from './use-number-slots';
+import { savedKey, useNumberSlots } from './use-number-slots';
 
 type Props = Abilities & {
     entry: EditedEntry;
@@ -59,10 +59,11 @@ export function EditForm({
     const savedCount = entry.print.photosExpected;
     const savedPrinted = entry.photoNumbers
         .filter(({ status }) => status === 'printed')
-        .map(({ id }) => id);
+        .map(({ id }) => savedKey(id));
 
     const [caption, setCaption] = useState(saved);
     const [count, setCount] = useState(savedCount);
+    /** The fields of the photos marked printed. */
     const [printed, setPrinted] = useState(savedPrinted);
     const [tried, setTried] = useState(false);
     const [serverErrors, setServerErrors] = useState<Record<string, string>>(
@@ -86,13 +87,32 @@ export function EditForm({
     const dataChanged =
         count !== savedCount ||
         FIELDS.some((field) => caption[field] !== saved[field]);
-    const printChanged =
-        printed.length !== savedPrinted.length ||
-        printed.some((id) => !savedPrinted.includes(id));
+    const printChanged = entry.photoNumbers.some(
+        ({ id }) =>
+            printed.includes(savedKey(id)) !==
+            savedPrinted.includes(savedKey(id)),
+    );
     const changed = dataChanged || printChanged || changedSlots.length > 0;
     // No photo is marked while a number is missing (D2-42); numbers added in
     // this save count.
     const complete = entry.photoNumbers.length + added.length >= count;
+
+    const photos = [
+        ...entry.print.photos.map(({ id, fullNumber }) => ({
+            key: savedKey(id),
+            fullNumber,
+        })),
+        ...added.map(({ key, prefix, number }) => ({
+            key,
+            fullNumber: prefix + number,
+        })),
+    ].map(({ key, fullNumber }) => ({
+        key,
+        fullNumber,
+        printed: printed.includes(key),
+        canMark:
+            complete || printed.includes(key) || savedPrinted.includes(key),
+    }));
 
     // Data left as it was is not sent, so it never stops a correction.
     const wrong = dataChanged ? captionErrors(caption, tried) : {};
@@ -154,12 +174,17 @@ export function EditForm({
                     })),
                 }),
                 ...(added.length > 0 && {
-                    added: added.map(({ prefix, number }) => ({
+                    added: added.map(({ key, prefix, number }) => ({
                         prefix,
                         number,
+                        ...(printed.includes(key) && { printed: true }),
                     })),
                 }),
-                ...(printChanged && { printed }),
+                ...(printChanged && {
+                    printed: entry.photoNumbers
+                        .filter(({ id }) => printed.includes(savedKey(id)))
+                        .map(({ id }) => id),
+                }),
             },
             {
                 preserveScroll: true,
@@ -235,6 +260,19 @@ export function EditForm({
                                     onChange={(key, part, value) => {
                                         setServerErrors({});
                                         changeNumber(key, part, value);
+
+                                        // No number, no photo to mark.
+                                        if (
+                                            slot.savedId === null &&
+                                            part === 'number' &&
+                                            value === ''
+                                        ) {
+                                            setPrinted((now) =>
+                                                now.filter(
+                                                    (other) => other !== key,
+                                                ),
+                                            );
+                                        }
                                     }}
                                 />
                             ))}
@@ -252,19 +290,13 @@ export function EditForm({
                     setServerErrors({});
                     setCount(value);
                 }}
-                photos={canChangePrintStatus ? entry.print.photos : null}
-                printed={printed}
-                canMark={(id) =>
-                    complete ||
-                    printed.includes(id) ||
-                    savedPrinted.includes(id)
-                }
+                photos={canChangePrintStatus ? photos : null}
                 printError={serverErrors.printed}
-                onPrintedChange={(id, isPrinted) => {
+                onPrintedChange={(key, isPrinted) => {
                     setServerErrors({});
                     setPrinted((now) => [
-                        ...now.filter((other) => other !== id),
-                        ...(isPrinted ? [id] : []),
+                        ...now.filter((other) => other !== key),
+                        ...(isPrinted ? [key] : []),
                     ]);
                 }}
             />

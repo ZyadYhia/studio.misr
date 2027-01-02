@@ -412,3 +412,28 @@ test('the owner raises the number of photos: the entry waits again', async ({
     await expect(owner.locator('[data-test="ready-count"]')).toBeVisible();
     await expect(ready).toHaveCount(0);
 });
+
+test('the owner saves the last number and both photos printed at once (T-062)', async ({
+    browser,
+}) => {
+    const owner = await open(browser, 'test');
+    const name = testName();
+    const [first, last] = testNumbers(2);
+    await saveEntry(owner, name, [first], 2);
+
+    await edit(owner, name);
+    const mark = owner.locator('[data-test="set-printed"]');
+    await expect(mark).toHaveCount(1);
+    await expect(mark).toBeDisabled();
+
+    await owner.locator('[data-test="photo-number-number"]').nth(1).fill(last);
+    await expect(mark).toHaveCount(2);
+    await mark.nth(0).click();
+    await mark.nth(1).click();
+    await save(owner);
+
+    await expect(saved(owner)).toBeVisible();
+    await expect(owner.locator('[data-test="print-status-badge"]')).toHaveText(
+        'تمت الطباعة',
+    );
+});

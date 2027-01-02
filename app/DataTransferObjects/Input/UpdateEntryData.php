@@ -13,8 +13,8 @@ class UpdateEntryData extends Data
     /**
      * @param  int  $version  The entry's version the edit started from (PRD 02 D2-37).
      * @param  list<CorrectedPhotoNumberData>  $corrected
-     * @param  list<NewPhotoNumberData>  $added
-     * @param  list<int>|null  $printed  IDs of the saved photo numbers that are printed; the others are not.
+     * @param  list<AddedPhotoNumberData>  $added
+     * @param  list<int>|null  $printed  IDs of the saved photo numbers that are printed; the other saved ones are not.
      */
     public function __construct(
         public int $entryId,
