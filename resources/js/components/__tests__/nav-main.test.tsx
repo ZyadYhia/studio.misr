@@ -8,9 +8,11 @@ import { showLanguage } from '@/lib/i18n';
 import type { Screen } from '@/lib/navigation';
 import { menuFor } from '@/lib/navigation';
 
+const page = vi.hoisted(() => ({ url: '', component: '' }));
+
 // Links render as plain anchors; visiting them is covered by Playwright.
 vi.mock('@inertiajs/react', () => ({
-    usePage: () => ({ url: '/entries/waiting', props: {} }),
+    usePage: () => ({ ...page, props: {} }),
     Link: ({
         href,
         children,
@@ -58,6 +60,8 @@ const labels = () =>
 describe('NavMain', () => {
     beforeEach(() => {
         showLanguage('en');
+        page.url = '/entries/waiting';
+        page.component = 'entries/waiting/index';
     });
 
     it('shows staff only the daily work screens', () => {
@@ -121,6 +125,23 @@ describe('NavMain', () => {
 
         expect(labels()).toEqual(['Printing report']);
         expect(screen.queryByText('Daily work')).toBeNull();
+    });
+
+    it('marks only «البحث» on the edit screen, which has no item (T-058)', () => {
+        page.url = '/entries/7/edit';
+        page.component = 'entries/edit/index';
+        const active = () =>
+            screen
+                .queryAllByRole('link')
+                .filter((link) => link.dataset.active === 'true')
+                .map((link) => link.textContent);
+
+        const { unmount } = renderMenu(staff);
+        expect(active()).toEqual(['Search']);
+        unmount();
+
+        renderMenu(staff.filter((allowed) => allowed !== 'search.index'));
+        expect(active()).toEqual([]);
     });
 
     it('marks the current screen and links each item to its URL', () => {

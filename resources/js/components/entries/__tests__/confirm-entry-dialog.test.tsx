@@ -65,6 +65,41 @@ describe('confirmation modal', () => {
         expect(dialog).not.toHaveTextContent('عدد الصور');
     });
 
+    it.each(['ar', 'en'] as const)(
+        'reads every value but the mobile from right to left, also without Arabic letters (T-060, %s)',
+        (language) => {
+            showLanguage(language);
+            render(
+                <ConfirmEntryDialog
+                    open
+                    captions={[
+                        {
+                            name: 'يوسف أحمد',
+                            extra_1: 'KG2',
+                            extra_2: '2026/2027',
+                            mobile: '01012344821',
+                        },
+                    ]}
+                    perPhoto={false}
+                    onBack={vi.fn()}
+                    onConfirm={vi.fn()}
+                />,
+            );
+
+            for (const name of ['name', 'extra_1', 'extra_2']) {
+                expect(screen.getByTestId(`confirm-${name}`)).toHaveAttribute(
+                    'dir',
+                    'rtl',
+                );
+            }
+
+            expect(screen.getByTestId('confirm-mobile')).toHaveAttribute(
+                'dir',
+                'ltr',
+            );
+        },
+    );
+
     it('shows one block per photo, numbered in order', () => {
         render(
             <ConfirmEntryDialog
