@@ -34,13 +34,13 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 | # | Workflow | Depends on |
 |---|---|---|
 | [WF-03](WF-03-add-photo-numbers-from-waiting-list.md) | Add photo numbers from the waiting list<br>إضافة أرقام الصور من «في انتظار رقم الصورة» | T-005, T-006, T-007, T-009, T-010, T-011, T-012, T-013, T-014, T-016, T-021, T-025, T-032, T-034, T-039, T-043, T-044, T-045, T-046, T-047, T-048, T-050, T-051 |
-| [WF-04](WF-04-print-the-days-photos.md) | Print the day's photos<br>طباعة صور اليوم من «جاهز للطباعة» | T-006, T-007, T-011, T-012, T-013, T-016, T-021, T-025, T-036, T-037, T-039, T-052, T-053 |
+| [WF-04](WF-04-print-the-days-photos.md) | Print the day's photos<br>طباعة صور اليوم من «جاهز للطباعة» | T-006, T-007, T-011, T-012, T-013, T-016, T-021, T-025, T-036, T-037, T-039, T-052, T-053, T-054 |
 
 ### Search and editing — البحث والتعديل
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-05](WF-05-find-and-copy-caption.md) | Find a customer by photo number and copy the caption<br>البحث برقم الصورة ونسخ البيانات | T-006, T-007, T-011, T-013, T-014, T-016, T-021, T-025, T-036, T-039 |
+| [WF-05](WF-05-find-and-copy-caption.md) | Find a customer by photo number and copy the caption<br>البحث برقم الصورة ونسخ البيانات | T-006, T-007, T-011, T-013, T-014, T-016, T-021, T-025, T-036, T-039, T-054 |
 | [WF-06](WF-06-fix-customer-data-or-photo-number.md) | Fix a customer's data or photo number<br>تعديل بيانات العميل وتصحيح رقم الصورة | T-006, T-007, T-010, T-011, T-012, T-013, T-014, T-016, T-025, T-036, T-039, T-043, T-044, T-045, T-046 |
 
 ### Report and activity history — التقرير وسجل النشاط

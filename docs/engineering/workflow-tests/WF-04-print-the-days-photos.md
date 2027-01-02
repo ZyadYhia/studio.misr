@@ -34,6 +34,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-039](../tasks/T-039-one-place-and-shade-for-every-dialog.md) | The place and shade of the photo dialog and the confirmations | Done |
 | [T-052](../tasks/T-052-whole-list-buttons-side-by-side-on-a-phone.md) | The two whole-list buttons side by side on a phone (DC-20) | Done |
 | [T-053](../tasks/T-053-toasts-as-wide-as-their-text.md) | The message with the number skipped on one line (DC-08) | Done |
+| [T-054](../tasks/T-054-toast-close-button-without-a-background-in-dark.md) | The close button of the messages in dark | Done |
 
 ## Steps
 

@@ -331,6 +331,49 @@ test('a message is as wide as its text, and wraps only when the screen is too na
     await expect(toast).toBeVisible();
 });
 
+for (const colorScheme of ['light', 'dark'] as const) {
+    test(`the close button of a message is a ghost button (${colorScheme}, T-054)`, async ({
+        browser,
+    }) => {
+        const staff = await open(browser, 'test-staff');
+        await staff.emulateMedia({ colorScheme });
+        const name = testName();
+        await saveReady(staff, name);
+        await staff.goto(`/entries/ready?day=${moveToOwnDay([name])}`);
+        await staff.locator('[data-test="mark-all"]').click();
+        await staff.locator('[data-test="whole-list-confirm"]').click();
+
+        const toast = staff.locator('[data-sonner-toast]');
+        await expect(toast).toBeVisible();
+        await expect(staff.locator('[data-sonner-toaster]')).toHaveAttribute(
+            'data-sonner-theme',
+            colorScheme,
+        );
+
+        // The theme's colours, as the browser writes them.
+        const theme = await toast.evaluate((element) => {
+            const probe = document.createElement('i');
+            probe.style.background = 'var(--accent)';
+            probe.style.color = 'var(--card-foreground)';
+            element.append(probe);
+            const { backgroundColor, color } = getComputedStyle(probe);
+            probe.remove();
+
+            return { accent: backgroundColor, text: color };
+        });
+
+        // The mouse over the text keeps the message on the screen.
+        await toast.locator('[data-title]').hover();
+        const close = toast.getByRole('button');
+        await expect(close).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+        await expect(close).toHaveCSS('color', theme.text);
+
+        await close.hover();
+        await expect(close).toHaveCSS('background-color', theme.accent);
+        await expect(close).toHaveCSS('color', theme.text);
+    });
+}
+
 test('the day and the sort are kept together, and a future day opens today', async ({
     browser,
 }) => {
