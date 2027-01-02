@@ -24,9 +24,18 @@ function Toaster({ ...props }: ToasterProps) {
             dir={direction}
             position={direction === 'rtl' ? 'bottom-left' : 'bottom-right'}
             offset={20}
-            // As wide as its text, up to 20 px from both edges; the library's
-            // own limit is 356 px (DS-40).
-            style={{ '--width': 'calc(100% - 40px)' } as CSSProperties}
+            style={
+                {
+                    // As wide as its text, up to 20 px from both edges; the
+                    // library's own limit is 356 px (DS-40).
+                    '--width': 'calc(100% - 40px)',
+                    // In dark the library colours the close button of unstyled
+                    // toasts too; these keep it a ghost button (DS-40).
+                    '--normal-bg': 'transparent',
+                    '--normal-bg-hover': 'var(--accent)',
+                    '--normal-text': 'var(--card-foreground)',
+                } as CSSProperties
+            }
             closeButton
             icons={{
                 success: (
