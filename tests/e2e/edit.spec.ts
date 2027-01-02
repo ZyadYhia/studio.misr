@@ -190,6 +190,27 @@ test('«البحث» is marked in the menu, opened from search or the waiting li
     await expect(marked).toHaveText(['البحث']);
 });
 
+test("the header's arrow points to the page's name in both languages (T-059)", async ({
+    browser,
+}) => {
+    const staff = await open(browser, 'test-staff');
+    const name = testName();
+    await saveEntry(staff, name, []);
+    await edit(staff, name);
+    const arrow = staff.locator('[data-slot="breadcrumb-separator"] svg');
+
+    // The icon points right, so it is turned round in Arabic only.
+    await expect(arrow).toHaveCSS('rotate', '180deg');
+
+    // The language changes on this page only: other tests use the same
+    // staff account, so nothing is saved.
+    await staff.route('**/preferences/locale', (route) => route.abort());
+    await staff.locator('[data-test="sidebar-menu-button"]').click();
+    await staff.locator('[data-test="language-en"]').click();
+    await expect(staff.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(arrow).toHaveCSS('rotate', 'none');
+});
+
 test('leaving with unsaved changes asks first', async ({ browser }) => {
     const staff = await open(browser, 'test-staff');
     const name = testName();
