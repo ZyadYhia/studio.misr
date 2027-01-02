@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-012 |
 | Related | T-012 (built the two buttons), T-041 (another control that didn't fit at 390 px), T-044 (left the PC buttons' 16 px text as it is) |
@@ -66,7 +66,7 @@ None.
 
 ## Acceptance criteria
 
-- [ ] At 390 px and 375 px in Arabic, with a printed row shown, the two buttons are on one line, as drawn — tested.
-- [ ] On the PC the two buttons keep their 16 px text — tested.
-- [ ] In English at 390 px no text is cut and the page doesn't scroll sideways.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] At 390 px and 375 px in Arabic, with a printed row shown, the two buttons are on one line, as drawn — tested.
+- [x] On the PC the two buttons keep their 16 px text — tested.
+- [x] In English at 390 px no text is cut and the page doesn't scroll sideways.
+- [x] Definition of Done (tasks/README.md) met.
