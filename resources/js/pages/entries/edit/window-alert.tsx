@@ -8,13 +8,26 @@ import type { EditedEntry } from './types';
 /**
  * Until when the user may change the entry, counting down; when the time runs
  * out on the open screen it says so and the fields stay open (PRD 02 D2-59 b,
- * c, j – l).
+ * c, j – l). How long is left comes from the latest data, also when the
+ * fields didn't start again with it: after the browser's Back button the
+ * screen starts from an old copy (T-051).
+ *
+ * @param entry  The entry the fields started from.
+ * @param latest The entry as the server last sent it.
  */
-export function WindowAlert({ entry }: { entry: EditedEntry }) {
+export function WindowAlert({
+    entry,
+    latest,
+}: {
+    entry: EditedEntry;
+    latest: EditedEntry;
+}) {
     const { t } = useTranslation();
-    const seconds =
-        (entry.secondsLeft ?? 0) -
-        useSecondsSince(entry, entry.secondsLeft !== null);
+    const since = useSecondsSince(latest, latest.secondsLeft !== null);
+    // Another time by now means the one the sentence names is over.
+    const sameTime =
+        latest.window === entry.window && latest.closesAt === entry.closesAt;
+    const seconds = sameTime ? (latest.secondsLeft ?? 0) - since : 0;
     const locked = !entry.canEditData;
     const Icon = locked ? Lock : Info;
 

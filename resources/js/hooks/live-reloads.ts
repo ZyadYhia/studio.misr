@@ -43,6 +43,14 @@ const answeredMeanwhile = new Set<LiveProps>();
 /** Inertia cancelled the reload: the page is being left. */
 let leaving = false;
 
+/** What every live hook on screen keeps live. */
+const onScreen = new Set<LiveProps>();
+
+/** Its hook is on screen: Back and Forward ask for its props again. */
+export function keepLive(props: LiveProps): void {
+    onScreen.add(props);
+}
+
 /** Asks for the props; all those asked for on the same event go together. */
 export function askForReload(props: LiveProps): void {
     waiting.add(props);
@@ -51,6 +59,7 @@ export function askForReload(props: LiveProps): void {
 
 /** Its hook left the screen: its props aren't asked for any more. */
 export function forgetReload(props: LiveProps): void {
+    onScreen.delete(props);
     waiting.delete(props);
     answeredMeanwhile.delete(props);
     underWay?.asked.delete(props);
@@ -76,7 +85,7 @@ function reload(): void {
 
     // Async, so it never cancels a request the user has running (TDR-018).
     router.reload({
-        only: [...new Set([...current.asked].flatMap(({ only }) => only))],
+        only: namesOf(current.asked),
         async: true,
         headers: { [LIVE_UPDATE_HEADER]: '1' },
         onCancelToken: ({ cancel }) => {
@@ -88,6 +97,31 @@ function reload(): void {
             }
         },
         onFinish: (visit) => finished(current, visit),
+    });
+}
+
+/** The names of all the props, each once. */
+function namesOf(all: Set<LiveProps>): string[] {
+    return [...new Set([...all].flatMap(({ only }) => only))];
+}
+
+/**
+ * Back and Forward show the copy saved in the browser history: asks the server
+ * once for everything the page keeps live (TDR-018, T-051). It is the user's
+ * own request: it has no live-update marker, and their next request cancels
+ * it. Not `router.reload`, which is always async.
+ */
+function refreshFromHistory(): void {
+    // Brought by this request too; still asked for when it fails.
+    const covered = [...waiting];
+
+    router.visit(window.location.href, {
+        only: namesOf(onScreen),
+        preserveState: true,
+        preserveScroll: true,
+        replace: true,
+        showProgress: false,
+        onSuccess: () => covered.forEach((props) => waiting.delete(props)),
     });
 }
 
@@ -147,10 +181,17 @@ router.on('finish', ({ detail: { visit } }) => {
 });
 
 // Back and forward show a page without a request. By now the hooks of the
-// page before it have left the screen.
-router.on('navigate', () => {
-    if (ownRequests.size === 0) {
-        leaving = false;
+// page before it have left the screen, and those of the page shown are on it.
+router.on('navigate', ({ detail: { type } }) => {
+    if (ownRequests.size > 0) {
+        return;
+    }
+
+    leaving = false;
+
+    if (type === 'history' && onScreen.size > 0) {
+        refreshFromHistory();
+    } else {
         reloadSoon();
     }
 });

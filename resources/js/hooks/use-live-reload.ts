@@ -1,7 +1,7 @@
 import { useEcho } from '@laravel/echo-react';
 import { useEffect, useMemo, useRef } from 'react';
 import type { LiveProps } from '@/hooks/live-reloads';
-import { askForReload, forgetReload } from '@/hooks/live-reloads';
+import { askForReload, forgetReload, keepLive } from '@/hooks/live-reloads';
 
 /**
  * Whether live updates are set up: Reverb's app key is in .env (filled in by
@@ -21,9 +21,10 @@ export function liveUpdatesConfigured(): boolean {
  * server stays the single source of the data and permissions are checked again
  * on every reload. The page runs one live reload at a time (live-reloads.ts).
  * The reload carries the live-update marker, so a screen left open doesn't
- * keep an idle session alive. Events carry only record IDs
- * (App\Events\LiveUpdate). Does nothing when live updates aren't set up
- * (liveUpdatesConfigured).
+ * keep an idle session alive. After the browser's Back or Forward button the
+ * props are asked for again, as the user's own request (T-051). Events carry
+ * only record IDs (App\Events\LiveUpdate). Does nothing when live updates
+ * aren't set up (liveUpdatesConfigured).
  *
  * @param channel One of the six data-area channels; the server authorises it
  *                by permission ("عميل" joins none).
@@ -65,7 +66,11 @@ function useLiveReloadOnEcho(
     );
 
     useEffect(() => () => window.clearTimeout(timer.current), []);
-    useEffect(() => () => forgetReload(props), [props]);
+    useEffect(() => {
+        keepLive(props);
+
+        return () => forgetReload(props);
+    }, [props]);
 
     useEcho<{ ids: number[] }>(
         channel,

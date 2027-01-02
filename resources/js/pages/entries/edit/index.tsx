@@ -99,7 +99,7 @@ export default function EditEntry({
                     entry={shown.entry}
                     canViewHistory={canViewHistory}
                 />
-                <WindowAlert entry={shown.entry} />
+                <WindowAlert entry={shown.entry} latest={entry} />
 
                 {notice === 'changed' && (
                     <Alert

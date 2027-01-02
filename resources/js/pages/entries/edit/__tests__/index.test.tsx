@@ -6,8 +6,11 @@ import {
     describe,
     expect,
     it,
+    onTestFinished,
     vi,
 } from 'vite-plus/test';
+import type { LiveProps } from '@/hooks/live-reloads';
+import { forgetReload, keepLive } from '@/hooks/live-reloads';
 import { showLanguage } from '@/lib/i18n';
 import EditEntry from '@/pages/entries/edit/index';
 import type { EditedEntry, Props } from '@/pages/entries/edit/types';
@@ -48,6 +51,14 @@ vi.mock('@inertiajs/react', () => ({
         props: { navigation: { screens: screens.allowed } },
     }),
 }));
+
+/** What live-reloads.ts listens with for a page being shown (T-051). */
+const onNavigate = (
+    inertia.on.mock.calls as [
+        string,
+        (event: { detail: { type: string } }) => void,
+    ][]
+).find(([type]) => type === 'navigate')?.[1];
 
 type Photo = { number?: string; printed?: boolean; canCorrect?: boolean };
 
@@ -243,6 +254,39 @@ describe('what it shows', () => {
         act(() => void vi.advanceTimersByTime(60_000));
         expect(text()).toBe('تقدر تعدّل البيانات دي لحد 12:20 (الوقت خلص).');
         expect(field('name')).toBeEnabled();
+    });
+
+    it('takes the time left from the latest data, also without a newer version', () => {
+        const text = () => screen.getByTestId('edit-window').textContent;
+        const update = show();
+        type(field('name'), 'سارة');
+        expect(text()).toContain('(فاضل 6 دقايق)');
+
+        update({ entry: entry([{}], { secondsLeft: 65 }) });
+        expect(text()).toContain('(فاضل دقيقتين)');
+
+        // Over while the user was on another page (D2-59 c, T-051).
+        update({ entry: entry([{ canCorrect: false }], locked) });
+        expect(text()).toBe('تقدر تعدّل البيانات دي لحد 12:20 (الوقت خلص).');
+        expect(field('name')).toBeEnabled();
+        expect(field('name')).toHaveValue('سارة');
+        expect(screen.queryByTestId('entry-changed')).toBeNull();
+    });
+
+    it("does not show a number's time as the data's", () => {
+        const update = show();
+        update({
+            entry: entry([{}], {
+                ...locked,
+                window: 'own_numbers',
+                closesAt: '12:27',
+                secondsLeft: 420,
+            }),
+        });
+
+        expect(screen.getByTestId('edit-window')).toHaveTextContent(
+            'لحد 12:20 (الوقت خلص).',
+        );
     });
 
     it('locks everything after the time', () => {
@@ -487,6 +531,39 @@ describe('another change or the time in between', () => {
         expect(field('name')).toHaveValue('منى');
         expect(screen.queryByTestId('confirm-dialog')).toBeNull();
         expect(save()).toBeDisabled();
+    });
+
+    it('shows a newer version that the refresh after back or forward brings', () => {
+        // The page's own hooks, kept live as the real one does.
+        const live: LiveProps[] = [];
+        useLiveReload.mockImplementation(
+            (_channel: string, _events: string[], only: string[]) => {
+                live.push({ only });
+            },
+        );
+        onTestFinished(() => {
+            live.forEach(forgetReload);
+            useLiveReload.mockReset();
+        });
+        const update = show();
+        live.forEach(keepLive);
+        onNavigate?.({ detail: { type: 'history' } });
+
+        // It asks for the entry, and the screen stays as it is meanwhile.
+        expect(inertia.visit).toHaveBeenCalledExactlyOnceWith(
+            window.location.href,
+            expect.objectContaining({
+                only: expect.arrayContaining(['entry']) as string[],
+                preserveState: true,
+            }),
+        );
+        expect(screen.queryByTestId('entry-changed')).toBeNull();
+
+        update({ entry: entry([{}], { name: 'منى' }, { version: 2 }) });
+        expect(screen.getByTestId('entry-changed')).toHaveTextContent(
+            'البيانات اتغيّرت',
+        );
+        expect(field('name')).toHaveValue('منى');
     });
 
     it('keeps what is typed when the same version comes again', () => {
