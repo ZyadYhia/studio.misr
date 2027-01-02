@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { askForReload, forgetReload } from '@/hooks/live-reloads';
+import { askForReload, forgetReload, keepLive } from '@/hooks/live-reloads';
 
 /** How often the day is checked; also works after the PC was asleep. */
 const CHECK_MS = 60_000;
@@ -38,6 +38,7 @@ export function useNewDayReload(only: string[]): void {
                 day.current = asked;
             },
         };
+        keepLive(props);
 
         const timer = window.setInterval(() => {
             const now = today();

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-007, T-050 |
 | Related | T-011, T-012, T-013, T-014, T-016 (the screens where old data was seen), T-008, T-009, T-010, T-015, T-017 (the other live screens), T-026 (the failed-backup notice uses the same hook) |
@@ -59,7 +59,7 @@ None.
    b. It is a normal (sync) Inertia visit, so the user's next normal request cancels it instead of running next to it. `router.reload` always sends an async request, so this one uses `router.visit` on the current address with `only`, `preserveState`, `preserveScroll` and `replace: true`. With `replace`, it adds no step to the browser history, and Forward still works after Back.
    c. T-050's rules for own requests apply unchanged: a live reload under way when it finishes is dropped and asked for again, and so is one that finished while it was under way.
 3. **What the user sees:** the old copy shows at once and is corrected when the answer arrives. The request shows no progress bar (`showProgress: false`) and no loading state, and it keeps the page's state and scroll position.
-4. **Edit screen:** nothing to build. When the answer brings a newer `version` of the entry, the screen shows «البيانات اتغيّرت» and the latest data as it does now (`edit/index.tsx`, PRD 02 D2-59 e).
+4. **Edit screen:** ~~nothing to build.~~ **Changed (2027-01-02):** the time line takes the time left from the latest answer (see "Decided while building"). When the answer brings a newer `version` of the entry, the screen shows «البيانات اتغيّرت» and the latest data as it does now (`edit/index.tsx`, PRD 02 D2-59 e).
 5. **If the request fails**, nothing new is built for it: the old copy stays, and the next live update or refresh corrects it, as before this task.
 6. **Tests** (TDR-014):
    - Vitest for the shared module: Back or Forward sends one request with the props of every hook on screen, each prop once, without `X-Live-Update` and not async; a page with no live hook sends none; a normal visit and the first page load send none; the request replaces the history step instead of adding one; a live reload under way when its answer arrives is dropped and asked for again.
@@ -73,6 +73,8 @@ None.
 - **The old copy shows at once and is corrected when the answer arrives**, without a loading state — decided with the user on 2027-01-01; recorded in TDR-018.
 - **The edit screen shows «البيانات اتغيّرت» when the entry changed meanwhile**, also when the user changed it themselves from another screen — decided with the user on 2027-01-01; recorded in PRD 02 D2-59 e.
 - **Only WF-03 lists this task**; the other screens are covered by the tests of the shared module — decided with the user on 2027-01-01, as for T-050.
+- **Decided while building (2027-01-02, with the user, from the review):** the edit screen's time left comes from the latest answer, also when the entry has no newer version. Before, a user who came back after the 10 minutes still saw «فاضل 6 دقايق». When the time is over it says «الوقت خلص» and the fields stay open (PRD 02 D2-59 c, j).
+- **Decided while building (2027-01-02, with the user, from the review):** the refresh isn't sent while a request of the user's is already under way, so it never cancels one; recorded in TDR-018.
 
 ## Open questions (answer before starting)
 
@@ -80,10 +82,11 @@ None.
 
 ## Acceptance criteria
 
-- [ ] After Back, the waiting list shows a customer saved meanwhile and no longer shows one who got all their numbers, without another live update — tested (Playwright).
-- [ ] The same after Forward — tested (Playwright).
-- [ ] Back or Forward sends one request with the props of every live hook on screen, and none on a page without one — tested (Vitest).
-- [ ] The request doesn't carry `X-Live-Update`, and the user's next request cancels it — tested (Vitest).
-- [ ] A live reload under way when its answer arrives is dropped and asked for again — tested (Vitest).
-- [ ] On the edit screen, an entry changed meanwhile shows «البيانات اتغيّرت» and the latest data — tested (Vitest).
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] After Back, the waiting list shows a customer saved meanwhile and no longer shows one who got all their numbers, without another live update — tested (Playwright).
+- [x] The same after Forward — tested (Playwright).
+- [x] Back or Forward sends one request with the props of every live hook on screen, and none on a page without one — tested (Vitest).
+- [x] The request doesn't carry `X-Live-Update`, and the user's next request cancels it — tested (Vitest).
+- [x] A live reload under way when its answer arrives is dropped and asked for again — tested (Vitest).
+- [x] On the edit screen, an entry changed meanwhile shows «البيانات اتغيّرت» and the latest data — tested (Vitest).
+- [x] On the edit screen, the time left is the one in the latest answer, also without a newer version — tested (Vitest).
+- [x] Definition of Done (tasks/README.md) met.

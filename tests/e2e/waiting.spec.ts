@@ -275,6 +275,68 @@ test('the menu opens the list with what was saved after the mouse passed over it
     await expect(rowOf(staff, name)).toBeVisible();
 });
 
+/**
+ * While staff are on another page, one customer is saved and another gets
+ * their last number. Back in the list through the browser's own button, staff
+ * see both without another live update (T-051).
+ */
+for (const button of ['Back', 'Forward'] as const) {
+    test(`the browser's ${button} button shows the list as it is now (T-051)`, async ({
+        browser,
+    }) => {
+        const [staff, other] = await Promise.all([
+            open(browser, 'test-staff'),
+            open(browser, 'test-staff'),
+        ]);
+        const [numbered, arrived] = [testName(), testName()];
+        await saveCustomer(other, numbered);
+
+        if (button === 'Forward') {
+            await staff.goto('/entries/ready');
+            await staff.locator('[data-test="nav-entries.waiting"]').click();
+        } else {
+            await staff.goto('/entries/waiting');
+        }
+
+        await expect(rowOf(staff, numbered)).toBeVisible();
+
+        if (button === 'Forward') {
+            await staff.goBack();
+        } else {
+            await staff.locator('[data-test="nav-entries.ready"]').click();
+        }
+
+        await expect(staff).toHaveURL(/\/entries\/ready$/);
+
+        await other.goto('/entries/waiting');
+        await rowOf(other, numbered)
+            .locator('[data-test="waiting-add"]')
+            .click();
+        await field(other).fill(testNumber());
+        await other.locator('[data-test="add-save"]').click();
+        await expect(rowOf(other, numbered)).toHaveCount(0);
+        await saveCustomer(other, arrived);
+
+        const refreshed = staff.waitForRequest(
+            (request) =>
+                new URL(request.url()).pathname === '/entries/waiting' &&
+                request.headers()['x-inertia'] === 'true' &&
+                // Not a live update: another test may save at the same time.
+                !request.headers()['x-live-update'],
+        );
+        await (button === 'Forward' ? staff.goForward() : staff.goBack());
+
+        await refreshed;
+        await expect(staff).toHaveURL(/\/entries\/waiting$/);
+        await expect(rowOf(staff, arrived)).toBeVisible();
+        await expect(rowOf(staff, numbered)).toHaveCount(0);
+
+        // No step was added to the browser history.
+        await (button === 'Forward' ? staff.goBack() : staff.goForward());
+        await expect(staff).toHaveURL(/\/entries\/ready$/);
+    });
+}
+
 test('two people adding at once: the second sees the latest numbers', async ({
     browser,
 }) => {

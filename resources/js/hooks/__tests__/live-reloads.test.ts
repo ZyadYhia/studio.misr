@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as LiveReloads from '../live-reloads';
 
 /*
- * The order of live reloads (TDR-018, T-050), on a stand-in for Inertia's
- * router that answers when the test says so.
+ * The order of live reloads (TDR-018, T-050) and the fresh data after Back or
+ * Forward (T-051), on a stand-in for Inertia's router that answers when the
+ * test says so.
  */
 
 type Visit = {
@@ -24,13 +25,18 @@ type ReloadOptions = {
 
 const inertia = vi.hoisted(() => ({
     reload: vi.fn(),
+    visit: vi.fn(),
     on: vi.fn(),
     useEcho: vi.fn(),
 }));
 
 vi.hoisted(() => vi.stubEnv('VITE_REVERB_APP_KEY', 'test-key'));
 vi.mock('@inertiajs/react', () => ({
-    router: { reload: inertia.reload, on: inertia.on },
+    router: {
+        reload: inertia.reload,
+        visit: inertia.visit,
+        on: inertia.on,
+    },
 }));
 vi.mock('@laravel/echo-react', () => ({ useEcho: inertia.useEcho }));
 
@@ -90,6 +96,7 @@ beforeEach(async () => {
     reloads = [];
     inertia.useEcho.mockReset();
     inertia.reload.mockReset();
+    inertia.visit.mockReset();
     inertia.reload.mockImplementation((options: ReloadOptions) => {
         reloads.push(new FakeReload(options));
     });
@@ -287,23 +294,126 @@ describe('leaving the page', () => {
 
         expect(reloads).toHaveLength(1);
     });
+});
 
-    it('with back or forward, waits until the other page is shown', async () => {
-        live.askForReload(entries);
-        live.askForReload(notice);
+describe('back and forward', () => {
+    const notice = { only: ['backupNotice'] };
+    const show = (type: string) => listeners.navigate({ detail: { type } });
+
+    it("ask once for everything on screen, as the user's own request", async () => {
+        live.keepLive(entries);
+        live.keepLive({ only: ['total', 'photoNumbersToday'] });
+        show('history');
         await settle();
-        reloads[0].cancel();
+
+        // No marker and no `async`: the user's next request cancels it.
+        expect(inertia.visit).toHaveBeenCalledExactlyOnceWith(
+            window.location.href,
+            {
+                only: ['entries', 'total', 'photoNumbersToday'],
+                preserveState: true,
+                preserveScroll: true,
+                replace: true,
+                showProgress: false,
+                onSuccess: expect.any(Function) as () => void,
+            },
+        );
+        expect(reloads).toHaveLength(0);
+    });
+
+    it.each(['initial', 'visit'])(
+        'are the only ones: a page opened another way asks for nothing (%s)',
+        async (type) => {
+            live.keepLive(entries);
+            show(type);
+            await settle();
+
+            expect(inertia.visit).not.toHaveBeenCalled();
+            expect(reloads).toHaveLength(0);
+        },
+    );
+
+    it('ask for nothing when nothing on screen is live', async () => {
+        live.keepLive(entries);
+        live.forgetReload(entries);
+        show('history');
+        await settle();
+
+        expect(inertia.visit).not.toHaveBeenCalled();
+    });
+
+    it('never cancel a request the user already has under way', () => {
+        live.keepLive(entries);
+        ownStarts();
+        show('history');
+
+        expect(inertia.visit).not.toHaveBeenCalled();
+    });
+
+    it('drop a live reload under way when they are answered, and ask for it again', async () => {
+        live.keepLive(entries);
+        show('history');
+        ownStarts();
+        live.askForReload(entries);
         await settle();
         expect(reloads).toHaveLength(1);
 
-        live.forgetReload(entries);
-        listeners.navigate({ detail: {} });
+        ownEnds();
+        expect(reloads[0].cancel).toHaveBeenCalledOnce();
         await settle();
-        expect(asked().slice(1)).toEqual([['backupNotice']]);
+        expect(asked()).toEqual([
+            ['entries', 'total'],
+            ['entries', 'total'],
+        ]);
     });
+
+    it.each([
+        ['are not followed by another reload', 'worked', []],
+        ['leave it to another reload', 'failed', [['backupNotice']]],
+    ])(
+        'bring what was waiting, and %s when they %s',
+        async (_then, how, askedAfter) => {
+            live.keepLive(notice);
+            live.askForReload(notice);
+            await settle();
+            // Inertia cancels the old page's reload, then shows the copy.
+            reloads[0].cancel();
+            await settle();
+            show('history');
+            ownStarts();
+            await settle();
+            expect(reloads).toHaveLength(1);
+
+            if (how === 'worked') {
+                inertia.visit.mock.lastCall?.[1].onSuccess();
+            }
+
+            ownEnds();
+            await settle();
+            expect(asked().slice(1)).toEqual(askedAfter);
+        },
+    );
 });
 
 describe('the hooks', () => {
+    it('are asked for after back or forward while they are on screen', async () => {
+        const { useLiveReload } = await import('../use-live-reload');
+        const { useNewDayReload } = await import('../use-new-day-reload');
+        const { unmount } = renderHook(() => {
+            useLiveReload('entries', ['.entry.created'], ['entries']);
+            useNewDayReload(['photoNumbersToday']);
+        });
+        listeners.navigate({ detail: { type: 'history' } });
+        expect(inertia.visit).toHaveBeenCalledExactlyOnceWith(
+            window.location.href,
+            expect.objectContaining({ only: ['entries', 'photoNumbersToday'] }),
+        );
+
+        unmount();
+        listeners.navigate({ detail: { type: 'history' } });
+        expect(inertia.visit).toHaveBeenCalledOnce();
+    });
+
     it('the two of the edit screen reload together on one event', async () => {
         const { useLiveReload } = await import('../use-live-reload');
         renderHook(() => {
