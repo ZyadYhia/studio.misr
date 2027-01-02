@@ -12,7 +12,8 @@ interface EntrySearchServiceContract
 {
     /**
      * The entries that match every filter, 50 for each page asked for: today's
-     * only, unless a date is chosen or older results are shown.
+     * only, unless a date is chosen, a name or a mobile is typed, or older
+     * results are shown.
      */
     public function search(SearchFilterData $filters): SearchResultsData;
 }

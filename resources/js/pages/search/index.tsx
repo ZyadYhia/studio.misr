@@ -47,7 +47,7 @@ function address({ older, sort, page, ...query }: SearchQuery): string {
 /**
  * «البحث»: finds an entry by its photo number, name, mobile or date, and
  * copies its texts one by one (PRD 02 D2-5 – D2-8, D2-17 – D2-31, D2-57;
- * design: Search artboard, DS-42, T-013). Live.
+ * design: Search artboard, DS-42, T-013, T-055). Live.
  */
 export default function SearchPage({
     results,
@@ -156,7 +156,10 @@ export default function SearchPage({
     const secondsSince = useSecondsSince(results, runsOut(results.entries));
     const dated = hasDate(filters);
     const { entries, total } = results;
-    const shown = dated ? 'period' : filters.older ? 'all' : 'today';
+    // A name or a mobile searches all days, as «عرض الأقدم» does (D2-21, D2-27).
+    const allDays =
+        filters.older || filters.name !== null || filters.mobile !== null;
+    const shown = dated ? 'period' : allDays ? 'all' : 'today';
 
     return (
         <>
@@ -215,7 +218,7 @@ export default function SearchPage({
                     <NoResults />
                 )}
 
-                {!dated && !filters.older && (
+                {!dated && !allDays && (
                     <Button
                         type="button"
                         variant="outline"

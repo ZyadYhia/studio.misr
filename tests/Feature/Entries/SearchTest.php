@@ -122,11 +122,13 @@ describe('opening the search', function () {
         RoleModel::findOrCreate('Designer')->syncPermissions([Permission::SearchAndCopy->value]);
         searchEntry('سلمى', '2026-12-17 10:00', ['IMG_1'], attributes: ['mobile' => '01012344821']);
         searchEntry('يوسف', '2026-12-17 11:00', ['IMG_2'], attributes: ['mobile' => '01155667710']);
+        searchEntry('كريم', '2026-12-16 11:00', ['IMG_3'], attributes: ['mobile' => '01012344821']);
 
         actingAs(searchUser('Designer'))
             ->get(route('search.index', ['mobile' => '4821']))
             ->assertInertia(fn (Assert $page) => $page
-                // The mobile is neither searched nor sent (D2-57 j).
+                // The mobile is neither searched nor sent (D2-57 j), and
+                // doesn't widen the search to all days.
                 ->where('results.total', 2)
                 ->where('results.entries.0.mobile', null)
                 ->where('filters.mobile', null)
@@ -307,6 +309,38 @@ describe('the days', function () {
         'a quick pick before dates' => [['period' => 'yesterday', 'from' => '2026-12-09'], ['امبارح بالليل']],
     ]);
 
+    it('searches all days for a name or a mobile', function (array $query) {
+        searchEntry('نور حسن', '2026-12-17 11:00', ['IMG_71'], printed: 1, attributes: ['mobile' => '01012344899']);
+        searchEntry('نور حسن', '2026-12-07 11:00', ['IMG_72'], printed: 1, attributes: ['mobile' => '01012344899']);
+        searchEntry('نور حسن', '2025-12-07 11:00', attributes: ['mobile' => '01012344899']);
+        $dates = fn (array $more = []): mixed => data_get(
+            actingAs(searchUser())->get(route('search.index', [...$query, ...$more]))->assertOk()->inertiaProps(),
+            'results.entries.*.date',
+        );
+
+        expect($dates())->toBe(['2026-12-17', '2026-12-07', '2025-12-07'])
+            ->and($dates(['sort' => 'oldest']))->toBe(['2025-12-07', '2026-12-07', '2026-12-17'])
+            ->and($dates(['photo_number' => '7']))->toBe(['2026-12-17', '2026-12-07'])
+            ->and($dates(['status' => 'printed']))->toBe(['2026-12-17', '2026-12-07'])
+            ->and($dates(['status' => 'waiting']))->toBe(['2025-12-07'])
+            // Only a date narrows it.
+            ->and($dates(['period' => 'today']))->toBe(['2026-12-17'])
+            ->and($dates(['from' => '2026-12-07', 'to' => '2026-12-07']))->toBe(['2026-12-07'])
+            ->and($dates(['to' => '2026-12-07']))->toBe(['2026-12-07', '2025-12-07'])
+            // A backwards range is left out.
+            ->and($dates(['from' => '2026-12-17', 'to' => '2026-12-16']))->toHaveCount(3);
+    })->with([
+        'a name' => [['name' => 'نور']],
+        'a mobile' => [['mobile' => '4899']],
+        'both' => [['name' => 'نور', 'mobile' => '4899']],
+    ]);
+
+    it('stays on today for a photo number, a print status or an empty name', function (array $query) {
+        expect(found($query))->toBe(['بعد نص الليل']);
+    })->with([
+        [['photo_number' => 'IMG']], [['status' => 'not_printed']], [['name' => ' ', 'mobile' => '']],
+    ]);
+
     it('moves today and the quick picks at midnight in Cairo', function () {
         travelTo(CarbonImmutable::parse('2026-12-18 00:00', 'Africa/Cairo'));
 
@@ -388,6 +422,7 @@ describe('50 at a time', function () {
     })->with([
         'with a date' => [['period' => 'yesterday']],
         'without a date' => [['older' => 1]],
+        'by name' => [['name' => 'عميل']],
     ]);
 });
 
