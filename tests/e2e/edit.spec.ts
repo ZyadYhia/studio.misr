@@ -172,6 +172,24 @@ test('staff correct a new entry from the waiting list and go back to it', async 
     await expect(waitingRow(staff, `${name} جديد`)).toBeVisible();
 });
 
+test('«البحث» is marked in the menu, opened from search or the waiting list (T-058)', async ({
+    browser,
+}) => {
+    const staff = await open(browser, 'test-staff');
+    const name = testName();
+    const marked = staff.locator('a[data-test^="nav-"][data-active="true"]');
+    await saveEntry(staff, name, []);
+
+    await edit(staff, name);
+    await expect(marked).toHaveText(['البحث']);
+
+    await staff.goto('/entries/waiting');
+    await expect(marked).toHaveText(['في انتظار رقم الصورة']);
+    await waitingRow(staff, name).locator('[data-test="edit-entry"]').click();
+    await expect(field(staff, 'name')).toHaveValue(name);
+    await expect(marked).toHaveText(['البحث']);
+});
+
 test('leaving with unsaved changes asks first', async ({ browser }) => {
     const staff = await open(browser, 'test-staff');
     const name = testName();

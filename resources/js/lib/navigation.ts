@@ -27,6 +27,8 @@ export type MenuItem = {
     label: string;
     href: NonNullable<InertiaLinkProps['href']>;
     icon: LucideIcon;
+    /** Pages with no item of their own that mark this one (DS-29). */
+    pages?: readonly string[];
 };
 
 export type MenuGroup = {
@@ -66,6 +68,7 @@ export const menu: readonly MenuGroup[] = [
                 label: 'search',
                 href: search(),
                 icon: Search,
+                pages: ['entries/edit/index'],
             },
         ],
     },

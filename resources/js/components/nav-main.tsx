@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import { useTranslation } from 'react-i18next';
 import {
     SidebarGroup,
@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 /** The sidebar's groups and items, translated (design-system.md DS-25). */
 export function NavMain({ groups }: { groups: MenuGroup[] }) {
     const { t } = useTranslation();
+    const { component } = usePage();
     const { isCurrentUrl } = useCurrentUrl();
 
     return groups.map((group) => (
@@ -28,7 +29,9 @@ export function NavMain({ groups }: { groups: MenuGroup[] }) {
             <SidebarMenu className="gap-0.5">
                 {group.items.map((item) => {
                     const label = t(`navigation.screens.${item.label}`);
-                    const active = isCurrentUrl(item.href);
+                    const active =
+                        isCurrentUrl(item.href) ||
+                        item.pages?.includes(component) === true;
 
                     return (
                         <SidebarMenuItem
