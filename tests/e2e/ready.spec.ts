@@ -259,6 +259,78 @@ test('on a phone the two whole-list buttons are side by side', async ({
     }
 });
 
+test('a message is as wide as its text, and wraps only when the screen is too narrow (T-053)', async ({
+    browser,
+}) => {
+    const [staff, other] = await Promise.all([
+        open(browser, 'test-staff'),
+        open(browser, 'test-staff'),
+    ]);
+    const names = [testName(), testName()];
+
+    for (const name of names) {
+        await saveReady(staff, name);
+    }
+
+    const day = moveToOwnDay(names);
+    // No live updates reach this screen, so it doesn't see the other's change.
+    await staff.routeWebSocket(/\/app\//, () => {});
+    await staff.goto(`/entries/ready?day=${day}`);
+    await other.goto(`/entries/ready?day=${day}`);
+    await control(rowOf(other, names[0])).click();
+    await expect(badge(rowOf(other, names[0]))).toHaveText('تمت الطباعة');
+
+    const toast = staff.locator('[data-sonner-toast]');
+    const text = toast.locator('[data-title]');
+    const lines = () =>
+        text.evaluate((element) => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+
+            return new Set(
+                [...range.getClientRects()].map(({ top }) => Math.round(top)),
+            ).size;
+        });
+
+    await staff.locator('[data-test="mark-all"]').click();
+    await staff.locator('[data-test="whole-list-confirm"]').click();
+    await expect(toast).toHaveText(
+        'تم تعليم عميل واحد «تمت الطباعة». عميل واحد اتغيّر من مستخدم تاني، فما اتغيّرش هنا.',
+    );
+    // The mouse over it keeps it on the screen.
+    await toast.hover();
+    expect(await lines()).toBe(1);
+    expect((await toast.boundingBox())?.x).toBe(20);
+
+    // Narrower than the text: it wraps, 20 px from both edges.
+    await staff.setViewportSize({ width: 601, height: 720 });
+    await expect.poll(lines).toBe(2);
+    const wrapped = (await toast.boundingBox())!;
+    expect(wrapped.x).toBe(20);
+    expect(wrapped.width).toBe(561);
+
+    await staff.setViewportSize({ width: 1280, height: 720 });
+    await toast.getByRole('button').click();
+    await expect(toast).toHaveCount(0);
+
+    // A short one keeps its size, and what is on its line can still be pressed.
+    await staff.locator('[data-test="set-all-back"]').click();
+    await staff.locator('[data-test="whole-list-confirm"]').click();
+    await expect(toast).toHaveText('تم رجوع عميل واحد لـ «لم تُطبع»');
+    await toast.hover();
+    const short = (await toast.boundingBox())!;
+    expect(short.x).toBe(20);
+    expect(short.width).toBeLessThan(300);
+
+    const account = staff.locator('[data-test="sidebar-menu-button"]');
+    const button = (await account.boundingBox())!;
+    expect(button.y).toBeLessThan(short.y + short.height);
+    expect(button.y + button.height).toBeGreaterThan(short.y);
+    await account.click();
+    await expect(staff.locator('[data-test="logout-button"]')).toBeVisible();
+    await expect(toast).toBeVisible();
+});
+
 test('the day and the sort are kept together, and a future day opens today', async ({
     browser,
 }) => {

@@ -1,4 +1,5 @@
 import { CircleCheck, TriangleAlert, X } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFlashToast } from '@/hooks/use-flash-toast';
 import { useLanguage } from '@/hooks/use-language';
@@ -23,6 +24,9 @@ function Toaster({ ...props }: ToasterProps) {
             dir={direction}
             position={direction === 'rtl' ? 'bottom-left' : 'bottom-right'}
             offset={20}
+            // As wide as its text, up to 20 px from both edges; the library's
+            // own limit is 356 px (DS-40).
+            style={{ '--width': 'calc(100% - 40px)' } as CSSProperties}
             closeButton
             icons={{
                 success: (
