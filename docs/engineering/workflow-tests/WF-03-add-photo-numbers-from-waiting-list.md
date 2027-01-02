@@ -33,6 +33,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-047](../tasks/T-047-hide-mobile-on-the-waiting-list.md) | No mobile on the list for a role without "See customer mobile" | Done |
 | [T-048](../tasks/T-048-history-row-with-the-same-photo-number-twice.md) | The history row of an entry with the same number twice | Done |
 | [T-050](../tasks/T-050-a-late-live-answer-never-replaces-newer-data.md) | The list stays right when a live update's answer arrives late | Done |
+| [T-051](../tasks/T-051-fresh-data-after-back-or-forward.md) | The list is up to date after the browser's Back or Forward button | To do |
 
 ## Steps
 
@@ -48,11 +49,11 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 
 | # | Criterion | Source | Proved by |
 |---|---|---|---|
-| AC-1 | A new entry appears on open waiting lists without a reload, and stays there | TDR-018; PRD 02 D2-13 | TC-01, TC-11, TC-17 |
+| AC-1 | A new entry appears on open waiting lists without a reload, and stays there | TDR-018; PRD 02 D2-13 | TC-01, TC-11, TC-17, TC-19 |
 | AC-2 | The list holds every entry missing a photo number, from all days, newest first | PRD 02 D2-12, D2-13 | TC-04, TC-07 |
 | AC-3 | Staff can tell customers apart by name, time and last 4 mobile digits, and find them by name or mobile | PRD 02 D2-2, D2-12, D2-57 | TC-01, TC-05, TC-06, TC-14 |
 | AC-4 | The number is saved exactly as typed with the chosen prefix | PRD 02 D2-16, D2-22, D2-23 | TC-02, TC-09, TC-13 |
-| AC-5 | An entry leaves the list only when all its numbers are added, and is then in the ready list of that day | PRD 02 D2-15, D2-41 | TC-02, TC-03, TC-04, TC-10, TC-11, TC-18 |
+| AC-5 | An entry leaves the list only when all its numbers are added, and is then in the ready list of that day | PRD 02 D2-15, D2-41 | TC-02, TC-03, TC-04, TC-10, TC-11, TC-18, TC-19 |
 | AC-6 | A number used today warns and never blocks | PRD 02 D2-3 | TC-08 |
 | AC-7 | "عميل" can't open the list | PRD 03 D3-8 | TC-12 |
 | AC-8 | Without "See customer mobile" the list shows no mobile and doesn't search by it | PRD 02 D2-54 g | TC-15 |
@@ -79,6 +80,7 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | TC-16 | Same number twice in one entry | Staff, a QA entry with 2 photos; the development server running; owner | 1. Save the same number in both fields<br>2. Owner opens «سجل النشاط» | The save works; the row shows the number twice; no error in the console | PRD 02 D2-3, D2-50; T-048 | Browser |
 | TC-17 | Two customers close together, the first update's answer late | Staff A's list open, with the answer to its first live reload held back for 4 seconds; a second person | 1. The second person saves an entry<br>2. While A's answer is held, they save another | Both entries are on A's list after the held answer arrives, and both stay | TDR-018; PRD 02 D2-13 | Two browsers |
 | TC-18 | A number saved while an older update's answer is late | Staff A, the add dialog open on a QA entry missing one number; a second person | 1. The second person saves an entry; A's answer is held back for 4 seconds<br>2. While it is held, A saves the last number | The entry leaves A's list and doesn't come back; the new entry shows | TDR-018; PRD 02 D2-15 | Two browsers |
+| TC-19 | Back to the list after changes | Staff A's list open with a QA entry missing one number; a second person | 1. A opens another page from the menu<br>2. The second person saves a new entry and adds the last number of the first one<br>3. A presses the browser's Back button<br>4. The same once more, coming to the list with Forward | The new entry shows and the one with its number is gone, without a refresh or another live update | TDR-018; PRD 02 D2-13, D2-15; T-051 | Two browsers |
 
 ## Design states
 

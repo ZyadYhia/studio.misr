@@ -33,7 +33,7 @@ Each file has the workflow's steps, the tasks it depends on, its acceptance crit
 
 | # | Workflow | Depends on |
 |---|---|---|
-| [WF-03](WF-03-add-photo-numbers-from-waiting-list.md) | Add photo numbers from the waiting list<br>إضافة أرقام الصور من «في انتظار رقم الصورة» | T-006, T-007, T-009, T-010, T-011, T-012, T-016, T-021, T-039, T-047, T-048, T-050 |
+| [WF-03](WF-03-add-photo-numbers-from-waiting-list.md) | Add photo numbers from the waiting list<br>إضافة أرقام الصور من «في انتظار رقم الصورة» | T-006, T-007, T-009, T-010, T-011, T-012, T-016, T-021, T-039, T-047, T-048, T-050, T-051 |
 | [WF-04](WF-04-print-the-days-photos.md) | Print the day's photos<br>طباعة صور اليوم من «جاهز للطباعة» | T-006, T-007, T-011, T-012, T-013, T-016, T-021, T-025, T-036, T-037, T-039 |
 
 ### Search and editing — البحث والتعديل
