@@ -204,6 +204,14 @@ describe('a result', () => {
         expect(screen.queryByTestId('result-history')).toBeNull();
     });
 
+    it('has the empty calendar beside its day', () => {
+        show({ entries: [result(1)] });
+        const icon = byId('result-entered').querySelector('svg');
+
+        expect(icon).toHaveClass('lucide-calendar');
+        expect(icon).not.toHaveClass('lucide-calendar-days');
+    });
+
     it('writes its day, with the year only for an earlier one', () => {
         const day = { isToday: false, time: '13:40' };
         show({

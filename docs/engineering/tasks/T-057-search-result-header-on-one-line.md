@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-013, T-014, T-025 |
 | Related | T-014 (built «التعديل لصاحب الاستوديو»), T-025 (drew the state), T-052 (another row that missed its line by a few pixels) |
@@ -55,7 +55,7 @@ None.
 
 ## Acceptance criteria
 
-- [ ] At 1280 px in Arabic, the header of the result above is on one line, as drawn — tested.
-- [ ] «التعديل لصاحب الاستوديو» has no side padding of its own, as drawn.
-- [ ] At 390 px the header still wraps and the page doesn't scroll sideways — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] At 1280 px in Arabic, the header of the result above is on one line, as drawn — tested.
+- [x] «التعديل لصاحب الاستوديو» has no side padding of its own, as drawn.
+- [x] At 390 px the header still wraps and the page doesn't scroll sideways — tested.
+- [x] Definition of Done (tasks/README.md) met.

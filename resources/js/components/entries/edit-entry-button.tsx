@@ -41,7 +41,7 @@ export function EditEntryButton({
     if (!edit.anyTime && dataLeft <= 0 && numberLeft <= 0) {
         return sayLocked ? (
             <span
-                className="flex items-center gap-1 px-2 text-xs text-muted-foreground"
+                className="flex items-center gap-1 text-xs text-muted-foreground"
                 title={t('edit_entry.open.locked_why')}
                 data-test="edit-locked"
             >

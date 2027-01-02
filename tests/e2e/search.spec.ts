@@ -328,3 +328,59 @@ test('a name searches all days until it is cleared', async ({ browser }) => {
     await expect(title).toHaveText('نتائج النهاردة');
     await expect(older).toBeVisible();
 });
+
+test('the header of a full result is on one line at 1280 px and wraps on a phone', async ({
+    browser,
+}) => {
+    const staff = await open(browser, 'test-staff');
+    const name = testName();
+    // Four digits, as in the design: longer numbers don't fit on one line.
+    const first = 1000 + Math.floor(Math.random() * 8000);
+    await saveEntry(
+        staff,
+        name,
+        [0, 1, 2].map((index) => String(first + index)),
+    );
+    const address = `/search?name=${encodeURIComponent(name)}`;
+    const result = resultOf(staff, name);
+
+    // Two of its three photos printed, then a fourth photo to wait for.
+    await staff.goto(address);
+    await control(result).click();
+    await staff.getByRole('checkbox').nth(2).click();
+    await staff.locator('[data-test="printed-photos-save"]').click();
+    await expect(result).toContainText('طُبع 2 من 3');
+    await result.locator('[data-test="edit-entry"]').click();
+    await staff.locator('[data-test="photo-count-more"]').click();
+    await staff.locator('[data-test="save"]').click();
+    await staff.locator('[data-test="confirm-save"]').click();
+    await expect(staff.locator('[data-test="saved-message"]')).toBeVisible();
+
+    // Eleven minutes later on the screen. No live update from another test
+    // may start them again, nor a new day.
+    await staff.routeWebSocket(/\/app\//, () => {});
+    await staff.clock.install({ time: new Date('2027-01-02T12:00:00Z') });
+    await staff.setViewportSize({ width: 1280, height: 900 });
+    await staff.goto(address);
+    await expect(result).toContainText('طُبع 2 من 4');
+    await staff.clock.fastForward('11:00');
+    const locked = result.locator('[data-test="edit-locked"]');
+    await expect(locked).toHaveText('التعديل لصاحب الاستوديو');
+
+    const middle = async (part: Locator): Promise<number> => {
+        const box = (await part.boundingBox())!;
+
+        return box.y + box.height / 2;
+    };
+    const entered = result.locator('[data-test="result-entered"]');
+    const apart = async (part: Locator): Promise<number> =>
+        Math.abs((await middle(part)) - (await middle(entered)));
+    expect(await apart(control(result))).toBeLessThan(5);
+    expect(await apart(locked)).toBeLessThan(5);
+
+    await staff.setViewportSize({ width: 390, height: 844 });
+    expect(await apart(control(result))).toBeGreaterThan(20);
+    expect(
+        await staff.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(390);
+});
