@@ -1,5 +1,5 @@
 import { Link } from '@inertiajs/react';
-import { CalendarDays, Check, Copy, History } from 'lucide-react';
+import { Calendar, Check, Copy, History } from 'lucide-react';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EditEntryButton } from '@/components/entries/edit-entry-button';
@@ -67,7 +67,7 @@ export function ResultCard({
             aria-label={result.name}
             data-test="search-result"
         >
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-b px-4 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                     {print.photos.map((photo) => (
                         <PhotoNumberChip
@@ -95,7 +95,7 @@ export function ResultCard({
                         className="flex items-center gap-1 text-xs text-muted-foreground"
                         data-test="result-entered"
                     >
-                        <CalendarDays className="size-4" aria-hidden="true" />
+                        <Calendar className="size-4" aria-hidden="true" />
                         {dayText(t, language, result)}{' '}
                         <span className="tabular-nums" dir="ltr">
                             {result.time}

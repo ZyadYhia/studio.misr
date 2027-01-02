@@ -39,8 +39,8 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-053](../tasks/T-053-toasts-as-wide-as-their-text.md) | The width of the copy message | Done |
 | [T-054](../tasks/T-054-toast-close-button-without-a-background-in-dark.md) | The close button of the copy message in dark | Done |
 | [T-055](../tasks/T-055-name-or-mobile-searches-all-days.md) | A name or a mobile searches all days | Done |
-| [T-056](../tasks/T-056-calendar-icon-of-a-search-result.md) | The calendar icon of a result | To do |
-| [T-057](../tasks/T-057-search-result-header-on-one-line.md) | The header of a result on one line at 1280 px | To do |
+| [T-056](../tasks/T-056-calendar-icon-of-a-search-result.md) | The calendar icon of a result | Done |
+| [T-057](../tasks/T-057-search-result-header-on-one-line.md) | The header of a result on one line at 1280 px | Done |
 
 ## Steps
 

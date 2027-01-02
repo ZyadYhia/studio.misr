@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-013 |
 | Related | T-013 (built the result card), T-045, T-046 (other small looks made to match the designs) |
@@ -56,5 +56,5 @@ None.
 
 ## Acceptance criteria
 
-- [ ] The icon beside a result's date is the empty calendar of the design — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] The icon beside a result's date is the empty calendar of the design — tested.
+- [x] Definition of Done (tasks/README.md) met.
