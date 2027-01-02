@@ -150,6 +150,10 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-055](T-055-name-or-mobile-searches-all-days.md) | In search, a name or a mobile finds entries of all days at once, under «كل النتائج» and without «عرض الأقدم»; only a chosen date narrows it (PRD 02 D2-21, D2-27; DS-42; WF-05 QA) | T-013 | Done |
 | [T-056](T-056-calendar-icon-of-a-search-result.md) | The calendar icon beside the date of a search result is the empty one of the design, not the one with dots (DS-12; WF-05 QA) | T-013 | Done |
 | [T-057](T-057-search-result-header-on-one-line.md) | At 1280 px, the header of a search result with several photo numbers and a locked edit stays on one line as designed, instead of two (DS-42; WF-05 QA) | T-013, T-014, T-025 | Done |
+| [T-058](T-058-search-marked-in-the-menu-on-the-edit-screen.md) | On the edit screen «البحث» is marked in the sidebar, as designed, also when the screen was opened from the waiting list (DS-29; WF-06 QA) | T-014, T-021, T-032 | To do |
+| [T-059](T-059-breadcrumb-arrow-points-to-the-next-part.md) | In Arabic, the arrow between «البحث» and the page's name in the header points to the page's name, as designed, not back (DS-29; WF-06 QA) | T-014, T-032 | To do |
+| [T-060](T-060-review-dialog-values-start-together.md) | In the review dialog, an extra info of digits only, such as «2026/2027», starts beside its label like the other values, on the customer form and the edit screen (DS-23; WF-06 QA) | T-010, T-014 | To do |
+| [T-061](T-061-fields-fill-the-row-without-the-mobile.md) | On the edit screen without "See customer mobile", the two extra info fields fill the row instead of leaving the mobile's place empty (DS-44; WF-06 QA) | T-014 | To do |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 
