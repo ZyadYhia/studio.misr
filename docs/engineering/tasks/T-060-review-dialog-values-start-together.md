@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-010, T-014 |
 | Related | T-038, T-039 (other looks of the same dialog) |
@@ -53,6 +53,6 @@ None.
 
 ## Acceptance criteria
 
-- [ ] In the review dialog, the name and both extra info values start at the same edge, also «2026/2027» and «KG2», on the edit screen and the customer form — tested.
-- [ ] The mobile stays left to right — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] In the review dialog, the name and both extra info values start at the same edge, also «2026/2027» and «KG2», on the edit screen and the customer form — tested.
+- [x] The mobile stays left to right — tested.
+- [x] Definition of Done (tasks/README.md) met.

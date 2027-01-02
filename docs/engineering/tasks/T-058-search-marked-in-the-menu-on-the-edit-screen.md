@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-014, T-021, T-032 |
 | Related | T-014 (built the edit screen and its breadcrumb), T-032, T-033 (built the look of the active item), T-059 (the arrow in the same header) |
@@ -55,7 +55,7 @@ None.
 
 ## Acceptance criteria
 
-- [ ] On the edit screen «البحث» is the only marked item, with the active look of DS-29, in light, dark and English — tested.
-- [ ] The same when it was opened from the "waiting for photo number" list — tested.
-- [ ] A user without the search screen sees no marked item and no error — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] On the edit screen «البحث» is the only marked item, with the active look of DS-29, in light, dark and English — tested.
+- [x] The same when it was opened from the "waiting for photo number" list — tested.
+- [x] A user without the search screen sees no marked item and no error — tested.
+- [x] Definition of Done (tasks/README.md) met.

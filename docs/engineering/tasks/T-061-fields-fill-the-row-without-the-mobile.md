@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-014 |
 | Related | T-010 (the shared fields), T-047, T-049 (other screens without "See customer mobile") |
@@ -53,6 +53,6 @@ None.
 
 ## Acceptance criteria
 
-- [ ] Without "See customer mobile", the two extra info fields fill the row at 1280 px — tested.
-- [ ] With it, and on the customer form (staff PC and tablet), the fields keep their places and sizes — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] Without "See customer mobile", the two extra info fields fill the row at 1280 px — tested.
+- [x] With it, and on the customer form (staff PC and tablet), the fields keep their places and sizes — tested.
+- [x] Definition of Done (tasks/README.md) met.

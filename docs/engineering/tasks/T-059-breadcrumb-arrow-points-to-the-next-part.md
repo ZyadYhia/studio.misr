@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-014, T-032 |
 | Related | T-045 (the page name beside it), T-049 (an arrow already turned in Arabic), T-058 (the menu of the same screen) |
@@ -53,5 +53,5 @@ None.
 
 ## Acceptance criteria
 
-- [ ] In Arabic the arrow points left, to the page's name; in English it points right — tested.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] In Arabic the arrow points left, to the page's name; in English it points right — tested.
+- [x] Definition of Done (tasks/README.md) met.

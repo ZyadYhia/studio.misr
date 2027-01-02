@@ -37,10 +37,10 @@ The workflow can be tested only when **every** task here is **Done** in the [tas
 | [T-045](../tasks/T-045-shell-and-field-looks-match-the-designs.md) | The ring of a field with an error, the prefix list's arrow and the app shell | Done |
 | [T-046](../tasks/T-046-menu-icon-theme-name-and-empty-prefix-match-the-designs.md) | The icon of the menu button | Done |
 | [T-051](../tasks/T-051-fresh-data-after-back-or-forward.md) | Fresh data after the browser's Back or Forward (TC-25) | Done |
-| [T-058](../tasks/T-058-search-marked-in-the-menu-on-the-edit-screen.md) | «البحث» marked in the menu on the edit screen (DC-01 – DC-09, DC-11 – DC-14) | To do |
-| [T-059](../tasks/T-059-breadcrumb-arrow-points-to-the-next-part.md) | The arrow in the header (DC-01 – DC-14) | To do |
-| [T-060](../tasks/T-060-review-dialog-values-start-together.md) | Where the values start in the review dialog (DC-02) | To do |
-| [T-061](../tasks/T-061-fields-fill-the-row-without-the-mobile.md) | The fields' widths without the mobile (TC-24) | To do |
+| [T-058](../tasks/T-058-search-marked-in-the-menu-on-the-edit-screen.md) | «البحث» marked in the menu on the edit screen (DC-01 – DC-09, DC-11 – DC-14) | Done |
+| [T-059](../tasks/T-059-breadcrumb-arrow-points-to-the-next-part.md) | The arrow in the header (DC-01 – DC-14) | Done |
+| [T-060](../tasks/T-060-review-dialog-values-start-together.md) | Where the values start in the review dialog (DC-02) | Done |
+| [T-061](../tasks/T-061-fields-fill-the-row-without-the-mobile.md) | The fields' widths without the mobile (TC-24) | Done |
 
 ## Steps
 
