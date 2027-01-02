@@ -145,7 +145,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-050](T-050-a-late-live-answer-never-replaces-newer-data.md) | A live update whose answer arrives late no longer replaces newer data: a customer who just arrived stays on the waiting list, and one who just got their number doesn't come back; one live reload at a time on every live screen (TDR-018; WF-03 QA) | T-007, T-011 | Done |
 | [T-051](T-051-fresh-data-after-back-or-forward.md) | After the browser's Back or Forward button, every live screen asks the server for its data again, instead of showing the old copy from the browser history until the next live update (TDR-018; T-050 review) | T-007, T-050 | Done |
 | [T-052](T-052-whole-list-buttons-side-by-side-on-a-phone.md) | On a 390 px phone, «رجوع الكل لـ «لم تُطبع»» and «تمت طباعة الكل» sit side by side as designed, with 14 px text, instead of one under the other (DS-11, DS-38; WF-04 QA) | T-012 | Done |
-| [T-053](T-053-toasts-as-wide-as-their-text.md) | Every toast is as wide as its text, so the message that a customer was skipped is on one line as designed instead of three (DS-40; WF-04 QA) | T-011, T-012, T-025 | To do |
+| [T-053](T-053-toasts-as-wide-as-their-text.md) | Every toast is as wide as its text, so the message that a customer was skipped is on one line as designed instead of three (DS-40; WF-04 QA) | T-011, T-012, T-025 | Done |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

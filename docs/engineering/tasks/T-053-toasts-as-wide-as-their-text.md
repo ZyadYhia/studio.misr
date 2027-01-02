@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Status | To do |
+| Status | Done |
 | Type | Bug |
 | Depends on | T-011, T-012, T-025 |
 | Related | T-011 (built the toast), T-012 (the message with the number skipped), T-025 (warning and error toasts), T-013 (copy toasts) |
@@ -46,10 +46,10 @@ None.
 
 ### Steps
 
-1. In `resources/js/components/ui/sonner.tsx`, set the list's `--width` to the screen's width less 20 px on each side (`calc(100vw - 40px)`, the same 20 px as `offset`). It is the shared component, so no screen sets a width for itself. A toast keeps the width of its text, because the app's toasts are `unstyled`; only the limit moves.
+1. In `resources/js/components/ui/sonner.tsx`, set the list's `--width` to the screen's width less 20 px on each side (~~`calc(100vw - 40px)`~~ **changed while building (2027-01-02):** `calc(100% - 40px)`, as the canvas writes it; `100vw` also counts a visible scrollbar, which would leave less than 20 px beside it; the same 20 px as `offset`). It is the shared component, so no screen sets a width for itself. A toast keeps the width of its text, because the app's toasts are `unstyled`; only the limit moves.
 2. Check that the wider list doesn't get in the way: with a short toast showing, the controls beside it on the same line can still be pressed.
 3. **Tests** (TDR-014):
-   - Playwright, because Vitest does no layout, in `tests/e2e/ready.spec.ts`: at 1280 px the message with one customer skipped is on one line and ends 20 px from the screen's edge on its own side; a short message is no wider than its text; at 700 px the long message stays inside the screen with 20 px on each side;
+   - Playwright, because Vitest does no layout, in `tests/e2e/ready.spec.ts`: at 1280 px the message with one customer skipped is on one line and ends 20 px from the screen's edge on its own side; a short message is no wider than its text; at ~~700~~ 601 px (changed while building: at 700 px it still fits on one line) the long message wraps, with 20 px on each side;
    - the existing toast tests (`resources/js/components/__tests__/toaster.test.tsx`) keep passing.
 4. **Look at it in the browser** beside the frames that show a toast on the T-012, T-025, T-011 and T-013 boards, in Arabic (left) and English (right), light and dark, and at 390 px, which must not change.
 
@@ -63,9 +63,9 @@ None.
 
 ## Acceptance criteria
 
-- [ ] At 1280 px the message with one customer skipped is on one line, as drawn — tested.
-- [ ] A short toast keeps the width of its text and its place — tested.
-- [ ] A toast longer than the screen wraps and stays 20 px from both edges — tested.
-- [ ] Controls beside a toast can still be pressed while it shows — tested.
-- [ ] Toasts on a phone are unchanged.
-- [ ] Definition of Done (tasks/README.md) met.
+- [x] At 1280 px the message with one customer skipped is on one line, as drawn — tested.
+- [x] A short toast keeps the width of its text and its place — tested.
+- [x] A toast longer than the screen wraps and stays 20 px from both edges — tested.
+- [x] Controls beside a toast can still be pressed while it shows — tested.
+- [x] Toasts on a phone are unchanged.
+- [x] Definition of Done (tasks/README.md) met.
