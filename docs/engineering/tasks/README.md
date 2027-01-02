@@ -154,6 +154,7 @@ The [task tracker sheet](https://docs.google.com/spreadsheets/d/1ZoPX4cg5mcWf93r
 | [T-059](T-059-breadcrumb-arrow-points-to-the-next-part.md) | In Arabic, the arrow between «البحث» and the page's name in the header points to the page's name, as designed, not back (DS-29; WF-06 QA) | T-014, T-032 | Done |
 | [T-060](T-060-review-dialog-values-start-together.md) | In the review dialog, an extra info of digits only, such as «2026/2027», starts beside its label like the other values, on the customer form and the edit screen (DS-23; WF-06 QA) | T-010, T-014 | Done |
 | [T-061](T-061-fields-fill-the-row-without-the-mobile.md) | On the edit screen without "See customer mobile", the two extra info fields fill the row instead of leaving the mobile's place empty (DS-44; WF-06 QA) | T-014 | Done |
+| [T-062](T-062-print-control-for-a-number-just-typed.md) | On the edit screen, a photo number just typed has its own «لم تُطبع» / «تمت الطباعة» control before it is saved, so the last number and the print status of every photo are saved together (PRD 02 D2-42; DS-44; WF-06 QA) | T-014, T-025, T-036 | Done |
 
 Statuses: **To do** · **In progress** · **Done** · **Blocked** (waiting on something outside the code). A task with open questions can't start until they are answered and recorded in the specs.
 

@@ -8,6 +8,16 @@ import {
 } from '@/components/segmented-control';
 import { Separator } from '@/components/ui/separator';
 
+/** A photo with its print status as it is on the screen. */
+export type PrintedPhoto = {
+    /** The key of its photo number's field. */
+    key: string;
+    fullNumber: string;
+    printed: boolean;
+    /** Whether it may be marked printed now (D2-42). */
+    canMark: boolean;
+};
+
 type Props = {
     count: number;
     /** Photo numbers saved: the count never goes below them (D2-44). */
@@ -15,13 +25,13 @@ type Props = {
     countDisabled: boolean;
     countError?: string;
     onCountChange: (count: number) => void;
-    /** The saved photo numbers; null hides their print status (D2-59 i). */
-    photos: { id: number; fullNumber: string }[] | null;
-    printed: number[];
-    /** Whether this photo may be marked printed (D2-42). */
-    canMark: (id: number) => boolean;
+    /**
+     * The saved photo numbers, then those typed in this save (D2-42); null
+     * hides their print status (D2-59 i).
+     */
+    photos: PrintedPhoto[] | null;
     printError?: string;
-    onPrintedChange: (id: number, printed: boolean) => void;
+    onPrintedChange: (key: string, printed: boolean) => void;
 };
 
 /**
@@ -35,8 +45,6 @@ export function CountAndPrint({
     countError,
     onCountChange,
     photos,
-    printed,
-    canMark,
     printError,
     onPrintedChange,
 }: Props) {
@@ -77,9 +85,9 @@ export function CountAndPrint({
                                 {t('edit_entry.print_status')}
                             </span>
                         )}
-                        {photos.map(({ id, fullNumber }) => (
+                        {photos.map(({ key, fullNumber, printed, canMark }) => (
                             <div
-                                key={id}
+                                key={key}
                                 className="flex flex-wrap items-center justify-between gap-4"
                             >
                                 {many ? (
@@ -91,14 +99,12 @@ export function CountAndPrint({
                                 )}
                                 <SegmentedControl
                                     type="single"
-                                    value={
-                                        printed.includes(id)
-                                            ? 'printed'
-                                            : 'not_printed'
-                                    }
+                                    value={printed ? 'printed' : 'not_printed'}
                                     aria-label={t(
                                         'edit_entry.print_status_of',
-                                        { number: fullNumber },
+                                        {
+                                            number: fullNumber,
+                                        },
                                     )}
                                     aria-describedby={
                                         printError === undefined
@@ -108,7 +114,7 @@ export function CountAndPrint({
                                     onValueChange={(value) => {
                                         if (value !== '') {
                                             onPrintedChange(
-                                                id,
+                                                key,
                                                 value === 'printed',
                                             );
                                         }
@@ -123,7 +129,7 @@ export function CountAndPrint({
                                     </SegmentedItem>
                                     <SegmentedItem
                                         value="printed"
-                                        disabled={!canMark(id)}
+                                        disabled={!canMark}
                                         data-test="set-printed"
                                     >
                                         {t('print_status.printed')}

@@ -643,6 +643,70 @@ describe('the print status', function () {
         expect($photo->fresh()?->print_status)->toBe(PrintStatus::Printed);
     });
 
+    it('saves the last number and every photo printed together (T-062)', function () {
+        $owner = editor(Role::StudioOwner);
+        $entry = savedEntry(['photos_expected' => 2]);
+        $first = savedNumber($entry, $owner, '0001');
+
+        saveEdit($owner, $entry, [
+            'added' => [['prefix' => 'IMG_', 'number' => '0002', 'printed' => true]],
+            'printed' => [$first->id],
+        ])->assertSessionHasNoErrors();
+
+        $second = PhotoNumber::query()->where('full_number', 'IMG_0002')->sole();
+        expect($first->fresh()?->print_status)->toBe(PrintStatus::Printed)
+            ->and($second->print_status)->toBe(PrintStatus::Printed)
+            ->and(PrintEvent::query()->orderBy('photo_number_id')->pluck('photo_number_id')->all())->toBe([$first->id, $second->id])
+            ->and($entry->fresh()?->version)->toBe(2)
+            ->and(loggedChanges('entry.printed')[1])->toBe(['print_status' => 'printed', 'photo_numbers' => ['IMG_0001', 'IMG_0002']]);
+        Event::assertDispatchedTimes(EntryUpdated::class, 1);
+    });
+
+    it('marks only the added photos that say so, and leaves the saved ones as they were', function () {
+        $owner = editor(Role::StudioOwner);
+        $entry = savedEntry(['photos_expected' => 4]);
+        $printed = savedNumber($entry, $owner, '0001', printed: true);
+        $other = savedNumber($entry, $owner, '0002');
+
+        saveEdit($owner, $entry, ['added' => [
+            ['prefix' => 'IMG_', 'number' => '0003', 'printed' => false],
+            ['prefix' => 'IMG_', 'number' => '0004', 'printed' => true],
+        ]])->assertSessionHasNoErrors();
+
+        expect($printed->fresh()?->print_status)->toBe(PrintStatus::Printed)
+            ->and($other->fresh()?->print_status)->toBe(PrintStatus::NotPrinted)
+            ->and(PhotoNumber::query()->where('full_number', 'IMG_0003')->sole()->print_status)->toBe(PrintStatus::NotPrinted)
+            ->and(PrintEvent::query()->sole()->photo_number_id)->toBe(PhotoNumber::query()->where('full_number', 'IMG_0004')->sole()->id);
+    });
+
+    it('saves the only number of an entry printed', function () {
+        $entry = savedEntry();
+
+        saveEdit(editor(Role::StudioOwner), $entry, ['added' => [['prefix' => 'IMG_', 'number' => '0001', 'printed' => true]]])
+            ->assertSessionHasNoErrors();
+
+        expect(PhotoNumber::query()->sole()->print_status)->toBe(PrintStatus::Printed);
+    });
+
+    it('saves nothing when an added photo is marked while another number is missing', function () {
+        $entry = savedEntry(['photos_expected' => 2]);
+
+        saveEdit(editor(Role::StudioOwner), $entry, ['added' => [['prefix' => 'IMG_', 'number' => '0001', 'printed' => true]]])
+            ->assertSessionHasErrors(['printed' => __('print_status.missing')]);
+
+        nothingSaved($entry);
+        expect(PhotoNumber::query()->count())->toBe(0);
+    });
+
+    it('refuses the status of an added number without the permission', function () {
+        $entry = savedEntry();
+
+        saveEdit(editor(), $entry, ['added' => [['prefix' => 'IMG_', 'number' => '0001', 'printed' => true]]])->assertForbidden();
+
+        nothingSaved($entry);
+        expect(PhotoNumber::query()->count())->toBe(0);
+    });
+
     it('is refused without both permissions', function (Permission ...$permissions) {
         $entry = savedEntry();
         $photo = savedNumber($entry, editor());

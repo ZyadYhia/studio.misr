@@ -15,6 +15,9 @@ export type NumberSlot = Slot & {
     changed: boolean;
 };
 
+/** The key of a saved number's field. */
+export const savedKey = (id: number): string => `saved-${id}`;
+
 type Options = {
     entry: EditedEntry;
     /** «عدد الصور» as it is on the screen. */
@@ -66,7 +69,7 @@ export function useNumberSlots({
 
     const fields = [
         ...saved.map((number) => {
-            const key = `saved-${number.id}`;
+            const key = savedKey(number.id);
             // The prefix it was saved with stays its own choice (D2-59 g).
             const options = current.includes(number.prefix)
                 ? current

@@ -423,7 +423,7 @@ describe('saving', () => {
         fireEvent.click(screen.getByTestId('photo-count-more'));
         type(numbers()[0], '0009');
         type(numbers()[1], '0010');
-        fireEvent.click(screen.getByTestId('set-printed'));
+        fireEvent.click(screen.getAllByTestId('set-printed')[0]);
 
         expect(confirmSave().data).toEqual({
             version: 1,
@@ -760,6 +760,58 @@ describe('the number of photos and the print status', () => {
 
         type(numbers()[2], '0003');
         expect(mark()[1]).toBeEnabled();
+    });
+
+    it('gives a number just typed its own control, saved with it (T-062)', () => {
+        show({
+            ...owner,
+            entry: entry([{ number: '0001' }], {}, { expected: 3 }),
+        });
+        const mark = () => screen.getAllByTestId('set-printed');
+
+        type(numbers()[1], '0002');
+        expect(mark()).toHaveLength(2);
+        expect(screen.getByTestId('print-statuses')).toHaveTextContent(
+            'IMG_0002',
+        );
+        mark().forEach((button) => expect(button).toBeDisabled());
+
+        type(numbers()[2], '0003');
+        expect(mark()).toHaveLength(3);
+        fireEvent.click(mark()[0]);
+        fireEvent.click(mark()[2]);
+
+        expect(confirmSave().data).toEqual({
+            version: 1,
+            added: [
+                { prefix: 'IMG_', number: '0002' },
+                { prefix: 'IMG_', number: '0003', printed: true },
+            ],
+            printed: [1],
+        });
+    });
+
+    it('drops the control and its choice when the number is emptied', () => {
+        show({ ...owner, entry: entry([], {}, { expected: 1 }) });
+        expect(screen.queryByTestId('print-statuses')).toBeNull();
+
+        type(numbers()[0], '0001');
+        fireEvent.click(screen.getByTestId('set-printed'));
+        type(numbers()[0], '');
+        expect(screen.queryByTestId('print-statuses')).toBeNull();
+
+        type(numbers()[0], '0002');
+        expect(confirmSave().data).toEqual({
+            version: 1,
+            added: [{ prefix: 'IMG_', number: '0002' }],
+        });
+    });
+
+    it('gives a typed number no control without the permission', () => {
+        show({ entry: entry([], {}, { expected: 1 }) });
+        type(numbers()[0], '0001');
+
+        expect(screen.queryByTestId('print-statuses')).toBeNull();
     });
 });
 

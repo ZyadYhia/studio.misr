@@ -18,6 +18,7 @@ use App\DataTransferObjects\Output\EditedEntryData;
 use App\DataTransferObjects\Output\EditedPhotoNumberData;
 use App\Enums\CaptionMode;
 use App\Enums\EntryEditWindow;
+use App\Enums\PrintStatus;
 use App\Events\EntryCreated;
 use App\Events\EntryUpdated;
 use App\Exceptions\EditTimeOverException;
@@ -121,6 +122,7 @@ class EntryService implements EntryServiceContract
                 throw new EditTimeOverException;
             }
 
+            $savedIds = array_values($entry->photoNumbers->map(fn (PhotoNumber $number): int => $number->id)->all());
             $activities = [
                 ...$this->saveFields($entry, $data->fields, $data->editor),
                 ...$this->correctPhotoNumbers($entry, $data->corrected, $data->editor),
@@ -129,10 +131,12 @@ class EntryService implements EntryServiceContract
 
             // Last, on the numbers as they are now: numbers added in this save
             // can complete the entry, and more photos can leave it incomplete.
-            if ($data->printed !== null) {
+            $printed = $this->printedPhotos($entry->load('photoNumbers'), $data, $savedIds);
+
+            if ($printed !== null) {
                 $activities = [
                     ...$activities,
-                    ...$this->printStatuses->setPrinted($entry->load('photoNumbers'), $data->printed, $data->editor->userId),
+                    ...$this->printStatuses->setPrinted($entry, $printed, $data->editor->userId),
                 ];
             }
 
@@ -144,6 +148,33 @@ class EntryService implements EntryServiceContract
             $this->entries->increaseVersion($entry);
             $this->broadcastAfterCommit(new EntryUpdated($entry->id));
         });
+    }
+
+    /**
+     * The photos that are printed after this save, with the numbers it added
+     * (PRD 02 D2-42); null when it changes no print status.
+     *
+     * @param  Entry  $entry  With its photo numbers as they are now.
+     * @param  list<int>  $savedIds  The photo numbers it had before the save.
+     * @return list<int>|null
+     */
+    private function printedPhotos(Entry $entry, UpdateEntryData $data, array $savedIds): ?array
+    {
+        // Created in the order sent.
+        $added = $entry->photoNumbers->whereNotIn('id', $savedIds)->sortBy('id')->values()
+            ->filter(fn (PhotoNumber $number, int $index): bool => $data->added[$index]->printed);
+
+        if ($data->printed === null && $added->isEmpty()) {
+            return null;
+        }
+
+        // Not sent: the saved photos stay as they are.
+        $saved = $data->printed ?? $entry->photoNumbers
+            ->where('print_status', PrintStatus::Printed)
+            ->map(fn (PhotoNumber $number): int => $number->id)
+            ->all();
+
+        return [...$saved, ...$added->map(fn (PhotoNumber $number): int => $number->id)->all()];
     }
 
     /**

@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\Entries;
 
+use App\DataTransferObjects\Input\AddedPhotoNumberData;
 use App\DataTransferObjects\Input\CorrectedPhotoNumberData;
 use App\DataTransferObjects\Input\EntryFieldsData;
-use App\DataTransferObjects\Input\NewPhotoNumberData;
 use App\DataTransferObjects\Input\UpdateEntryData;
 use App\Http\Requests\Entries\Concerns\DescribesEntryEditor;
 use App\Http\Requests\Entries\Concerns\ValidatesCaption;
@@ -12,6 +12,7 @@ use App\Models\Entry;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\NestedRules;
 use Illuminate\Validation\Rule;
 
@@ -20,9 +21,10 @@ use Illuminate\Validation\Rule;
  *
  * Shape: `version`, and the parts the user may change: `fields` (the data and
  * `photos_expected`), `corrected` (saved numbers, by ID), `added` (missing
- * numbers) and `printed` (IDs of the printed photos). A part sent without its
- * permission is refused; the 10 minutes, the version and how many numbers fit
- * are the service's, inside its transaction (architecture.md §5).
+ * numbers, each with `printed` when its photo is) and `printed` (IDs of the
+ * saved photos that are printed). A part sent without its permission is
+ * refused; the 10 minutes, the version and how many numbers fit are the
+ * service's, inside its transaction (architecture.md §5).
  */
 class UpdateEntryRequest extends FormRequest
 {
@@ -39,7 +41,7 @@ class UpdateEntryRequest extends FormRequest
         return ($editor->editsRecent || $editor->editsAny || ! $this->has('fields'))
             && ($editor->correctsOwnRecent || $editor->correctsAny || ! $this->filled('corrected'))
             && ($editor->addsNumbers || ! $this->filled('added'))
-            && ($editor->changesPrintStatus || ! $this->has('printed'));
+            && ($editor->changesPrintStatus || ! $this->sendsPrintStatus());
     }
 
     /**
@@ -68,6 +70,7 @@ class UpdateEntryRequest extends FormRequest
             'added.*' => ['required', 'array'],
             'added.*.prefix' => ['required', 'string', Rule::exists('photo_number_prefixes', 'value')],
             'added.*.number' => ['required', 'string', $this->photoNumberRule()],
+            'added.*.printed' => ['sometimes', 'boolean'],
             // Empty sets every photo back.
             'printed' => ['sometimes', 'array', 'list'],
             'printed.*' => ['required', 'integer'],
@@ -95,7 +98,7 @@ class UpdateEntryRequest extends FormRequest
         /** @var array{
          *     fields?: array{name: string, mobile?: string|null, extra_1?: string|null, extra_2?: string|null, photos_expected: int|string},
          *     corrected?: list<array{id: int|string, prefix: string, number: string}>,
-         *     added?: list<array{prefix: string, number: string}>,
+         *     added?: list<array{prefix: string, number: string, printed?: bool|int|string}>,
          *     printed?: list<int|string>,
          * } $sent
          */
@@ -120,11 +123,18 @@ class UpdateEntryRequest extends FormRequest
                 $sent['corrected'] ?? [],
             ),
             added: array_map(
-                fn (array $number): NewPhotoNumberData => new NewPhotoNumberData($number['prefix'], $number['number']),
+                fn (array $number): AddedPhotoNumberData => new AddedPhotoNumberData($number['prefix'], $number['number'], (bool) ($number['printed'] ?? false)),
                 $sent['added'] ?? [],
             ),
             printed: isset($sent['printed']) ? array_map(intval(...), $sent['printed']) : null,
         );
+    }
+
+    /** For the saved photos, or for a number added in this save. */
+    private function sendsPrintStatus(): bool
+    {
+        return $this->has('printed')
+            || Arr::whereNotNull(Arr::wrap($this->input('added.*.printed'))) !== [];
     }
 
     /**
