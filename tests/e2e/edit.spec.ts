@@ -211,6 +211,32 @@ test("the header's arrow points to the page's name in both languages (T-059)", a
     await expect(arrow).toHaveCSS('rotate', 'none');
 });
 
+test('in the review dialog a value of digits starts where the name starts (T-060)', async ({
+    browser,
+}) => {
+    const staff = await open(browser, 'test-staff');
+    const name = testName();
+    await saveEntry(staff, name, []);
+    await edit(staff, name);
+    await field(staff, 'extra_2').fill('2026/2027');
+    await staff.locator('[data-test="save"]').click();
+
+    /** Where the text itself ends on the right, not its box. */
+    const start = (of: string) =>
+        staff.locator(`[data-test="confirm-${of}"]`).evaluate((value) => {
+            const text = document.createRange();
+            text.selectNodeContents(value);
+
+            return Math.round(text.getBoundingClientRect().right);
+        });
+    await expect(staff.locator('[data-test="confirm-extra_2"]')).toHaveText(
+        '2026/2027',
+    );
+    expect(
+        Math.abs((await start('extra_2')) - (await start('name'))),
+    ).toBeLessThanOrEqual(1);
+});
+
 test('leaving with unsaved changes asks first', async ({ browser }) => {
     const staff = await open(browser, 'test-staff');
     const name = testName();

@@ -29,12 +29,12 @@ type Props = {
 const ROWS: {
     field: CaptionField;
     label: string;
-    dir: 'rtl' | 'ltr' | 'auto';
+    dir: 'rtl' | 'ltr';
 }[] = [
-    { field: 'name', label: 'entries.fields.name', dir: 'auto' },
+    { field: 'name', label: 'entries.fields.name', dir: 'rtl' },
     { field: 'mobile', label: 'entries.fields.mobile', dir: 'ltr' },
-    { field: 'extra_1', label: 'entries.fields.extra_1', dir: 'auto' },
-    { field: 'extra_2', label: 'entries.fields.extra_2', dir: 'auto' },
+    { field: 'extra_1', label: 'entries.fields.extra_1', dir: 'rtl' },
+    { field: 'extra_2', label: 'entries.fields.extra_2', dir: 'rtl' },
 ];
 
 /**
