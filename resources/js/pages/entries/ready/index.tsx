@@ -262,11 +262,13 @@ export default function Ready({ entries, filters }: Props) {
                             {t('ready.subtitle')}
                         </p>
                     </div>
+                    {/* 14 px on a phone, so both fit on one line (DS-38). */}
                     <div className="flex flex-wrap gap-2">
                         {printed.length > 0 && (
                             <Button
                                 type="button"
                                 variant="outline"
+                                className="max-md:text-sm"
                                 onClick={() => ask('not_printed')}
                                 disabled={isSaving}
                                 data-test="set-all-back"
@@ -277,6 +279,7 @@ export default function Ready({ entries, filters }: Props) {
                         )}
                         <Button
                             type="button"
+                            className="max-md:text-sm"
                             onClick={() => ask('printed')}
                             disabled={left.length === 0 || isSaving}
                             data-test="mark-all"

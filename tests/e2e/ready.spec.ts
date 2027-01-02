@@ -232,6 +232,33 @@ test('the whole list is marked printed and set back, each after confirming', asy
     await expect(staff.locator('[data-test="set-all-back"]')).toHaveCount(0);
 });
 
+test('on a phone the two whole-list buttons are side by side', async ({
+    browser,
+}) => {
+    const staff = await open(browser, 'test-staff');
+    const name = testName();
+    await saveReady(staff, name);
+    await staff.goto(`/entries/ready?day=${moveToOwnDay([name])}`);
+    await control(rowOf(staff, name)).click();
+
+    const back = staff.locator('[data-test="set-all-back"]');
+    const mark = staff.locator('[data-test="mark-all"]');
+    await expect(back).toHaveCSS('font-size', '16px');
+    await expect(mark).toHaveCSS('font-size', '16px');
+
+    for (const width of [390, 375]) {
+        await staff.setViewportSize({ width, height: 844 });
+        await expect(back).toHaveCSS('font-size', '14px');
+        await expect(mark).toHaveCSS('font-size', '14px');
+        expect((await mark.boundingBox())?.y).toBe(
+            (await back.boundingBox())?.y,
+        );
+        expect(
+            await staff.evaluate(() => document.documentElement.scrollWidth),
+        ).toBe(width);
+    }
+});
+
 test('the day and the sort are kept together, and a future day opens today', async ({
     browser,
 }) => {
